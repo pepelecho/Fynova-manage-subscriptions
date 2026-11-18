@@ -122,6 +122,19 @@ object FynovaIcons {
         moveTo(9f, 16f); horizontalLineTo(14f)
     }
 
+    val Edit = icon("Edit") {
+        moveTo(4f, 20f); horizontalLineTo(8f); lineTo(19f, 9f); lineTo(15f, 5f); lineTo(4f, 16f); close()
+        moveTo(13f, 7f); lineTo(17f, 11f)
+    }
+
+    val Trash = icon("Trash") {
+        moveTo(4f, 7f); horizontalLineTo(20f)
+        moveTo(9f, 7f); verticalLineTo(4f); horizontalLineTo(15f); verticalLineTo(7f)
+        moveTo(6f, 7f); lineTo(7f, 20f); horizontalLineTo(17f); lineTo(18f, 7f)
+        moveTo(10f, 11f); verticalLineTo(16f)
+        moveTo(14f, 11f); verticalLineTo(16f)
+    }
+
     val ChevronDown = icon("ChevronDown") {
         moveTo(6f, 9f); lineTo(12f, 15f); lineTo(18f, 9f)
     }

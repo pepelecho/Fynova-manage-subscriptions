@@ -43,7 +43,52 @@
     <string name="period_yearly">Anual</string>
     <string name="period_custom">Personalizada</string>
 
+    <!-- Estados -->
+    <string name="status_active">Activa</string>
+    <string name="status_paused">Pausada</string>
+    <string name="status_canceled">Cancelada</string>
+
+    <!-- Mis suscripciones -->
+    <string name="subs_monthly_spend">Gasto mensual</string>
+    <string name="subs_annual_spend">Gasto anual</string>
+    <plurals name="subs_count">
+        <item quantity="one">%1$d suscripción</item>
+        <item quantity="other">%1$d suscripciones</item>
+    </plurals>
+    <string name="filter_all">Todas (%1$d)</string>
+    <string name="filter_active">Activas (%1$d)</string>
+    <string name="filter_paused">Pausadas (%1$d)</string>
+    <string name="filter_canceled">Canceladas (%1$d)</string>
+    <string name="search_hint">Buscar suscripciones</string>
+    <string name="sort_next_charge">Próximo cobro</string>
+    <string name="sort_name">Nombre</string>
+    <string name="sort_price">Precio (mayor primero)</string>
+    <string name="subs_empty_title">Aún no tienes suscripciones</string>
+    <string name="subs_empty_body">Pulsa Añadir para registrar la primera.</string>
+    <string name="subs_no_results">Sin resultados</string>
+
+    <!-- Detalle -->
+    <string name="title_detail">Detalle</string>
+    <string name="detail_next_charge">Próximo cobro</string>
+    <string name="detail_no_next_charge">Sin cobros previstos</string>
+    <string name="detail_monthly_equivalent">Equivale a (al mes)</string>
+    <string name="detail_annual_equivalent">Equivale a (al año)</string>
+    <string name="detail_reminder_on">Activado</string>
+    <string name="detail_reminder_off">Desactivado</string>
+    <string name="detail_price_history">Historial de precios</string>
+    <string name="detail_pause">Pausar</string>
+    <string name="detail_resume">Reanudar</string>
+    <string name="detail_cancel_subscription">Cancelar suscripción</string>
+    <string name="detail_reactivate">Reactivar</string>
+    <string name="detail_delete_title">¿Eliminar suscripción?</string>
+    <string name="detail_delete_body">Se borrará «%1$s» y todo su historial. Esta acción no se puede deshacer.</string>
+    <string name="detail_delete_confirm">Eliminar</string>
+    <string name="detail_delete_dismiss">Cancelar</string>
+
     <!-- Accesibilidad -->
+    <string name="cd_edit">Editar</string>
+    <string name="cd_delete">Eliminar</string>
+    <string name="cd_clear">Borrar</string>
     <string name="cd_choose_logo">Elegir imagen</string>
     <string name="cd_logo">Fynova</string>
     <string name="cd_back">Volver</string>

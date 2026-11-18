@@ -2,6 +2,7 @@ package com.trama.fynova.domain.usecase
 
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.SubscriptionStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -53,6 +54,24 @@ class SubscriptionBuilderTest {
         val edited = SubscriptionBuilder.update(original, draft(start = d(2026, 3, 1)), today = d(2026, 11, 18))
         assertEquals(listOf(PricePoint(d(2026, 3, 1), 1000)), edited.priceHistory)
         assertEquals(d(2026, 3, 1), edited.startDate)
+    }
+
+    @Test fun pauseThenResumeBuildsStatusHistory() {
+        val s = SubscriptionBuilder.create(draft()).copy(id = 5)
+        val paused = SubscriptionBuilder.withStatus(s, SubscriptionStatus.PAUSED, d(2026, 3, 1))
+        val resumed = SubscriptionBuilder.withStatus(paused, SubscriptionStatus.ACTIVE, d(2026, 5, 1))
+        assertEquals(SubscriptionStatus.PAUSED, resumed.statusOn(d(2026, 4, 1)))
+        assertEquals(SubscriptionStatus.ACTIVE, resumed.statusOn(d(2026, 5, 1)))
+        assertEquals(SubscriptionStatus.ACTIVE, resumed.statusOn(d(2026, 2, 1)))
+    }
+
+    @Test fun sameStatusIsNoOpAndSameDayChangeReplaces() {
+        val s = SubscriptionBuilder.create(draft()).copy(id = 5)
+        assertEquals(s, SubscriptionBuilder.withStatus(s, SubscriptionStatus.ACTIVE, d(2026, 3, 1)))
+        val paused = SubscriptionBuilder.withStatus(s, SubscriptionStatus.PAUSED, d(2026, 3, 1))
+        val canceled = SubscriptionBuilder.withStatus(paused, SubscriptionStatus.CANCELED, d(2026, 3, 1))
+        assertEquals(1, canceled.statusHistory.size)
+        assertEquals(SubscriptionStatus.CANCELED, canceled.statusOn(d(2026, 3, 1)))
     }
 
     @Test fun priceChangeOnFutureSubscriptionReplacesInitialPrice() {

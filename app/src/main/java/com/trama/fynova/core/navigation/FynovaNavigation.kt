@@ -20,12 +20,15 @@ import com.trama.fynova.feature.addedit.AddEditRoute
 import com.trama.fynova.feature.calendar.CalendarScreen
 import com.trama.fynova.feature.home.HomeScreen
 import com.trama.fynova.feature.settings.SettingsScreen
-import com.trama.fynova.feature.subscriptions.SubscriptionsScreen
+import com.trama.fynova.feature.subscriptions.DetailRoute
+import com.trama.fynova.feature.subscriptions.SubscriptionsRoute
 
 object Routes {
     const val Add = "add"
     const val EditPattern = "edit/{id}"
     fun edit(id: Long) = "edit/$id"
+    const val DetailPattern = "subscription/{id}"
+    fun detail(id: Long) = "subscription/$id"
 }
 
 /**
@@ -63,7 +66,14 @@ fun FynovaRoot() {
             modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
         ) {
             composable(MainTab.Home.route) { HomeScreen() }
-            composable(MainTab.Subscriptions.route) { SubscriptionsScreen() }
+            composable(MainTab.Subscriptions.route) { SubscriptionsRoute(onOpen = { navController.navigate(Routes.detail(it)) }) }
+            composable(Routes.DetailPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                DetailRoute(
+                    id = entry.arguments?.getLong("id") ?: return@composable,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { navController.navigate(Routes.edit(it)) },
+                )
+            }
             composable(MainTab.Calendar.route) { CalendarScreen() }
             composable(MainTab.Settings.route) { SettingsScreen() }
             composable(Routes.Add) { AddEditRoute(subscriptionId = null, onBack = { navController.popBackStack() }) }

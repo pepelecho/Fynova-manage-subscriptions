@@ -2,7 +2,9 @@ package com.trama.fynova.domain.usecase
 
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.StatusChange
 import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.model.SubscriptionStatus
 import java.time.LocalDate
 
 /** Datos ya validados que vienen del formulario. */
@@ -37,6 +39,16 @@ object SubscriptionBuilder {
         reminderEnabled = draft.reminderEnabled,
         reminderDaysBefore = draft.reminderDaysBefore,
     )
+
+    /**
+     * Cambia el estado desde [effectiveFrom]. Sin efecto si ya tiene ese estado; un segundo cambio
+     * el mismo día sustituye al primero para no dejar entradas contradictorias.
+     */
+    fun withStatus(existing: Subscription, status: SubscriptionStatus, effectiveFrom: LocalDate): Subscription {
+        if (existing.statusOn(effectiveFrom) == status) return existing
+        val history = existing.statusHistory.filterNot { it.effectiveFrom == effectiveFrom } + StatusChange(effectiveFrom, status)
+        return existing.copy(statusHistory = history)
+    }
 
     /**
      * Aplica la edición conservando el historial:
