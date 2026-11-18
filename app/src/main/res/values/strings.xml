@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Fynova</string>
+
+    <!-- Navegación inferior -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_subscriptions">Mis suscripciones</string>
+    <string name="nav_add">Añadir</string>
+    <string name="nav_calendar">Calendario</string>
+    <string name="nav_settings">Configuración</string>
 </resources>
