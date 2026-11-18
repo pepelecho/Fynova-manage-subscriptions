@@ -15,6 +15,12 @@ class MoneyFormatterTest {
         assertEquals("0,05 €", norm(MoneyFormatter.format(5, "EUR")))
     }
 
+    @Test fun wholeAmountsForAxisLabels() {
+        assertEquals("120 €", norm(MoneyFormatter.formatWhole(12000, "EUR")))
+        assertEquals(100L, MoneyFormatter.minorUnit("EUR"))
+        assertEquals(1L, MoneyFormatter.minorUnit("JPY"))
+    }
+
     @Test fun groupsThousands() {
         assertEquals("1.234,56 €", norm(MoneyFormatter.format(123456, "EUR")))
     }

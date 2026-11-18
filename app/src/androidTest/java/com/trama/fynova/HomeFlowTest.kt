@@ -1,0 +1,92 @@
+package com.trama.fynova
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.StatusChange
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.model.SubscriptionStatus
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+
+/** Inicio calculado con datos reales: resumen, categorías, próximos cobros, accesos rápidos e historial. */
+@RunWith(AndroidJUnit4::class)
+class HomeFlowTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private val container get() = (rule.activity.application as FynovaApp).container
+    private val today = LocalDate.now()
+    private lateinit var categoryNames: List<String>
+
+    private fun sub(name: String, price: Long, period: BillingPeriod, categoryId: Long?, statuses: List<StatusChange> = emptyList()): Subscription {
+        val start = today.minusMonths(3)
+        return Subscription(0, name, categoryId, start, period, listOf(PricePoint(start, price)), statuses)
+    }
+
+    private fun seed() = runBlocking {
+        container.subscriptions.deleteAll()
+        val categories = container.categories.observeAll().first()
+        categoryNames = categories.take(2).map { it.name }
+        container.subscriptions.save(sub("Netflix", 1399, BillingPeriod.MONTHLY, categories[0].id))
+        container.subscriptions.save(sub("Spotify", 1099, BillingPeriod.MONTHLY, categories[0].id))
+        container.subscriptions.save(sub("Google One", 2999, BillingPeriod.YEARLY, categories[1].id))
+        container.subscriptions.save(sub("Disney+", 899, BillingPeriod.MONTHLY, null, listOf(StatusChange(today.minusDays(10), SubscriptionStatus.PAUSED))))
+        Unit
+    }
+
+    @Before fun clean() = runBlocking { container.subscriptions.deleteAll() }
+    @After fun cleanUp() = runBlocking { container.subscriptions.deleteAll() }
+
+    @Test fun emptyStateInvitesToAddFirstSubscription() {
+        rule.onNodeWithText("Empieza añadiendo tu primera suscripción").assertIsDisplayed()
+        rule.onNodeWithTag("home_add_button").performClick()
+        rule.onNodeWithTag("name_field").assertIsDisplayed()
+    }
+
+    @Test fun summaryAndChartsReflectRealData() {
+        seed()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("monthly_total").fetchSemanticsNodes().isNotEmpty() }
+        // 13,99 + 10,99 + 29,99/12; la pausada no cuenta.
+        rule.onNodeWithTag("monthly_total").assertIsDisplayed()
+        rule.onNodeWithTag("monthly_total").assertTextContains("27,48", substring = true)
+        // Hace un mes Disney+ aún estaba activa (8,99 €): el gasto ha bajado.
+        rule.onNodeWithText("8,99", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Evolución del gasto").assertIsDisplayed()
+
+        rule.onNodeWithTag("home_list").performScrollToNode(hasText(categoryNames[0]))
+        rule.onNodeWithText(categoryNames[0]).assertIsDisplayed()
+        rule.onNodeWithTag("home_list").performScrollToNode(hasTestTag("upcoming_row"))
+        rule.onAllNodesWithTag("upcoming_row").assertCountEquals(3)
+    }
+
+    @Test fun quickTilesOpenFilteredListAndHistory() {
+        seed()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("tile_paused").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tile_paused").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("subscription_row").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithTag("subscription_row").assertCountEquals(1)
+        rule.onNodeWithText("Disney+").assertIsDisplayed()
+
+        rule.onNodeWithText("Inicio").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("tile_history").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("tile_history").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("history_row").fetchSemanticsNodes().isNotEmpty() }
+    }
+}

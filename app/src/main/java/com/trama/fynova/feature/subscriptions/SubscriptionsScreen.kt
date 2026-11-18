@@ -50,6 +50,7 @@ import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.core.util.MoneyFormatter
+import com.trama.fynova.domain.model.StatusFilter
 import com.trama.fynova.domain.model.SubscriptionStatus
 
 @Composable

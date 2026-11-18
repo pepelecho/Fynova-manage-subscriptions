@@ -122,6 +122,17 @@ object FynovaIcons {
         moveTo(9f, 16f); horizontalLineTo(14f)
     }
 
+    val Pause = icon("Pause") {
+        circle(12f, 12f, 9f)
+        moveTo(10f, 9f); verticalLineTo(15f)
+        moveTo(14f, 9f); verticalLineTo(15f)
+    }
+
+    val History = icon("History") {
+        circle(12f, 12f, 9f)
+        moveTo(12f, 7f); verticalLineTo(12f); lineTo(15f, 14f)
+    }
+
     val Edit = icon("Edit") {
         moveTo(4f, 20f); horizontalLineTo(8f); lineTo(19f, 9f); lineTo(15f, 5f); lineTo(4f, 16f); close()
         moveTo(13f, 7f); lineTo(17f, 11f)

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.trama.fynova.data.local.FynovaDatabase
 import com.trama.fynova.data.logo.LogoStorage
+import com.trama.fynova.domain.model.StatusFilter
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Clock
 import com.trama.fynova.data.prefs.DataStoreSettingsRepository
 import com.trama.fynova.data.repository.RoomCategoryRepository
@@ -25,6 +27,9 @@ class AppContainer(context: Context) {
     val paymentMethods: PaymentMethodRepository = RoomPaymentMethodRepository(database.paymentMethodDao())
     val settings: SettingsRepository = DataStoreSettingsRepository(context.applicationContext.settingsDataStore)
     val logos = LogoStorage(context)
+
+    /** Mensaje de un solo uso: otra pantalla pide a Mis suscripciones abrir con un filtro. */
+    val subscriptionFilterRequests = MutableStateFlow<StatusFilter?>(null)
 
     /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
     val clock: Clock = Clock.systemDefaultZone()

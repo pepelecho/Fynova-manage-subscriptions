@@ -18,13 +18,15 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.trama.fynova.feature.addedit.AddEditRoute
 import com.trama.fynova.feature.calendar.CalendarScreen
-import com.trama.fynova.feature.home.HomeScreen
+import com.trama.fynova.feature.history.HistoryRoute
+import com.trama.fynova.feature.home.HomeRoute
 import com.trama.fynova.feature.settings.SettingsScreen
 import com.trama.fynova.feature.subscriptions.DetailRoute
 import com.trama.fynova.feature.subscriptions.SubscriptionsRoute
 
 object Routes {
     const val Add = "add"
+    const val History = "history"
     const val EditPattern = "edit/{id}"
     fun edit(id: Long) = "edit/$id"
     const val DetailPattern = "subscription/{id}"
@@ -40,6 +42,13 @@ fun FynovaRoot() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = MainTab.fromRoute(backStackEntry?.destination?.route)
+    val goToTab: (MainTab) -> Unit = { tab ->
+        navController.navigate(tab.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -48,13 +57,7 @@ fun FynovaRoot() {
             if (currentTab != null) {
                 FynovaBottomBar(
                     selected = currentTab,
-                    onTabClick = { tab ->
-                        navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onTabClick = goToTab,
                     onAddClick = { navController.navigate(Routes.Add) { launchSingleTop = true } },
                 )
             }
@@ -65,7 +68,21 @@ fun FynovaRoot() {
             startDestination = MainTab.Home.route,
             modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
         ) {
-            composable(MainTab.Home.route) { HomeScreen() }
+            composable(MainTab.Home.route) {
+                HomeRoute(
+                    onOpenSubscription = { navController.navigate(Routes.detail(it)) },
+                    onOpenFilter = { goToTab(MainTab.Subscriptions) },
+                    onHistory = { navController.navigate(Routes.History) },
+                    onCalendar = { goToTab(MainTab.Calendar) },
+                    onAdd = { navController.navigate(Routes.Add) { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.History) {
+                HistoryRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenSubscription = { navController.navigate(Routes.detail(it)) },
+                )
+            }
             composable(MainTab.Subscriptions.route) { SubscriptionsRoute(onOpen = { navController.navigate(Routes.detail(it)) }) }
             composable(Routes.DetailPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 DetailRoute(

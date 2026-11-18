@@ -6,6 +6,7 @@ import com.trama.fynova.di.AppContainer
 import com.trama.fynova.domain.calc.ChargeScheduler
 import com.trama.fynova.domain.calc.SpendingCalculator
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.StatusFilter
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import com.trama.fynova.domain.model.toMinorRounded
@@ -15,9 +16,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-enum class StatusFilter { ALL, ACTIVE, PAUSED, CANCELED }
 enum class SubscriptionSort { NEXT_CHARGE, NAME, PRICE }
 
 data class SubscriptionItem(
@@ -82,6 +83,19 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
             hasAny = all.isNotEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SubscriptionsUiState())
+
+    init {
+        // Atiende peticiones de otras pantallas (p. ej. las tarjetas "Activas"/"Pausadas" de Inicio).
+        viewModelScope.launch {
+            container.subscriptionFilterRequests.collect { request ->
+                if (request != null) {
+                    filter.value = request
+                    query.value = ""
+                    container.subscriptionFilterRequests.value = null
+                }
+            }
+        }
+    }
 
     fun onFilter(value: StatusFilter) = filter.update { value }
     fun onQuery(value: String) = query.update { value }

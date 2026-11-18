@@ -85,6 +85,53 @@
     <string name="detail_delete_confirm">Eliminar</string>
     <string name="detail_delete_dismiss">Cancelar</string>
 
+    <!-- Inicio -->
+    <string name="home_vs_previous">%1$s vs. mes anterior</string>
+    <string name="home_annual_estimated">Gasto anual estimado</string>
+    <string name="home_active_subscriptions">Suscripciones activas</string>
+    <string name="home_tile_active">Activas</string>
+    <string name="home_tile_paused">Pausadas</string>
+    <string name="home_tile_history">Historial</string>
+    <string name="home_evolution">Evolución del gasto</string>
+    <string name="home_range_6">6 meses</string>
+    <string name="home_range_12">12 meses</string>
+    <string name="home_range_all">Todo</string>
+    <string name="home_chart_empty">Aún no hay cobros que mostrar</string>
+    <string name="home_categories">Gasto por categoría</string>
+    <string name="home_per_month">/ mes</string>
+    <string name="home_amount_per_month">%1$s / mes</string>
+    <string name="home_other_categories">Otras</string>
+    <string name="home_upcoming">Próximos cobros</string>
+    <string name="home_see_all">Ver todos</string>
+    <plurals name="home_upcoming_banner">
+        <item quantity="one">Tienes %1$d cobro próximo</item>
+        <item quantity="other">Tienes %1$d cobros próximos</item>
+    </plurals>
+    <string name="home_empty_title">Empieza añadiendo tu primera suscripción</string>
+    <string name="home_empty_body">Verás aquí tu gasto, los próximos cobros y su evolución.</string>
+    <string name="home_empty_button">Añadir suscripción</string>
+
+    <string-array name="months_short">
+        <item>Ene</item><item>Feb</item><item>Mar</item><item>Abr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Ago</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dic</item>
+    </string-array>
+    <string-array name="months_full">
+        <item>Enero</item><item>Febrero</item><item>Marzo</item><item>Abril</item><item>Mayo</item><item>Junio</item>
+        <item>Julio</item><item>Agosto</item><item>Septiembre</item><item>Octubre</item><item>Noviembre</item><item>Diciembre</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Lun</item><item>Mar</item><item>Mié</item><item>Jue</item><item>Vie</item><item>Sáb</item><item>Dom</item>
+    </string-array>
+
+    <!-- Historial -->
+    <string name="title_history">Historial</string>
+    <string name="history_empty">Todavía no hay movimientos</string>
+    <string name="history_charge">Cobro</string>
+    <string name="history_price_change">Nuevo precio</string>
+    <string name="history_paused">Pausada</string>
+    <string name="history_canceled">Cancelada</string>
+    <string name="history_resumed">Reactivada</string>
+
     <!-- Accesibilidad -->
     <string name="cd_edit">Editar</string>
     <string name="cd_delete">Eliminar</string>
