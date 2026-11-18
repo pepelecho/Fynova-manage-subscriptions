@@ -122,6 +122,66 @@ object FynovaIcons {
         moveTo(9f, 16f); horizontalLineTo(14f)
     }
 
+    val Palette = icon("Palette") {
+        circle(12f, 12f, 9f)
+        circle(8f, 11f, 1f)
+        circle(11f, 7.5f, 1f)
+        circle(15.5f, 8.5f, 1f)
+        circle(16f, 13f, 1f)
+    }
+
+    val Moon = icon("Moon") {
+        moveTo(21f, 12.8f)
+        arcTo(9f, 9f, 0f, true, true, 11.2f, 3f)
+        arcTo(7f, 7f, 0f, false, false, 21f, 12.8f)
+        close()
+    }
+
+    val Drop = icon("Drop") {
+        moveTo(12f, 3f)
+        curveTo(12f, 3f, 5f, 10f, 5f, 15f)
+        arcTo(7f, 7f, 0f, false, false, 19f, 15f)
+        curveTo(19f, 10f, 12f, 3f, 12f, 3f)
+        close()
+    }
+
+    val Coins = icon("Coins") {
+        circle(9.5f, 9.5f, 5.5f)
+        circle(14.5f, 14.5f, 5.5f)
+    }
+
+    val CloudUp = icon("CloudUp") {
+        moveTo(7f, 18f); horizontalLineTo(17f)
+        arcTo(4f, 4f, 0f, false, false, 17.5f, 10.1f)
+        arcTo(6f, 6f, 0f, false, false, 6.2f, 9.6f)
+        arcTo(4.2f, 4.2f, 0f, false, false, 7f, 18f)
+        moveTo(12f, 16f); verticalLineTo(11f)
+        moveTo(9.5f, 13.5f); lineTo(12f, 11f); lineTo(14.5f, 13.5f)
+    }
+
+    val Download = icon("Download") {
+        moveTo(12f, 4f); verticalLineTo(15f)
+        moveTo(7.5f, 11f); lineTo(12f, 15.5f); lineTo(16.5f, 11f)
+        moveTo(5f, 20f); horizontalLineTo(19f)
+    }
+
+    val Info = icon("Info") {
+        circle(12f, 12f, 9f)
+        moveTo(12f, 11f); verticalLineTo(16f)
+        moveTo(12f, 8f); horizontalLineTo(12.01f)
+    }
+
+    val Star = icon("Star") {
+        for (k in 0 until 10) {
+            val r = if (k % 2 == 0) 9.5f else 4.2f
+            val a = Math.toRadians(-90.0 + k * 36.0)
+            val x = 12f + r * cos(a).toFloat()
+            val y = 12.5f + r * sin(a).toFloat()
+            if (k == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
+
     val Pause = icon("Pause") {
         circle(12f, 12f, 9f)
         moveTo(10f, 9f); verticalLineTo(15f)

@@ -123,6 +123,59 @@
         <item>Lun</item><item>Mar</item><item>Mié</item><item>Jue</item><item>Vie</item><item>Sáb</item><item>Dom</item>
     </string-array>
 
+    <!-- Configuración -->
+    <string name="settings_section_personalization">Personalización</string>
+    <string name="settings_section_preferences">Preferencias</string>
+    <string name="settings_section_data">Datos</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_subtitle">Tema y color principal</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_primary_color">Color principal</string>
+    <string name="settings_currency">Moneda</string>
+    <string name="settings_first_day">Primer día de la semana</string>
+    <string name="settings_reminders">Recordatorios</string>
+    <string name="settings_reminders_subtitle">Avisos de próximos cobros</string>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="settings_backup_subtitle">Guarda y restaura tus datos</string>
+    <string name="settings_import_export">Importar / Exportar</string>
+    <string name="settings_import_export_subtitle">Transfiere tus suscripciones</string>
+    <string name="settings_reset">Restablecer datos</string>
+    <string name="settings_reset_subtitle">Elimina todas las suscripciones</string>
+    <string name="settings_about_app">Acerca de Fynova</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_rate">Valorar la app</string>
+    <string name="settings_rate_subtitle">Ayúdanos con tu opinión</string>
+    <string name="settings_coming_soon">Disponible próximamente</string>
+    <string name="settings_rate_unavailable">No se pudo abrir la tienda de aplicaciones</string>
+    <string name="about_title">Fynova</string>
+    <string name="about_body">Controla tus suscripciones y pagos recurrentes: cuánto gastas, cuándo cobran y cómo evoluciona tu gasto.\n\nTus datos se guardan solo en este dispositivo y la app funciona sin conexión.</string>
+    <string name="about_close">Cerrar</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="appearance_title">Apariencia</string>
+    <string name="color_fynova_blue">Azul Fynova</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_violet">Violeta</string>
+    <string name="color_teal">Turquesa</string>
+    <string name="color_green">Verde</string>
+    <string name="color_orange">Naranja</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_red">Rojo</string>
+    <string name="currency_eur">Euro (€)</string>
+    <string name="currency_usd">Dólar ($)</string>
+    <string name="currency_gbp">Libra (£)</string>
+    <string name="currency_chf">Franco suizo</string>
+    <string name="currency_mxn">Peso mexicano</string>
+    <string name="currency_ars">Peso argentino</string>
+    <string name="currency_cop">Peso colombiano</string>
+    <string name="currency_pen">Sol peruano</string>
+    <string name="currency_uyu">Peso uruguayo</string>
+    <string name="day_monday">Lunes</string>
+    <string name="day_sunday">Domingo</string>
+    <string name="day_saturday">Sábado</string>
+
     <!-- Calendario -->
     <string name="calendar_view_calendar">Vista de calendario</string>
     <string name="calendar_view_list">Vista de lista</string>

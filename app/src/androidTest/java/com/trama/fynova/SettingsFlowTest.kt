@@ -1,0 +1,112 @@
+package com.trama.fynova
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trama.fynova.domain.model.AppSettings
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.model.ThemeMode
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+/** Cada ajuste debe guardarse y notarse en el resto de la app. */
+@RunWith(AndroidJUnit4::class)
+class SettingsFlowTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private val container get() = (rule.activity.application as FynovaApp).container
+
+    private fun resetSettings() = runBlocking {
+        with(container.settings) {
+            setThemeMode(ThemeMode.SYSTEM)
+            setPrimaryColor(null)
+            setCurrency("EUR")
+            setFirstDayOfWeek(DayOfWeek.MONDAY)
+            setRemindersEnabled(true)
+        }
+    }
+
+    private fun current(): AppSettings = runBlocking { container.settings.settings.first() }
+
+    @Before fun setUp() { resetSettings(); runBlocking { container.subscriptions.deleteAll() } }
+    @After fun tearDown() { resetSettings(); runBlocking { container.subscriptions.deleteAll() } }
+
+    private fun openSettings() {
+        rule.onNodeWithText("Configuración").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("setting_theme").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun themeChoiceIsSaved() {
+        openSettings()
+        rule.onNodeWithText("Sistema").performClick()
+        rule.onNodeWithText("Oscuro").performClick()
+        rule.waitUntil(5_000) { current().themeMode == ThemeMode.DARK }
+    }
+
+    @Test fun primaryColorChoiceIsSaved() {
+        openSettings()
+        rule.onNodeWithTag("setting_color").performClick()
+        rule.onNodeWithTag("color_${0xFFDB2777}").performClick()
+        rule.waitUntil(5_000) { current().primaryColorArgb == 0xFFDB2777 }
+        assertEquals(0xFFDB2777, current().primaryColorArgb)
+    }
+
+    @Test fun currencyChangeShowsInOtherScreens() {
+        runBlocking {
+            val start = LocalDate.now().minusMonths(1)
+            container.subscriptions.save(Subscription(0, "Netflix", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 1399))))
+        }
+        openSettings()
+        rule.onNodeWithText("Euro (€)").performClick()
+        rule.onNodeWithText("Dólar ($)").performClick()
+        rule.waitUntil(5_000) { current().currencyCode == "USD" }
+
+        rule.onNodeWithText("Mis suscripciones").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("subscription_row").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(true, rule.onAllNodesWithText("$", substring = true).fetchSemanticsNodes().isNotEmpty())
+        rule.onAllNodesWithText("€", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun firstDayAndRemindersAreSaved() {
+        openSettings()
+        rule.onNodeWithText("Lunes").performClick()
+        rule.onNodeWithText("Domingo").performClick()
+        rule.onNodeWithTag("setting_reminders").performClick()
+        rule.waitUntil(5_000) { current().firstDayOfWeek == DayOfWeek.SUNDAY && !current().remindersEnabled }
+    }
+
+    @Test fun appearanceScreenChangesTheme() {
+        openSettings()
+        rule.onNodeWithTag("setting_appearance").performClick()
+        rule.onNodeWithTag("theme_${ThemeMode.LIGHT.name}").performClick()
+        rule.waitUntil(5_000) { current().themeMode == ThemeMode.LIGHT }
+    }
+
+    @Test fun aboutDialogOpensAndDataRowsAnnounceComingSoon() {
+        openSettings()
+        rule.onNodeWithTag("setting_about").performScrollTo().performClick()
+        rule.onNodeWithText("Cerrar").assertIsDisplayed()
+        rule.onNodeWithText("Cerrar").performClick()
+
+        rule.onNodeWithTag("setting_backup").performScrollTo().performClick()
+        rule.onNodeWithText("Disponible próximamente").assertIsDisplayed()
+    }
+}
