@@ -41,3 +41,12 @@ val FirstDayOptions = listOf(
     DayOfWeek.SUNDAY to R.string.day_sunday,
     DayOfWeek.SATURDAY to R.string.day_saturday,
 )
+
+/** Antelaciones del aviso: días antes del cobro. */
+val ReminderDaysOptions = listOf(
+    0 to R.string.reminder_days_0,
+    1 to R.string.reminder_days_1,
+    2 to R.string.reminder_days_2,
+    3 to R.string.reminder_days_3,
+    7 to R.string.reminder_days_7,
+)

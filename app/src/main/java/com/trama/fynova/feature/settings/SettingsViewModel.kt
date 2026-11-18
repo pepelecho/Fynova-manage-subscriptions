@@ -24,4 +24,5 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun setCurrency(code: String) = viewModelScope.launch { repo.setCurrency(code) }
     fun setFirstDay(day: DayOfWeek) = viewModelScope.launch { repo.setFirstDayOfWeek(day) }
     fun setRemindersEnabled(enabled: Boolean) = viewModelScope.launch { repo.setRemindersEnabled(enabled) }
+    fun setDefaultReminderDays(days: Int) = viewModelScope.launch { repo.setDefaultReminderDays(days) }
 }

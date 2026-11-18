@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +57,9 @@ import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.ThemeMode
+import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
+import com.trama.fynova.notifications.ReminderNotifier
+import com.trama.fynova.notifications.notificationPermissionMissing
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 
@@ -70,6 +75,7 @@ fun SettingsRoute(onOpenAppearance: () -> Unit) {
         onCurrency = vm::setCurrency,
         onFirstDay = vm::setFirstDay,
         onReminders = vm::setRemindersEnabled,
+        onDefaultDays = vm::setDefaultReminderDays,
         onOpenAppearance = onOpenAppearance,
     )
 }
@@ -82,6 +88,7 @@ fun SettingsScreen(
     onCurrency: (String) -> Unit,
     onFirstDay: (DayOfWeek) -> Unit,
     onReminders: (Boolean) -> Unit,
+    onDefaultDays: (Int) -> Unit,
     onOpenAppearance: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -92,6 +99,10 @@ fun SettingsScreen(
     val comingSoon = stringResource(R.string.settings_coming_soon)
     val rateUnavailable = stringResource(R.string.settings_rate_unavailable)
     val version = remember { appVersion(context) }
+    val notifier = remember { ReminderNotifier(context) }
+    var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notificationsBlocked = !notifier.canNotify() }
+    val notificationSettingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { notificationsBlocked = !notifier.canNotify() }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -147,7 +158,39 @@ fun SettingsScreen(
                     }
                     RowDivider()
                     FormRow(FynovaIcons.Bell, stringResource(R.string.settings_reminders), subtitle = stringResource(R.string.settings_reminders_subtitle)) {
-                        Switch(settings.remindersEnabled, onReminders, Modifier.testTag("setting_reminders"))
+                        Switch(
+                            settings.remindersEnabled,
+                            { enabled ->
+                                if (enabled && notificationPermissionMissing(context)) permissionLauncher.launch(NOTIFICATION_PERMISSION)
+                                onReminders(enabled)
+                            },
+                            Modifier.testTag("setting_reminders"),
+                        )
+                    }
+                    if (settings.remindersEnabled) {
+                        RowDivider()
+                        FormRow(FynovaIcons.History, stringResource(R.string.reminder_lead_label), Modifier.testTag("setting_reminder_days")) {
+                            PillDropdown(
+                                selectedLabel = ReminderDaysOptions.firstOrNull { it.first == settings.defaultReminderDaysBefore }
+                                    ?.let { stringResource(it.second) } ?: stringResource(R.string.reminder_days_1),
+                                options = ReminderDaysOptions.map { stringResource(it.second) to it.first },
+                                onSelect = onDefaultDays,
+                            )
+                        }
+                    }
+                }
+                if (settings.remindersEnabled && notificationsBlocked) {
+                    FynovaCard(Modifier.testTag("notifications_blocked")) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(stringResource(R.string.reminder_blocked_title), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.reminder_blocked_body), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+                            TextButton(onClick = {
+                                notificationSettingsLauncher.launch(
+                                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+                                )
+                            }) { Text(stringResource(R.string.reminder_blocked_button)) }
+                        }
                     }
                 }
 

@@ -34,6 +34,7 @@ data class FormState(
     val categoryId: Long? = null,
     val notes: String = "",
     val reminderEnabled: Boolean = true,
+    val reminderDaysBefore: Int = 1,
     val showErrors: Boolean = false,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -97,10 +98,18 @@ class AddEditViewModel(
                     categoryId = existing.categoryId,
                     notes = existing.notes,
                     reminderEnabled = existing.reminderEnabled,
+                    reminderDaysBefore = existing.reminderDaysBefore,
                 )
             } else {
                 val firstMethod = container.paymentMethods.observeAll().first().firstOrNull()
-                form.update { it.copy(loaded = true, reminderEnabled = settings.remindersEnabled, paymentMethodId = firstMethod?.id) }
+                form.update {
+                    it.copy(
+                        loaded = true,
+                        reminderEnabled = settings.remindersEnabled,
+                        reminderDaysBefore = settings.defaultReminderDaysBefore,
+                        paymentMethodId = firstMethod?.id,
+                    )
+                }
             }
         }
     }
@@ -114,6 +123,7 @@ class AddEditViewModel(
     fun onCategoryChange(value: Long?) = form.update { it.copy(categoryId = value) }
     fun onNotesChange(value: String) = form.update { it.copy(notes = value.take(MAX_NOTES)) }
     fun onReminderChange(value: Boolean) = form.update { it.copy(reminderEnabled = value) }
+    fun onReminderDaysChange(value: Int) = form.update { it.copy(reminderDaysBefore = value) }
 
     fun onLogoPicked(uri: Uri) {
         viewModelScope.launch {
@@ -148,7 +158,7 @@ class AddEditViewModel(
                 categoryId = f.categoryId,
                 notes = f.notes,
                 reminderEnabled = f.reminderEnabled,
-                reminderDaysBefore = original?.reminderDaysBefore ?: settings.defaultReminderDaysBefore,
+                reminderDaysBefore = f.reminderDaysBefore,
             )
             val subscription = original?.let { SubscriptionBuilder.update(it, draft, today) } ?: SubscriptionBuilder.create(draft)
             container.subscriptions.save(subscription)

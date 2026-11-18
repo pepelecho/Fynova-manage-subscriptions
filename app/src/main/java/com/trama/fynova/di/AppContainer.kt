@@ -6,6 +6,13 @@ import com.trama.fynova.data.local.FynovaDatabase
 import com.trama.fynova.data.logo.LogoStorage
 import com.trama.fynova.domain.model.StatusFilter
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.trama.fynova.notifications.ReminderScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.time.Clock
 import com.trama.fynova.data.prefs.DataStoreSettingsRepository
 import com.trama.fynova.data.repository.RoomCategoryRepository
@@ -27,6 +34,17 @@ class AppContainer(context: Context) {
     val paymentMethods: PaymentMethodRepository = RoomPaymentMethodRepository(database.paymentMethodDao())
     val settings: SettingsRepository = DataStoreSettingsRepository(context.applicationContext.settingsDataStore)
     val logos = LogoStorage(context)
+    val reminderScheduler = ReminderScheduler(context.applicationContext)
+
+    /** Alcance de tareas que viven tanto como la app (no de una pantalla). */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Mantiene la revisión diaria de avisos sincronizada con el interruptor de Recordatorios. */
+    fun startReminderSync() {
+        appScope.launch {
+            settings.settings.map { it.remindersEnabled }.distinctUntilChanged().collect { reminderScheduler.sync(it) }
+        }
+    }
 
     /** Mensaje de un solo uso: otra pantalla pide a Mis suscripciones abrir con un filtro. */
     val subscriptionFilterRequests = MutableStateFlow<StatusFilter?>(null)

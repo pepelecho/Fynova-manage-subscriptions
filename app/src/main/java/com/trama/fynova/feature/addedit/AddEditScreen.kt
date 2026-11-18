@@ -65,6 +65,9 @@ import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.feature.settings.ReminderDaysOptions
+import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
+import com.trama.fynova.notifications.notificationPermissionMissing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -80,6 +83,13 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
     })
     val state by vm.uiState.collectAsState()
     LaunchedEffect(state.form.saved) { if (state.form.saved) onBack() }
+
+    // Los avisos necesitan el permiso de notificaciones: se pide al empezar una suscripción nueva.
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (subscriptionId == null && notificationPermissionMissing(context)) notificationPermission.launch(NOTIFICATION_PERMISSION)
+    }
     AddEditScreen(
         state = state,
         onBack = onBack,
@@ -91,7 +101,11 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
         onPaymentMethod = vm::onPaymentMethodChange,
         onCategory = vm::onCategoryChange,
         onNotes = vm::onNotesChange,
-        onReminder = vm::onReminderChange,
+        onReminder = { enabled ->
+            if (enabled && notificationPermissionMissing(context)) notificationPermission.launch(NOTIFICATION_PERMISSION)
+            vm.onReminderChange(enabled)
+        },
+        onReminderDays = vm::onReminderDaysChange,
         onLogoPicked = vm::onLogoPicked,
         onSave = vm::onSave,
     )
@@ -111,6 +125,7 @@ fun AddEditScreen(
     onCategory: (Long?) -> Unit,
     onNotes: (String) -> Unit,
     onReminder: (Boolean) -> Unit,
+    onReminderDays: (Int) -> Unit,
     onLogoPicked: (android.net.Uri) -> Unit,
     onSave: () -> Unit,
 ) {
@@ -266,7 +281,17 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Bell, stringResource(R.string.form_reminder), subtitle = stringResource(R.string.form_reminder_subtitle)) {
-                    Switch(checked = form.reminderEnabled, onCheckedChange = onReminder)
+                    Switch(checked = form.reminderEnabled, onCheckedChange = onReminder, modifier = Modifier.testTag("reminder_switch"))
+                }
+                if (form.reminderEnabled) {
+                    FormRow(FynovaIcons.History, stringResource(R.string.reminder_lead_label), Modifier.testTag("reminder_days_row")) {
+                        PillDropdown(
+                            selectedLabel = ReminderDaysOptions.firstOrNull { it.first == form.reminderDaysBefore }?.let { stringResource(it.second) }
+                                ?: stringResource(R.string.reminder_days_1),
+                            options = ReminderDaysOptions.map { stringResource(it.second) to it.first },
+                            onSelect = onReminderDays,
+                        )
+                    }
                 }
             }
         }
