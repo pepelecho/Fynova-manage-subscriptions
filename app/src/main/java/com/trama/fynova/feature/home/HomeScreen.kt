@@ -50,7 +50,7 @@ import com.trama.fynova.core.designsystem.charts.SpendingBarChart
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
-import com.trama.fynova.core.designsystem.components.SubscriptionAvatar
+import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.util.MoneyFormatter
@@ -281,8 +281,6 @@ private fun sliceName(slice: CategorySlice): String = when (slice.kind) {
 
 @Composable
 private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit, onCalendar: () -> Unit) {
-    val months = stringArrayResource(R.array.months_short)
-    val weekdays = stringArrayResource(R.array.weekdays_short)
     FynovaCard {
         Column(Modifier.padding(vertical = 16.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -295,19 +293,15 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
             Spacer(Modifier.height(8.dp))
             state.upcoming.forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outline)
-                Row(
-                    Modifier.fillMaxWidth().clickable { onOpenSubscription(item.subscriptionId) }.padding(horizontal = 16.dp, vertical = 10.dp).testTag("upcoming_row"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    DateBlock(item.date, weekdays, months)
-                    SubscriptionAvatar(item.name, item.logoPath, size = 44.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                        Text(item.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
-                    }
-                    Text(MoneyFormatter.format(item.amountMinor, state.currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                }
+                UpcomingChargeRow(
+                    date = item.date,
+                    name = item.name,
+                    logoPath = item.logoPath,
+                    periodLabel = item.period.label(),
+                    amountText = MoneyFormatter.format(item.amountMinor, state.currencyCode),
+                    modifier = Modifier.testTag("upcoming_row"),
+                    onClick = { onOpenSubscription(item.subscriptionId) },
+                )
             }
             if (state.upcomingCount > 0) {
                 Row(
@@ -325,19 +319,6 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun DateBlock(date: LocalDate, weekdays: Array<String>, months: Array<String>) {
-    Column(
-        Modifier.clip(RoundedCornerShape(12.dp)).background(FynovaTheme.colors.accentContainer).padding(horizontal = 10.dp, vertical = 6.dp).size(width = 44.dp, height = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(weekdays[date.dayOfWeek.value - 1], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleMedium)
-        Text(months[date.monthValue - 1], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
     }
 }
 

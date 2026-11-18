@@ -17,7 +17,7 @@ import com.trama.fynova.core.designsystem.components.MainTab
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.trama.fynova.feature.addedit.AddEditRoute
-import com.trama.fynova.feature.calendar.CalendarScreen
+import com.trama.fynova.feature.calendar.CalendarRoute
 import com.trama.fynova.feature.history.HistoryRoute
 import com.trama.fynova.feature.home.HomeRoute
 import com.trama.fynova.feature.settings.SettingsScreen
@@ -91,7 +91,7 @@ fun FynovaRoot() {
                     onEdit = { navController.navigate(Routes.edit(it)) },
                 )
             }
-            composable(MainTab.Calendar.route) { CalendarScreen() }
+            composable(MainTab.Calendar.route) { CalendarRoute(onOpenSubscription = { navController.navigate(Routes.detail(it)) }) }
             composable(MainTab.Settings.route) { SettingsScreen() }
             composable(Routes.Add) { AddEditRoute(subscriptionId = null, onBack = { navController.popBackStack() }) }
             composable(Routes.EditPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->

@@ -150,6 +150,19 @@ object FynovaIcons {
         moveTo(6f, 9f); lineTo(12f, 15f); lineTo(18f, 9f)
     }
 
+    val ChevronLeft = icon("ChevronLeft") {
+        moveTo(15f, 6f); lineTo(9f, 12f); lineTo(15f, 18f)
+    }
+
+    val List = icon("List") {
+        moveTo(9f, 6f); horizontalLineTo(20f)
+        moveTo(9f, 12f); horizontalLineTo(20f)
+        moveTo(9f, 18f); horizontalLineTo(20f)
+        moveTo(4f, 6f); horizontalLineTo(4.5f)
+        moveTo(4f, 12f); horizontalLineTo(4.5f)
+        moveTo(4f, 18f); horizontalLineTo(4.5f)
+    }
+
     val ChevronRight = icon("ChevronRight") {
         moveTo(9f, 6f); lineTo(15f, 12f); lineTo(9f, 18f)
     }

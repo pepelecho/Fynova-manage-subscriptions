@@ -1,0 +1,119 @@
+package com.trama.fynova.feature.calendar
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.trama.fynova.di.AppContainer
+import com.trama.fynova.domain.calc.CalendarGrid
+import com.trama.fynova.domain.calc.ChargeScheduler
+import com.trama.fynova.domain.calc.SpendingCalculator
+import com.trama.fynova.domain.model.BillingPeriod
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+
+enum class CalendarMode { CALENDAR, LIST }
+
+data class DayCell(val date: LocalDate, val chargeCount: Int, val isToday: Boolean)
+
+data class ChargeRow(
+    val date: LocalDate,
+    val subscriptionId: Long,
+    val name: String,
+    val logoPath: String?,
+    val period: BillingPeriod,
+    val amountMinor: Long,
+)
+
+/** Un mes de la tira inferior, con su variación respecto al mes anterior. */
+data class StripMonth(val month: YearMonth, val amountMinor: Long, val deltaMinor: Long, val isSelected: Boolean)
+
+data class CalendarUiState(
+    val loaded: Boolean = false,
+    val month: YearMonth = YearMonth.now(),
+    val isCurrentMonth: Boolean = true,
+    val mode: CalendarMode = CalendarMode.CALENDAR,
+    val selectedDate: LocalDate? = null,
+    val currencyCode: String = "EUR",
+    val weekOrder: List<DayOfWeek> = CalendarGrid.weekOrder(DayOfWeek.MONDAY),
+    val weeks: List<List<DayCell?>> = emptyList(),
+    val monthTotalMinor: Long = 0,
+    val monthSubscriptionCount: Int = 0,
+    val strip: List<StripMonth> = emptyList(),
+    val dayCharges: List<ChargeRow> = emptyList(),
+    val monthCharges: List<ChargeRow> = emptyList(),
+    val upcoming: List<ChargeRow> = emptyList(),
+)
+
+class CalendarViewModel(private val container: AppContainer) : ViewModel() {
+    private val today get() = LocalDate.now(container.clock)
+
+    private val month = MutableStateFlow(YearMonth.from(LocalDate.now(container.clock)))
+    private val mode = MutableStateFlow(CalendarMode.CALENDAR)
+    private val selected = MutableStateFlow<LocalDate?>(LocalDate.now(container.clock))
+
+    val uiState: StateFlow<CalendarUiState> = combine(
+        container.subscriptions.observeAll(),
+        container.settings.settings,
+        month, mode, selected,
+    ) { subs, settings, shownMonth, shownMode, selectedDate ->
+        val now = today
+        val byId = subs.associateBy { it.id }
+        fun rowOf(charge: com.trama.fynova.domain.model.Charge): ChargeRow? = byId[charge.subscriptionId]?.let {
+            ChargeRow(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor)
+        }
+
+        val monthCharges = ChargeScheduler.chargesBetween(subs, shownMonth.atDay(1), shownMonth.atEndOfMonth()).mapNotNull(::rowOf)
+        val perDay = monthCharges.groupingBy { it.date }.eachCount()
+        val weeks = CalendarGrid.weeks(shownMonth, settings.firstDayOfWeek).map { week ->
+            week.map { date -> date?.let { DayCell(it, perDay[it] ?: 0, it == now) } }
+        }
+        val strip = (-3L..3L).map { shownMonth.plusMonths(it) }.map { m ->
+            val amount = SpendingCalculator.cashInMonth(subs, m)
+            StripMonth(m, amount, amount - SpendingCalculator.cashInMonth(subs, m.minusMonths(1)), m == shownMonth)
+        }
+        val validSelected = selectedDate?.takeIf { YearMonth.from(it) == shownMonth }
+
+        CalendarUiState(
+            loaded = true,
+            month = shownMonth,
+            isCurrentMonth = shownMonth == YearMonth.from(now),
+            mode = shownMode,
+            selectedDate = validSelected,
+            currencyCode = settings.currencyCode,
+            weekOrder = CalendarGrid.weekOrder(settings.firstDayOfWeek),
+            weeks = weeks,
+            monthTotalMinor = monthCharges.sumOf { it.amountMinor },
+            monthSubscriptionCount = monthCharges.map { it.subscriptionId }.distinct().size,
+            strip = strip,
+            dayCharges = monthCharges.filter { it.date == validSelected },
+            monthCharges = monthCharges,
+            upcoming = ChargeScheduler.upcoming(subs, now, 3).mapNotNull(::rowOf),
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
+
+    fun onMode(value: CalendarMode) = mode.update { value }
+
+    fun onMonth(value: YearMonth) {
+        month.value = value
+        // Al cambiar de mes se conserva "hoy" como selección solo en el mes actual.
+        selected.value = if (value == YearMonth.from(today)) today else null
+    }
+
+    fun onPreviousMonth() = onMonth(month.value.minusMonths(1))
+    fun onNextMonth() = onMonth(month.value.plusMonths(1))
+
+    fun onToday() {
+        month.value = YearMonth.from(today)
+        selected.value = today
+    }
+
+    fun onSelectDay(date: LocalDate) {
+        selected.value = date
+    }
+}
