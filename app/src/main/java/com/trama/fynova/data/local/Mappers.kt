@@ -1,0 +1,53 @@
+package com.trama.fynova.data.local
+
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.Category
+import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.PeriodUnit
+import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.StatusChange
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.model.SubscriptionStatus
+import java.time.LocalDate
+
+fun SubscriptionWithHistory.toDomain(): Subscription = Subscription(
+    id = subscription.id,
+    name = subscription.name,
+    categoryId = subscription.categoryId,
+    startDate = LocalDate.ofEpochDay(subscription.startEpochDay),
+    period = BillingPeriod(PeriodUnit.valueOf(subscription.periodUnit), subscription.periodCount),
+    priceHistory = prices.map { PricePoint(LocalDate.ofEpochDay(it.effectiveEpochDay), it.priceMinor) },
+    statusHistory = statuses.map { StatusChange(LocalDate.ofEpochDay(it.effectiveEpochDay), SubscriptionStatus.valueOf(it.status)) },
+    provider = subscription.provider,
+    logoUri = subscription.logoUri,
+    paymentMethodId = subscription.paymentMethodId,
+    notes = subscription.notes,
+    reminderEnabled = subscription.reminderEnabled,
+    reminderDaysBefore = subscription.reminderDaysBefore,
+)
+
+fun Subscription.toEntity(): SubscriptionEntity = SubscriptionEntity(
+    id = id,
+    name = name,
+    provider = provider,
+    logoUri = logoUri,
+    startEpochDay = startDate.toEpochDay(),
+    periodUnit = period.unit.name,
+    periodCount = period.count,
+    categoryId = categoryId,
+    paymentMethodId = paymentMethodId,
+    notes = notes,
+    reminderEnabled = reminderEnabled,
+    reminderDaysBefore = reminderDaysBefore,
+)
+
+fun Subscription.toPriceEntities(): List<PriceChangeEntity> =
+    priceHistory.map { PriceChangeEntity(subscriptionId = id, effectiveEpochDay = it.effectiveFrom.toEpochDay(), priceMinor = it.priceMinor) }
+
+fun Subscription.toStatusEntities(): List<StatusChangeEntity> =
+    statusHistory.map { StatusChangeEntity(subscriptionId = id, effectiveEpochDay = it.effectiveFrom.toEpochDay(), status = it.status.name) }
+
+fun CategoryEntity.toDomain() = Category(id, name, colorArgb, isDefault)
+fun Category.toEntity() = CategoryEntity(id, name, colorArgb, isDefault)
+fun PaymentMethodEntity.toDomain() = PaymentMethod(id, name)
+fun PaymentMethod.toEntity() = PaymentMethodEntity(id, name)

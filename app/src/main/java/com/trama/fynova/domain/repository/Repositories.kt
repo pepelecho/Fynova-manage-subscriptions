@@ -1,0 +1,47 @@
+package com.trama.fynova.domain.repository
+
+import com.trama.fynova.domain.model.AppSettings
+import com.trama.fynova.domain.model.Category
+import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.model.ThemeMode
+import kotlinx.coroutines.flow.Flow
+import java.time.DayOfWeek
+
+interface SubscriptionRepository {
+    fun observeAll(): Flow<List<Subscription>>
+    fun observe(id: Long): Flow<Subscription?>
+
+    /** Inserta si [Subscription.id] es 0 y actualiza si no. Devuelve el id resultante. */
+    suspend fun save(subscription: Subscription): Long
+    suspend fun delete(id: Long)
+    suspend fun deleteAll()
+}
+
+interface CategoryRepository {
+    fun observeAll(): Flow<List<Category>>
+
+    /** Inserta si [Category.id] es 0 y actualiza si no. Devuelve el id resultante. */
+    suspend fun save(category: Category): Long
+
+    /** Las suscripciones de la categoría borrada pasan a "sin categoría". */
+    suspend fun delete(id: Long)
+}
+
+interface PaymentMethodRepository {
+    fun observeAll(): Flow<List<PaymentMethod>>
+    suspend fun save(method: PaymentMethod): Long
+
+    /** Las suscripciones con ese método pasan a "sin método". */
+    suspend fun delete(id: Long)
+}
+
+interface SettingsRepository {
+    val settings: Flow<AppSettings>
+    suspend fun setThemeMode(mode: ThemeMode)
+    suspend fun setPrimaryColor(argb: Long?)
+    suspend fun setCurrency(code: String)
+    suspend fun setFirstDayOfWeek(day: DayOfWeek)
+    suspend fun setRemindersEnabled(enabled: Boolean)
+    suspend fun setDefaultReminderDays(days: Int)
+}

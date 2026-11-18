@@ -22,6 +22,13 @@ data class Subscription(
     val period: BillingPeriod,
     val priceHistory: List<PricePoint>,
     val statusHistory: List<StatusChange> = emptyList(),
+    val provider: String? = null,
+    /** Imagen propia elegida por el usuario; null = se muestra la inicial sobre un color. */
+    val logoUri: String? = null,
+    val paymentMethodId: Long? = null,
+    val notes: String = "",
+    val reminderEnabled: Boolean = true,
+    val reminderDaysBefore: Int = 1,
 ) {
     init {
         require(priceHistory.isNotEmpty()) { "Debe haber al menos un precio" }
