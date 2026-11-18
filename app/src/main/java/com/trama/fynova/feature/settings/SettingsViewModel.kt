@@ -25,4 +25,5 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun setFirstDay(day: DayOfWeek) = viewModelScope.launch { repo.setFirstDayOfWeek(day) }
     fun setRemindersEnabled(enabled: Boolean) = viewModelScope.launch { repo.setRemindersEnabled(enabled) }
     fun setDefaultReminderDays(days: Int) = viewModelScope.launch { repo.setDefaultReminderDays(days) }
+    fun resetData() = viewModelScope.launch { container.backup.resetSubscriptions() }
 }

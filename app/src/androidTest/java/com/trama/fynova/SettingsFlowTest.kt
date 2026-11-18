@@ -100,13 +100,13 @@ class SettingsFlowTest {
         rule.waitUntil(5_000) { current().themeMode == ThemeMode.LIGHT }
     }
 
-    @Test fun aboutDialogOpensAndDataRowsAnnounceComingSoon() {
+    @Test fun aboutDialogOpensAndBackupRowOpensItsScreen() {
         openSettings()
         rule.onNodeWithTag("setting_about").performScrollTo().performClick()
         rule.onNodeWithText("Cerrar").assertIsDisplayed()
         rule.onNodeWithText("Cerrar").performClick()
 
         rule.onNodeWithTag("setting_backup").performScrollTo().performClick()
-        rule.onNodeWithText("Disponible próximamente").assertIsDisplayed()
+        rule.onNodeWithTag("backup_create").assertIsDisplayed()
     }
 }

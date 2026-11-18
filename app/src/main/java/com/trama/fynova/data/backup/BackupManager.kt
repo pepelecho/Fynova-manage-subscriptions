@@ -1,0 +1,150 @@
+package com.trama.fynova.data.backup
+
+import android.content.Context
+import android.net.Uri
+import com.trama.fynova.data.logo.LogoStorage
+import com.trama.fynova.domain.model.Category
+import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.repository.CategoryRepository
+import com.trama.fynova.domain.repository.PaymentMethodRepository
+import com.trama.fynova.domain.repository.SettingsRepository
+import com.trama.fynova.domain.repository.SubscriptionRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+/**
+ * Copias de seguridad, importación y exportación. Lee y escribe archivos elegidos por el usuario
+ * con el selector del sistema (URI de contenido), sin permisos de almacenamiento.
+ * Antes de tocar los datos se lee y valida el archivo entero: un archivo malo nunca cambia nada.
+ */
+class BackupManager(
+    private val context: Context,
+    private val store: BackupStore,
+    private val subscriptions: SubscriptionRepository,
+    private val categories: CategoryRepository,
+    private val paymentMethods: PaymentMethodRepository,
+    private val settings: SettingsRepository,
+    private val logos: LogoStorage,
+    private val clock: Clock,
+) {
+    suspend fun createBackup(uri: Uri) {
+        val subs = subscriptions.observeAll().first()
+        val file = BackupFile(
+            version = BackupJson.CURRENT_VERSION,
+            exportedAt = LocalDateTime.now(clock).withNano(0),
+            settings = settings.settings.first(),
+            categories = categories.observeAll().first(),
+            paymentMethods = paymentMethods.observeAll().first(),
+            subscriptions = subs.map { s -> BackupSubscription(s, s.logoUri?.let { logos.readBytes(it) }) },
+        )
+        write(uri, BackupJson.encode(file))
+    }
+
+    /** Lee y valida una copia sin modificar nada. Lanza [BackupFormatException] si no es válida. */
+    suspend fun readBackup(uri: Uri): BackupFile = BackupJson.decode(read(uri))
+
+    /** Reemplaza todos los datos y ajustes por los de la copia. */
+    suspend fun restore(file: BackupFile) {
+        val oldLogos = subscriptions.observeAll().first().mapNotNull { it.logoUri }
+        val withLogos = file.subscriptions.map { item -> item.subscription.copy(logoUri = item.logoPng?.let { logos.saveBytes(it) }) }
+        try {
+            store.replaceAll(file.categories, file.paymentMethods, withLogos)
+        } catch (e: Exception) {
+            withLogos.forEach { logos.delete(it.logoUri) } // la transacción no cambió nada: se descartan las imágenes nuevas
+            throw e
+        }
+        oldLogos.forEach { logos.delete(it) }
+        with(settings) {
+            val s = file.settings
+            setThemeMode(s.themeMode)
+            setPrimaryColor(s.primaryColorArgb)
+            setCurrency(s.currencyCode)
+            setFirstDayOfWeek(s.firstDayOfWeek)
+            setRemindersEnabled(s.remindersEnabled)
+            setDefaultReminderDays(s.defaultReminderDaysBefore)
+        }
+    }
+
+    /** Qué pasaría al importar [file] sin borrar nada: cuántas suscripciones nuevas y cuántas ya existen. */
+    suspend fun previewMerge(file: BackupFile): MergeResult =
+        BackupMerge.plan(subscriptions.observeAll().first(), file.subscriptions).result
+
+    /** Añade las suscripciones nuevas de la copia, reutilizando categorías y métodos de pago por nombre. */
+    suspend fun mergeImport(file: BackupFile): MergeResult {
+        val plan = BackupMerge.plan(subscriptions.observeAll().first(), file.subscriptions)
+        val existingCategories = categories.observeAll().first().toMutableList()
+        val existingMethods = paymentMethods.observeAll().first().toMutableList()
+        val categoryMap = mutableMapOf<Long, Long>()
+        val methodMap = mutableMapOf<Long, Long>()
+
+        suspend fun categoryFor(oldId: Long?): Long? {
+            val source = file.categories.firstOrNull { it.id == oldId } ?: return null
+            return categoryMap.getOrPut(source.id) {
+                existingCategories.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
+                    ?: categories.save(source.copy(id = 0, isDefault = false)).also { existingCategories += source.copy(id = it) }
+            }
+        }
+
+        suspend fun methodFor(oldId: Long?): Long? {
+            val source = file.paymentMethods.firstOrNull { it.id == oldId } ?: return null
+            return methodMap.getOrPut(source.id) {
+                existingMethods.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
+                    ?: paymentMethods.save(source.copy(id = 0)).also { existingMethods += source.copy(id = it) }
+            }
+        }
+
+        plan.toAdd.forEach { item ->
+            val s = item.subscription
+            subscriptions.save(
+                s.copy(
+                    id = 0,
+                    categoryId = categoryFor(s.categoryId),
+                    paymentMethodId = methodFor(s.paymentMethodId),
+                    logoUri = item.logoPng?.let { logos.saveBytes(it) },
+                )
+            )
+        }
+        return plan.result
+    }
+
+    suspend fun exportCsv(uri: Uri) {
+        val text = CsvExporter.encode(
+            subs = subscriptions.observeAll().first(),
+            categories = categories.observeAll().first(),
+            methods = paymentMethods.observeAll().first(),
+            currencyCode = settings.settings.first().currencyCode,
+            today = LocalDate.now(clock),
+        )
+        write(uri, text)
+    }
+
+    /** Borra todas las suscripciones (y sus imágenes). Categorías, métodos de pago y ajustes se conservan. */
+    suspend fun resetSubscriptions() {
+        val oldLogos = subscriptions.observeAll().first().mapNotNull { it.logoUri }
+        subscriptions.deleteAll()
+        oldLogos.forEach { logos.delete(it) }
+    }
+
+    private suspend fun write(uri: Uri, text: String) = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("No se pudo abrir el archivo para escribir")
+        stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+    }
+
+    private suspend fun read(uri: Uri): String = withContext(Dispatchers.IO) {
+        val stream = context.contentResolver.openInputStream(uri) ?: throw BackupFormatException("No se pudo abrir el archivo.")
+        stream.use { input ->
+            val bytes = input.readNBytes(MAX_BYTES + 1)
+            if (bytes.size > MAX_BYTES) throw BackupFormatException("El archivo es demasiado grande para ser una copia de Fynova.")
+            String(bytes, Charsets.UTF_8)
+        }
+    }
+
+    private companion object {
+        const val MAX_BYTES = 64 * 1024 * 1024
+    }
+}

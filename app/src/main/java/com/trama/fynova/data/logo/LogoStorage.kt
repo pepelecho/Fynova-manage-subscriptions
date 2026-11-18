@@ -43,6 +43,19 @@ class LogoStorage(context: Context) {
         if (file.parentFile?.canonicalPath == dir.canonicalPath) file.delete()
     }
 
+    /** Guarda un PNG ya reducido (p. ej. leído de una copia de seguridad) y devuelve su ruta. */
+    suspend fun saveBytes(bytes: ByteArray): String = withContext(Dispatchers.IO) {
+        dir.mkdirs()
+        val file = File(dir, "${UUID.randomUUID()}.png")
+        file.writeBytes(bytes)
+        file.absolutePath
+    }
+
+    /** Contenido de un logotipo propio, o null si el archivo ya no existe. */
+    suspend fun readBytes(path: String): ByteArray? = withContext(Dispatchers.IO) {
+        File(path).takeIf { it.isFile && it.parentFile?.canonicalPath == dir.canonicalPath }?.readBytes()
+    }
+
     private companion object {
         const val MAX_SIZE = 256
     }

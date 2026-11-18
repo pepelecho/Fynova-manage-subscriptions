@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 
 @Composable
-fun SettingsRoute(onOpenAppearance: () -> Unit) {
+fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpenImportExport: () -> Unit) {
     val container = (LocalContext.current.applicationContext as FynovaApp).container
     val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
     val settings by vm.settings.collectAsState()
@@ -77,6 +77,9 @@ fun SettingsRoute(onOpenAppearance: () -> Unit) {
         onReminders = vm::setRemindersEnabled,
         onDefaultDays = vm::setDefaultReminderDays,
         onOpenAppearance = onOpenAppearance,
+        onOpenBackup = onOpenBackup,
+        onOpenImportExport = onOpenImportExport,
+        onResetData = vm::resetData,
     )
 }
 
@@ -90,13 +93,17 @@ fun SettingsScreen(
     onReminders: (Boolean) -> Unit,
     onDefaultDays: (Int) -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenBackup: () -> Unit,
+    onOpenImportExport: () -> Unit,
+    onResetData: () -> Unit,
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var colorDialog by remember { mutableStateOf(false) }
     var aboutDialog by remember { mutableStateOf(false) }
-    val comingSoon = stringResource(R.string.settings_coming_soon)
+    var resetDialog by remember { mutableStateOf(false) }
+    val resetDone = stringResource(R.string.msg_reset_done)
     val rateUnavailable = stringResource(R.string.settings_rate_unavailable)
     val version = remember { appVersion(context) }
     val notifier = remember { ReminderNotifier(context) }
@@ -196,13 +203,11 @@ fun SettingsScreen(
 
                 SectionTitle(R.string.settings_section_data)
                 FynovaCard {
-                    // Las tres opciones se implementan en la fase de copias de seguridad.
-                    val soon: () -> Unit = { scope.launch { snackbar.showSnackbar(comingSoon) } }
-                    FormRow(FynovaIcons.CloudUp, stringResource(R.string.settings_backup), Modifier.clickable(onClick = soon).testTag("setting_backup"), subtitle = stringResource(R.string.settings_backup_subtitle)) { Chevron() }
+                    FormRow(FynovaIcons.CloudUp, stringResource(R.string.settings_backup), Modifier.clickable(onClick = onOpenBackup).testTag("setting_backup"), subtitle = stringResource(R.string.settings_backup_subtitle)) { Chevron() }
                     RowDivider()
-                    FormRow(FynovaIcons.Download, stringResource(R.string.settings_import_export), Modifier.clickable(onClick = soon).testTag("setting_import_export"), subtitle = stringResource(R.string.settings_import_export_subtitle)) { Chevron() }
+                    FormRow(FynovaIcons.Download, stringResource(R.string.settings_import_export), Modifier.clickable(onClick = onOpenImportExport).testTag("setting_import_export"), subtitle = stringResource(R.string.settings_import_export_subtitle)) { Chevron() }
                     RowDivider()
-                    FormRow(FynovaIcons.Trash, stringResource(R.string.settings_reset), Modifier.clickable(onClick = soon).testTag("setting_reset"), subtitle = stringResource(R.string.settings_reset_subtitle)) { Chevron() }
+                    FormRow(FynovaIcons.Trash, stringResource(R.string.settings_reset), Modifier.clickable { resetDialog = true }.testTag("setting_reset"), subtitle = stringResource(R.string.settings_reset_subtitle)) { Chevron() }
                 }
 
                 SectionTitle(R.string.settings_section_about)
@@ -230,6 +235,24 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.settings_primary_color)) },
             text = { ColorGrid(settings.primaryColorArgb) { onColor(it); colorDialog = false } },
             confirmButton = { TextButton(onClick = { colorDialog = false }) { Text(stringResource(R.string.about_close)) } },
+        )
+    }
+    if (resetDialog) {
+        AlertDialog(
+            onDismissRequest = { resetDialog = false },
+            title = { Text(stringResource(R.string.reset_title)) },
+            text = { Text(stringResource(R.string.reset_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        resetDialog = false
+                        onResetData()
+                        scope.launch { snackbar.showSnackbar(resetDone) }
+                    },
+                    modifier = Modifier.testTag("confirm_reset"),
+                ) { Text(stringResource(R.string.reset_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { resetDialog = false }) { Text(stringResource(R.string.detail_delete_dismiss)) } },
         )
     }
     if (aboutDialog) {

@@ -77,6 +77,9 @@ interface CategoryDao {
     @Update
     suspend fun update(entity: CategoryEntity)
 
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun delete(id: Long)
 }
@@ -91,6 +94,9 @@ interface PaymentMethodDao {
 
     @Update
     suspend fun update(entity: PaymentMethodEntity)
+
+    @Query("DELETE FROM payment_methods")
+    suspend fun deleteAll()
 
     @Query("DELETE FROM payment_methods WHERE id = :id")
     suspend fun delete(id: Long)

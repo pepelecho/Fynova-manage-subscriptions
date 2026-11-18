@@ -2,6 +2,8 @@ package com.trama.fynova.di
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import com.trama.fynova.data.backup.BackupManager
+import com.trama.fynova.data.backup.BackupStore
 import com.trama.fynova.data.local.FynovaDatabase
 import com.trama.fynova.data.logo.LogoStorage
 import com.trama.fynova.domain.model.StatusFilter
@@ -51,4 +53,6 @@ class AppContainer(context: Context) {
 
     /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
     val clock: Clock = Clock.systemDefaultZone()
+
+    val backup = BackupManager(context.applicationContext, BackupStore(database), subscriptions, categories, paymentMethods, settings, logos, clock)
 }

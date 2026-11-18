@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +31,9 @@ fun SubscriptionAvatar(name: String, logoPath: String?, modifier: Modifier = Mod
             .background(AvatarColors[abs(name.trim().lowercase().hashCode()) % AvatarColors.size]),
         contentAlignment = Alignment.Center,
     ) {
-        if (logoPath != null) {
+        // Si el archivo del logo no existe (p. ej. tras restaurar la copia automática de Android) se muestra la inicial.
+        val hasLogo = remember(logoPath) { logoPath != null && java.io.File(logoPath).exists() }
+        if (logoPath != null && hasLogo) {
             LogoImage(logoPath, null)
         } else {
             Text(
