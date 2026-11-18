@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Degradado violeta de la marca a pantalla completa (la capa de fondo del icono adaptable no puede tener esquinas). -->
+<!-- Degradado azul de la marca a pantalla completa (la capa de fondo del icono adaptable no puede tener esquinas). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -14,9 +14,9 @@
                 android:endX="108"
                 android:endY="108"
                 android:type="linear">
-                <item android:offset="0" android:color="#A441FF" />
-                <item android:offset="0.45" android:color="#4A04C8" />
-                <item android:offset="1" android:color="#14055F" />
+                <item android:offset="0" android:color="#5E78DA" />
+                <item android:offset="0.40" android:color="#102C90" />
+                <item android:offset="1" android:color="#00104F" />
             </gradient>
         </aapt:attr>
     </path>
