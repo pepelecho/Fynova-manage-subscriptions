@@ -3,6 +3,8 @@ package com.trama.fynova.di
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.trama.fynova.data.local.FynovaDatabase
+import com.trama.fynova.data.logo.LogoStorage
+import java.time.Clock
 import com.trama.fynova.data.prefs.DataStoreSettingsRepository
 import com.trama.fynova.data.repository.RoomCategoryRepository
 import com.trama.fynova.data.repository.RoomPaymentMethodRepository
@@ -22,4 +24,8 @@ class AppContainer(context: Context) {
     val categories: CategoryRepository = RoomCategoryRepository(database.categoryDao())
     val paymentMethods: PaymentMethodRepository = RoomPaymentMethodRepository(database.paymentMethodDao())
     val settings: SettingsRepository = DataStoreSettingsRepository(context.applicationContext.settingsDataStore)
+    val logos = LogoStorage(context)
+
+    /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
+    val clock: Clock = Clock.systemDefaultZone()
 }

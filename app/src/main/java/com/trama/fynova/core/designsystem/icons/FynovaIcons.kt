@@ -92,6 +92,55 @@ object FynovaIcons {
         moveTo(16f, 16f); lineTo(21f, 21f)
     }
 
+    val Store = icon("Store") {
+        moveTo(4f, 9f); lineTo(5.5f, 4f); horizontalLineTo(18.5f); lineTo(20f, 9f); close()
+        moveTo(5f, 9f); verticalLineTo(20f); horizontalLineTo(19f); verticalLineTo(9f)
+        moveTo(10f, 20f); verticalLineTo(14f); horizontalLineTo(14f); verticalLineTo(20f)
+    }
+
+    val Tag = icon("Tag") {
+        moveTo(11f, 3f); horizontalLineTo(4f); verticalLineTo(10f); lineTo(14f, 20f); lineTo(21f, 13f); close()
+        circle(8f, 7f, 1f)
+    }
+
+    val Repeat = icon("Repeat") {
+        moveTo(4f, 12f); arcToRelative(8f, 8f, 0f, false, true, 14f, -5.3f)
+        moveTo(18f, 3f); verticalLineTo(7f); horizontalLineTo(14f)
+        moveTo(20f, 12f); arcToRelative(8f, 8f, 0f, false, true, -14f, 5.3f)
+        moveTo(6f, 21f); verticalLineTo(17f); horizontalLineTo(10f)
+    }
+
+    val Card = icon("Card") {
+        moveTo(3f, 6f); horizontalLineTo(21f); verticalLineTo(18f); horizontalLineTo(3f); close()
+        moveTo(3f, 10f); horizontalLineTo(21f)
+        moveTo(6f, 15f); horizontalLineTo(10f)
+    }
+
+    val Note = icon("Note") {
+        moveTo(6f, 3f); horizontalLineTo(15f); lineTo(19f, 7f); verticalLineTo(21f); horizontalLineTo(6f); close()
+        moveTo(9f, 12f); horizontalLineTo(16f)
+        moveTo(9f, 16f); horizontalLineTo(14f)
+    }
+
+    val ChevronDown = icon("ChevronDown") {
+        moveTo(6f, 9f); lineTo(12f, 15f); lineTo(18f, 9f)
+    }
+
+    val ChevronRight = icon("ChevronRight") {
+        moveTo(9f, 6f); lineTo(15f, 12f); lineTo(9f, 18f)
+    }
+
+    val Check = icon("Check") {
+        moveTo(5f, 12.5f); lineTo(10f, 17.5f); lineTo(19f, 7f)
+    }
+
+    val Grid = icon("Grid") {
+        moveTo(4f, 4f); horizontalLineTo(10f); verticalLineTo(10f); horizontalLineTo(4f); close()
+        moveTo(14f, 4f); horizontalLineTo(20f); verticalLineTo(10f); horizontalLineTo(14f); close()
+        moveTo(4f, 14f); horizontalLineTo(10f); verticalLineTo(20f); horizontalLineTo(4f); close()
+        moveTo(14f, 14f); horizontalLineTo(20f); verticalLineTo(20f); horizontalLineTo(14f); close()
+    }
+
     val Tune = icon("Tune") {
         moveTo(4f, 7f); horizontalLineTo(20f)
         moveTo(4f, 12f); horizontalLineTo(20f)

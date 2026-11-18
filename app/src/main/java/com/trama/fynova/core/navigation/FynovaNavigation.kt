@@ -14,7 +14,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.trama.fynova.core.designsystem.components.FynovaBottomBar
 import com.trama.fynova.core.designsystem.components.MainTab
-import com.trama.fynova.feature.addedit.AddEditScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.trama.fynova.feature.addedit.AddEditRoute
 import com.trama.fynova.feature.calendar.CalendarScreen
 import com.trama.fynova.feature.home.HomeScreen
 import com.trama.fynova.feature.settings.SettingsScreen
@@ -22,6 +24,8 @@ import com.trama.fynova.feature.subscriptions.SubscriptionsScreen
 
 object Routes {
     const val Add = "add"
+    const val EditPattern = "edit/{id}"
+    fun edit(id: Long) = "edit/$id"
 }
 
 /**
@@ -62,7 +66,10 @@ fun FynovaRoot() {
             composable(MainTab.Subscriptions.route) { SubscriptionsScreen() }
             composable(MainTab.Calendar.route) { CalendarScreen() }
             composable(MainTab.Settings.route) { SettingsScreen() }
-            composable(Routes.Add) { AddEditScreen(onBack = { navController.popBackStack() }) }
+            composable(Routes.Add) { AddEditRoute(subscriptionId = null, onBack = { navController.popBackStack() }) }
+            composable(Routes.EditPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                AddEditRoute(subscriptionId = entry.arguments?.getLong("id"), onBack = { navController.popBackStack() })
+            }
         }
     }
 }

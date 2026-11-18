@@ -11,7 +11,40 @@
     <!-- Títulos de pantalla -->
     <string name="title_add_subscription">Añadir suscripción</string>
 
+    <string name="title_edit_subscription">Editar suscripción</string>
+
+    <!-- Formulario de suscripción -->
+    <string name="form_name_hint">Nombre de la suscripción</string>
+    <string name="form_provider_title">Empresa / Servicio</string>
+    <string name="form_provider_hint">Ej. Netflix, Spotify, Disney+…</string>
+    <string name="form_price">Precio</string>
+    <string name="form_price_hint">0,00</string>
+    <string name="form_period">Periodo</string>
+    <string name="form_start_date">Fecha de inicio</string>
+    <string name="form_payment_method">Método de pago</string>
+    <string name="form_no_payment_method">Sin especificar</string>
+    <string name="form_category">Categoría</string>
+    <string name="form_no_category">Sin categoría</string>
+    <string name="form_notes">Notas (opcional)</string>
+    <string name="form_notes_hint">Añade una nota…</string>
+    <string name="form_reminder">Recordatorio</string>
+    <string name="form_reminder_subtitle">Recibir una notificación antes del cobro</string>
+    <string name="form_save">Guardar suscripción</string>
+    <string name="form_error_name">Escribe un nombre</string>
+    <string name="form_error_price">Introduce un precio mayor que 0</string>
+    <string name="date_picker_ok">Aceptar</string>
+    <string name="date_picker_cancel">Cancelar</string>
+
+    <!-- Periodicidades -->
+    <string name="period_weekly">Semanal</string>
+    <string name="period_monthly">Mensual</string>
+    <string name="period_quarterly">Trimestral</string>
+    <string name="period_semiannual">Semestral</string>
+    <string name="period_yearly">Anual</string>
+    <string name="period_custom">Personalizada</string>
+
     <!-- Accesibilidad -->
+    <string name="cd_choose_logo">Elegir imagen</string>
     <string name="cd_logo">Fynova</string>
     <string name="cd_back">Volver</string>
     <string name="cd_notifications">Notificaciones</string>

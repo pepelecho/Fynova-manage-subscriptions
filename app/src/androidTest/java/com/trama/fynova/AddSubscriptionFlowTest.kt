@@ -1,0 +1,61 @@
+package com.trama.fynova
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Recorre el formulario real de punta a punta sobre la base de datos de la app. */
+@RunWith(AndroidJUnit4::class)
+class AddSubscriptionFlowTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private val container get() = (rule.activity.application as FynovaApp).container
+
+    @Before fun clean() = runBlocking { container.subscriptions.deleteAll() }
+    @After fun cleanUp() = runBlocking { container.subscriptions.deleteAll() }
+
+    private fun openForm() {
+        rule.onNodeWithText("Añadir").performClick()
+        rule.onNodeWithTag("name_field").assertIsDisplayed()
+    }
+
+    @Test fun savingEmptyFormShowsValidationErrorsAndStoresNothing() {
+        openForm()
+        rule.onNodeWithTag("save_button").performClick()
+        rule.onNodeWithText("Escribe un nombre").assertIsDisplayed()
+        rule.onNodeWithText("Introduce un precio mayor que 0").assertIsDisplayed()
+        assertEquals(0, runBlocking { container.subscriptions.observeAll().first().size })
+    }
+
+    @Test fun filledFormIsPersistedWithPriceAndHistory() {
+        openForm()
+        rule.onNodeWithTag("name_field").performTextInput("Netflix")
+        rule.onNodeWithTag("provider_field").performTextInput("Netflix Inc.")
+        rule.onNodeWithTag("price_field").performTextInput("13,99")
+        rule.onNodeWithTag("save_button").performClick()
+
+        rule.waitUntil(5_000) { runBlocking { container.subscriptions.observeAll().first().isNotEmpty() } }
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        assertEquals("Netflix", saved.name)
+        assertEquals("Netflix Inc.", saved.provider)
+        assertEquals(1399L, saved.priceOn(saved.startDate))
+        assertEquals(1, saved.priceHistory.size)
+        // Tras guardar se vuelve a la pantalla anterior (sin formulario).
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagCount("name_field") == 0 }
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String) =
+        onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().size
+}

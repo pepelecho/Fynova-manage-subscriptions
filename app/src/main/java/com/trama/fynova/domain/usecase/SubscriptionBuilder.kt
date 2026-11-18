@@ -1,0 +1,71 @@
+package com.trama.fynova.domain.usecase
+
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.Subscription
+import java.time.LocalDate
+
+/** Datos ya validados que vienen del formulario. */
+data class SubscriptionDraft(
+    val name: String,
+    val provider: String?,
+    val logoUri: String?,
+    val priceMinor: Long,
+    val period: BillingPeriod,
+    val startDate: LocalDate,
+    val paymentMethodId: Long?,
+    val categoryId: Long?,
+    val notes: String,
+    val reminderEnabled: Boolean,
+    val reminderDaysBefore: Int,
+)
+
+/** Reglas de alta y edición de suscripciones (historial de precios incluido). */
+object SubscriptionBuilder {
+
+    fun create(draft: SubscriptionDraft): Subscription = Subscription(
+        id = 0,
+        name = draft.name.trim(),
+        categoryId = draft.categoryId,
+        startDate = draft.startDate,
+        period = draft.period,
+        priceHistory = listOf(PricePoint(draft.startDate, draft.priceMinor)),
+        provider = draft.provider?.trim()?.ifBlank { null },
+        logoUri = draft.logoUri,
+        paymentMethodId = draft.paymentMethodId,
+        notes = draft.notes.trim(),
+        reminderEnabled = draft.reminderEnabled,
+        reminderDaysBefore = draft.reminderDaysBefore,
+    )
+
+    /**
+     * Aplica la edición conservando el historial:
+     *  - un precio distinto rige desde hoy (o desde el inicio, si la suscripción empieza en el futuro);
+     *  - si cambia la fecha de inicio, el primer precio se mueve con ella;
+     *  - el historial de estados no se toca aquí.
+     */
+    fun update(existing: Subscription, draft: SubscriptionDraft, today: LocalDate): Subscription {
+        var prices = existing.priceHistory.map {
+            if (it.effectiveFrom == existing.startDate) it.copy(effectiveFrom = draft.startDate) else it
+        }
+        // Precio vigente hoy; si la suscripción aún no ha empezado, el inicial.
+        val currentPrice = if (today >= draft.startDate) existing.priceOn(today) else prices.minBy { it.effectiveFrom }.priceMinor
+        if (draft.priceMinor != currentPrice) {
+            val effective = maxOf(today, draft.startDate)
+            prices = prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+        }
+        return existing.copy(
+            name = draft.name.trim(),
+            categoryId = draft.categoryId,
+            startDate = draft.startDate,
+            period = draft.period,
+            priceHistory = prices,
+            provider = draft.provider?.trim()?.ifBlank { null },
+            logoUri = draft.logoUri,
+            paymentMethodId = draft.paymentMethodId,
+            notes = draft.notes.trim(),
+            reminderEnabled = draft.reminderEnabled,
+            reminderDaysBefore = draft.reminderDaysBefore,
+        )
+    }
+}

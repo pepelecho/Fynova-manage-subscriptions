@@ -1,0 +1,164 @@
+package com.trama.fynova.feature.addedit
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.trama.fynova.core.util.MoneyParser
+import com.trama.fynova.di.AppContainer
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.Category
+import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.usecase.SubscriptionBuilder
+import com.trama.fynova.domain.usecase.SubscriptionDraft
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/** Lo que el usuario ha escrito en el formulario. */
+data class FormState(
+    val loaded: Boolean = false,
+    val name: String = "",
+    val provider: String = "",
+    val logoPath: String? = null,
+    val priceText: String = "",
+    val period: BillingPeriod = BillingPeriod.MONTHLY,
+    val startDate: LocalDate = LocalDate.now(),
+    val paymentMethodId: Long? = null,
+    val categoryId: Long? = null,
+    val notes: String = "",
+    val reminderEnabled: Boolean = true,
+    val showErrors: Boolean = false,
+    val saving: Boolean = false,
+    val saved: Boolean = false,
+)
+
+data class AddEditUiState(
+    val isEditing: Boolean,
+    val form: FormState,
+    val currencyCode: String,
+    val categories: List<Category>,
+    val paymentMethods: List<PaymentMethod>,
+    val providerSuggestions: List<String>,
+) {
+    val nameError: Boolean get() = form.showErrors && form.name.isBlank()
+    val priceError: Boolean get() = form.showErrors && (MoneyParser.parse(form.priceText, currencyCode) ?: 0L) <= 0L
+}
+
+class AddEditViewModel(
+    private val container: AppContainer,
+    private val subscriptionId: Long?,
+) : ViewModel() {
+
+    private val form = MutableStateFlow(FormState(startDate = LocalDate.now(container.clock)))
+    private var original: Subscription? = null
+    private var originalLogoPath: String? = null
+
+    val uiState: StateFlow<AddEditUiState> = combine(
+        form,
+        container.categories.observeAll(),
+        container.paymentMethods.observeAll(),
+        container.settings.settings,
+        container.subscriptions.observeAll(),
+    ) { f, categories, methods, settings, subs ->
+        val query = f.provider.trim()
+        val suggestions = if (query.isEmpty()) emptyList() else subs.mapNotNull { it.provider }
+            .distinct()
+            .filter { it.contains(query, ignoreCase = true) && !it.equals(query, ignoreCase = true) }
+            .take(4)
+        AddEditUiState(subscriptionId != null, f, settings.currencyCode, categories, methods, suggestions)
+    }.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000),
+        AddEditUiState(subscriptionId != null, form.value, "EUR", emptyList(), emptyList(), emptyList()),
+    )
+
+    init {
+        viewModelScope.launch {
+            val settings = container.settings.settings.first()
+            val existing = subscriptionId?.let { container.subscriptions.observe(it).first() }
+            if (existing != null) {
+                original = existing
+                originalLogoPath = existing.logoUri
+                form.value = FormState(
+                    loaded = true,
+                    name = existing.name,
+                    provider = existing.provider.orEmpty(),
+                    logoPath = existing.logoUri,
+                    priceText = MoneyParser.toInputText(existing.priceOn(LocalDate.now(container.clock)), settings.currencyCode),
+                    period = existing.period,
+                    startDate = existing.startDate,
+                    paymentMethodId = existing.paymentMethodId,
+                    categoryId = existing.categoryId,
+                    notes = existing.notes,
+                    reminderEnabled = existing.reminderEnabled,
+                )
+            } else {
+                val firstMethod = container.paymentMethods.observeAll().first().firstOrNull()
+                form.update { it.copy(loaded = true, reminderEnabled = settings.remindersEnabled, paymentMethodId = firstMethod?.id) }
+            }
+        }
+    }
+
+    fun onNameChange(value: String) = form.update { it.copy(name = value.take(MAX_NAME)) }
+    fun onProviderChange(value: String) = form.update { it.copy(provider = value.take(MAX_NAME)) }
+    fun onPriceChange(value: String) = form.update { it.copy(priceText = MoneyParser.sanitize(value, uiState.value.currencyCode)) }
+    fun onPeriodChange(value: BillingPeriod) = form.update { it.copy(period = value) }
+    fun onStartDateChange(value: LocalDate) = form.update { it.copy(startDate = value) }
+    fun onPaymentMethodChange(value: Long?) = form.update { it.copy(paymentMethodId = value) }
+    fun onCategoryChange(value: Long?) = form.update { it.copy(categoryId = value) }
+    fun onNotesChange(value: String) = form.update { it.copy(notes = value.take(MAX_NOTES)) }
+    fun onReminderChange(value: Boolean) = form.update { it.copy(reminderEnabled = value) }
+
+    fun onLogoPicked(uri: Uri) {
+        viewModelScope.launch {
+            val path = container.logos.import(uri) ?: return@launch
+            val previous = form.value.logoPath
+            form.update { it.copy(logoPath = path) }
+            if (previous != originalLogoPath) container.logos.delete(previous) // descarta una elección anterior no guardada
+        }
+    }
+
+    fun onSave() {
+        val f = form.value
+        if (f.saving || !f.loaded) return
+        val currency = uiState.value.currencyCode
+        val price = MoneyParser.parse(f.priceText, currency) ?: 0L
+        if (f.name.isBlank() || price <= 0L) {
+            form.update { it.copy(showErrors = true) }
+            return
+        }
+        form.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            val settings = container.settings.settings.first()
+            val today = LocalDate.now(container.clock)
+            val draft = SubscriptionDraft(
+                name = f.name,
+                provider = f.provider,
+                logoUri = f.logoPath,
+                priceMinor = price,
+                period = f.period,
+                startDate = f.startDate,
+                paymentMethodId = f.paymentMethodId,
+                categoryId = f.categoryId,
+                notes = f.notes,
+                reminderEnabled = f.reminderEnabled,
+                reminderDaysBefore = original?.reminderDaysBefore ?: settings.defaultReminderDaysBefore,
+            )
+            val subscription = original?.let { SubscriptionBuilder.update(it, draft, today) } ?: SubscriptionBuilder.create(draft)
+            container.subscriptions.save(subscription)
+            if (originalLogoPath != null && originalLogoPath != f.logoPath) container.logos.delete(originalLogoPath)
+            form.update { it.copy(saving = false, saved = true) }
+        }
+    }
+
+    private companion object {
+        const val MAX_NAME = 60
+        const val MAX_NOTES = 250
+    }
+}
