@@ -62,12 +62,18 @@ object FynovaIcons {
 
     val Settings = icon("Settings") {
         circle(12f, 12f, 3f)
-        circle(12f, 12f, 7f)
+        // Engranaje de 8 dientes: cada diente es un trapecio entre radio 7 y radio 9,5.
+        var first = true
         for (k in 0 until 8) {
-            val a = Math.toRadians(k * 45.0)
-            moveTo(12f + 7f * cos(a).toFloat(), 12f + 7f * sin(a).toFloat())
-            lineTo(12f + 9.5f * cos(a).toFloat(), 12f + 9.5f * sin(a).toFloat())
+            val c = k * 45.0
+            for ((r, off) in listOf(7f to -14.0, 9.5f to -9.0, 9.5f to 9.0, 7f to 14.0)) {
+                val a = Math.toRadians(c + off)
+                val x = 12f + r * cos(a).toFloat()
+                val y = 12f + r * sin(a).toFloat()
+                if (first) { moveTo(x, y); first = false } else lineTo(x, y)
+            }
         }
+        close()
     }
 
     val Bell = icon("Bell") {

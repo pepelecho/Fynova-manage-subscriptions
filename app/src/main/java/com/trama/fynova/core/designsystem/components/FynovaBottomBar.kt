@@ -68,11 +68,11 @@ fun FynovaBottomBar(
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TabItem(MainTab.Home, selected, onTabClick, Modifier.weight(1.1f))
-            TabItem(MainTab.Subscriptions, selected, onTabClick, Modifier.weight(1.35f))
-            Box(Modifier.weight(0.95f)) // hueco del botón central
+            TabItem(MainTab.Home, selected, onTabClick, Modifier.weight(0.95f))
+            TabItem(MainTab.Subscriptions, selected, onTabClick, Modifier.weight(1.45f))
+            Box(Modifier.weight(0.85f)) // hueco del botón central
             TabItem(MainTab.Calendar, selected, onTabClick, Modifier.weight(1.1f))
-            TabItem(MainTab.Settings, selected, onTabClick, Modifier.weight(1.25f))
+            TabItem(MainTab.Settings, selected, onTabClick, Modifier.weight(1.3f))
         }
         AddButton(onAddClick, Modifier.align(Alignment.TopCenter))
     }
@@ -93,7 +93,7 @@ private fun RowScope.TabItem(
                 .clip(RoundedCornerShape(18.dp))
                 .background(if (isSelected) FynovaTheme.colors.accentContainer else Color.Transparent)
                 .clickable(remember { MutableInteractionSource() }, indication = null) { onClick(tab) }
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(26.dp))
@@ -102,6 +102,7 @@ private fun RowScope.TabItem(
                 color = color,
                 fontSize = 11.sp,
                 maxLines = 1,
+                softWrap = false,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
             )
