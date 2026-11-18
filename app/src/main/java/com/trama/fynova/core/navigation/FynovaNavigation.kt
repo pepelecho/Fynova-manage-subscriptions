@@ -1,0 +1,68 @@
+package com.trama.fynova.core.navigation
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.trama.fynova.core.designsystem.components.FynovaBottomBar
+import com.trama.fynova.core.designsystem.components.MainTab
+import com.trama.fynova.feature.addedit.AddEditScreen
+import com.trama.fynova.feature.calendar.CalendarScreen
+import com.trama.fynova.feature.home.HomeScreen
+import com.trama.fynova.feature.settings.SettingsScreen
+import com.trama.fynova.feature.subscriptions.SubscriptionsScreen
+
+object Routes {
+    const val Add = "add"
+}
+
+/**
+ * Raíz de la interfaz: barra inferior compartida por las cuatro secciones principales.
+ * El formulario de añadir se abre a pantalla completa, sin barra, como en el diseño.
+ */
+@Composable
+fun FynovaRoot() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentTab = MainTab.fromRoute(backStackEntry?.destination?.route)
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (currentTab != null) {
+                FynovaBottomBar(
+                    selected = currentTab,
+                    onTabClick = { tab ->
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onAddClick = { navController.navigate(Routes.Add) { launchSingleTop = true } },
+                )
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = MainTab.Home.route,
+            modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
+        ) {
+            composable(MainTab.Home.route) { HomeScreen() }
+            composable(MainTab.Subscriptions.route) { SubscriptionsScreen() }
+            composable(MainTab.Calendar.route) { CalendarScreen() }
+            composable(MainTab.Settings.route) { SettingsScreen() }
+            composable(Routes.Add) { AddEditScreen(onBack = { navController.popBackStack() }) }
+        }
+    }
+}

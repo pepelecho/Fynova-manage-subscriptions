@@ -1,0 +1,21 @@
+package com.trama.fynova.core.util
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class MoneyFormatterTest {
+    // Según la versión de ICU/JDK el separador entre cifra y símbolo es NBSP o NNBSP.
+    private fun norm(s: String) = s.replace(' ', ' ').replace(' ', ' ')
+
+    @Test fun formatsEuroWithSpanishConventions() {
+        assertEquals("74,80 €", norm(MoneyFormatter.format(7480, "EUR")))
+    }
+
+    @Test fun keepsSmallAmounts() {
+        assertEquals("0,05 €", norm(MoneyFormatter.format(5, "EUR")))
+    }
+
+    @Test fun groupsThousands() {
+        assertEquals("1.234,56 €", norm(MoneyFormatter.format(123456, "EUR")))
+    }
+}

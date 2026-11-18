@@ -7,4 +7,18 @@
     <string name="nav_add">Añadir</string>
     <string name="nav_calendar">Calendario</string>
     <string name="nav_settings">Configuración</string>
+
+    <!-- Títulos de pantalla -->
+    <string name="title_add_subscription">Añadir suscripción</string>
+
+    <!-- Accesibilidad -->
+    <string name="cd_logo">Fynova</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_notifications">Notificaciones</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_filters">Filtros</string>
+    <string name="cd_calendar_today">Ir a hoy</string>
+
+    <!-- Pantallas aún sin construir -->
+    <string name="coming_soon">Próximamente</string>
 </resources>
