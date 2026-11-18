@@ -1,0 +1,47 @@
+package com.trama.fynova.domain.model
+
+import java.time.LocalDate
+
+enum class SubscriptionStatus { ACTIVE, PAUSED, CANCELED }
+
+/** Precio vigente a partir de [effectiveFrom]. */
+data class PricePoint(val effectiveFrom: LocalDate, val priceMinor: Long)
+
+/** Estado vigente a partir de [effectiveFrom]. */
+data class StatusChange(val effectiveFrom: LocalDate, val status: SubscriptionStatus)
+
+/**
+ * Suscripción tal y como la ve el dominio. Los importes están en céntimos.
+ * El historial de precios y de estados permite reconstruir el pasado sin reescribirlo.
+ */
+data class Subscription(
+    val id: Long,
+    val name: String,
+    val categoryId: Long?,
+    val startDate: LocalDate,
+    val period: BillingPeriod,
+    val priceHistory: List<PricePoint>,
+    val statusHistory: List<StatusChange> = emptyList(),
+) {
+    init {
+        require(priceHistory.isNotEmpty()) { "Debe haber al menos un precio" }
+    }
+
+    private val sortedPrices = priceHistory.sortedBy { it.effectiveFrom }
+    private val sortedStatuses = statusHistory.sortedBy { it.effectiveFrom }
+
+    /** Precio aplicable en [date]; antes del primer cambio se usa el primer precio. */
+    fun priceOn(date: LocalDate): Long =
+        (sortedPrices.lastOrNull { it.effectiveFrom <= date } ?: sortedPrices.first()).priceMinor
+
+    /** Estado en [date]; sin cambios registrados es ACTIVE. */
+    fun statusOn(date: LocalDate): SubscriptionStatus =
+        sortedStatuses.lastOrNull { it.effectiveFrom <= date }?.status ?: SubscriptionStatus.ACTIVE
+
+    /** Estado más reciente registrado (con independencia de la fecha de hoy). */
+    val latestStatus: SubscriptionStatus
+        get() = sortedStatuses.lastOrNull()?.status ?: SubscriptionStatus.ACTIVE
+
+    /** ¿Genera cobros/gasto en [date]? */
+    fun isActiveOn(date: LocalDate): Boolean = date >= startDate && statusOn(date) == SubscriptionStatus.ACTIVE
+}
