@@ -50,6 +50,7 @@ import com.trama.fynova.core.designsystem.charts.SpendingBarChart
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
+import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.label
@@ -76,6 +77,7 @@ fun HomeRoute(
         onOpenFilter = { vm.requestFilter(it); onOpenFilter(it) },
         onHistory = onHistory,
         onCalendar = onCalendar,
+        onSeeAllCharges = { container.calendarListRequests.value = true; onCalendar() },
         onAdd = onAdd,
     )
 }
@@ -88,13 +90,14 @@ fun HomeScreen(
     onOpenFilter: (StatusFilter) -> Unit,
     onHistory: () -> Unit,
     onCalendar: () -> Unit,
+    onSeeAllCharges: () -> Unit,
     onAdd: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         FynovaHeader(
             title = stringResource(R.string.nav_home),
-            leading = { HeaderIconButton(FynovaIcons.Layers, stringResource(R.string.cd_logo)) },
-            actions = { HeaderIconButton(FynovaIcons.Bell, stringResource(R.string.cd_notifications)) },
+            leading = { HeaderLogo() },
+            actions = { HeaderIconButton(FynovaIcons.Bell, stringResource(R.string.cd_notifications), Modifier.testTag("bell_button"), onClick = onCalendar) },
         )
         if (!state.loaded) return@Column
         LazyColumn(
@@ -110,7 +113,7 @@ fun HomeScreen(
             item { QuickTiles(state, onOpenFilter, onHistory) }
             item { EvolutionCard(state, onRange) }
             item { CategoriesCard(state) }
-            item { UpcomingCard(state, onOpenSubscription, onCalendar) }
+            item { UpcomingCard(state, onOpenSubscription, onSeeAllCharges) }
         }
     }
 }

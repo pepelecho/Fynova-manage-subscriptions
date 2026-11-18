@@ -11,6 +11,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.PricePoint
@@ -89,5 +92,15 @@ class CalendarFlowTest {
         rule.onNodeWithTag("next_month").performClick()
         rule.onNodeWithTag("today_button").performClick()
         rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
+    }
+
+    @Test fun swipingTheGridChangesMonth() {
+        openCalendar()
+        rule.onNodeWithTag("month_grid").performTouchInput { swipeLeft() }
+        rule.onNodeWithTag("month_summary").assertTextContains("13,99", substring = true) // mes siguiente: ya no es "Este mes"
+        rule.onNodeWithTag("today_button").performClick()
+        rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
+        rule.onNodeWithTag("month_grid").performTouchInput { swipeRight() }
+        rule.onNode(hasTestTag("month_summary") and !hasText("Este mes", substring = true)).assertExists()
     }
 }

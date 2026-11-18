@@ -44,6 +44,7 @@ import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.FynovaTextField
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
+import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.StatusChip
 import com.trama.fynova.core.designsystem.components.SubscriptionAvatar
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
@@ -75,7 +76,7 @@ fun SubscriptionsScreen(
     Column(Modifier.fillMaxSize()) {
         FynovaHeader(
             title = stringResource(R.string.nav_subscriptions),
-            leading = { HeaderIconButton(FynovaIcons.Layers, stringResource(R.string.cd_logo)) },
+            leading = { HeaderLogo() },
             actions = {
                 HeaderIconButton(FynovaIcons.Search, stringResource(R.string.cd_search), Modifier.testTag("search_button")) {
                     searchVisible = !searchVisible

@@ -89,4 +89,19 @@ class HomeFlowTest {
         rule.onNodeWithTag("tile_history").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("history_row").fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun bellOpensTheCalendar() {
+        seed()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("bell_button").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("bell_button").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("month_summary").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun seeAllOpensTheCalendarInListView() {
+        seed()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("monthly_total").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("home_list").performScrollToNode(hasText("Ver todos"))
+        rule.onNodeWithText("Ver todos").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("charge_line").fetchSemanticsNodes().isNotEmpty() }
+    }
 }

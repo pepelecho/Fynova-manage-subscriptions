@@ -3,6 +3,7 @@ package com.trama.fynova.feature.calendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +59,7 @@ import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
+import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.SubscriptionAvatar
 import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
@@ -97,7 +100,7 @@ fun CalendarScreen(
     Column(Modifier.fillMaxSize()) {
         FynovaHeader(
             title = stringResource(R.string.nav_calendar),
-            leading = { HeaderIconButton(FynovaIcons.Layers, stringResource(R.string.cd_logo)) },
+            leading = { HeaderLogo() },
             actions = { HeaderIconButton(FynovaIcons.Calendar, stringResource(R.string.cd_calendar_today), Modifier.testTag("today_button"), onClick = onToday) },
         )
         if (!state.loaded) return@Column
@@ -110,7 +113,7 @@ fun CalendarScreen(
             item { MonthSelector(state.month, onPrevious, onNext) { pickerOpen = true } }
             item { MonthSummary(state) }
             if (state.mode == CalendarMode.CALENDAR) {
-                item { MonthGrid(state, onSelectDay) }
+                item { MonthGrid(state, onSelectDay, onPrevious, onNext) }
                 state.selectedDate?.let { date -> item { DayDetail(date, state, onOpenSubscription) } }
                 item { MonthStrip(state, onMonth) }
                 item {
@@ -246,9 +249,20 @@ private fun MonthPickerDialog(current: YearMonth, onPick: (YearMonth) -> Unit, o
 // --- Cuadrícula del mes -----------------------------------------------------------------------
 
 @Composable
-private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate) -> Unit) {
+private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit) {
     val narrow = stringArrayResource(R.array.weekdays_narrow)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+        Modifier.testTag("month_grid").pointerInput(Unit) {
+            // Deslizar a la derecha = mes anterior; a la izquierda = mes siguiente.
+            var drag = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { drag = 0f },
+                onDragEnd = { if (drag > SWIPE_THRESHOLD) onPrevious() else if (drag < -SWIPE_THRESHOLD) onNext() },
+                onHorizontalDrag = { _, amount -> drag += amount },
+            )
+        },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Row {
             state.weekOrder.forEach { day ->
                 Text(
@@ -457,3 +471,4 @@ private fun androidx.compose.foundation.lazy.LazyListScope.monthList(state: Cale
         }
     }
 }
+private const val SWIPE_THRESHOLD = 120f

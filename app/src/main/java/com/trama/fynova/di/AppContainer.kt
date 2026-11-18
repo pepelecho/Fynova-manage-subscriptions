@@ -51,6 +51,9 @@ class AppContainer(context: Context) {
     /** Mensaje de un solo uso: otra pantalla pide a Mis suscripciones abrir con un filtro. */
     val subscriptionFilterRequests = MutableStateFlow<StatusFilter?>(null)
 
+    /** Mensaje de un solo uso: Inicio pide al Calendario abrir en vista de lista ("Ver todos"). */
+    val calendarListRequests = MutableStateFlow(false)
+
     /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
     val clock: Clock = Clock.systemDefaultZone()
 

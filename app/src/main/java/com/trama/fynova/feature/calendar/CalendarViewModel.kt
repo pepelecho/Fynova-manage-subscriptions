@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -96,6 +97,18 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
             upcoming = ChargeScheduler.upcoming(subs, now, 3).mapNotNull(::rowOf),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
+
+    init {
+        viewModelScope.launch {
+            container.calendarListRequests.collect { requested ->
+                if (requested) {
+                    mode.value = CalendarMode.LIST
+                    onToday()
+                    container.calendarListRequests.value = false
+                }
+            }
+        }
+    }
 
     fun onMode(value: CalendarMode) = mode.update { value }
 

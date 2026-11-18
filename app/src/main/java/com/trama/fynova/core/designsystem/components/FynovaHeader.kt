@@ -80,3 +80,15 @@ fun HeaderIconButton(
         Icon(icon, contentDescription, tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }
+
+/** Logotipo de Fynova (la "F") que va arriba a la izquierda en las cabeceras principales. */
+@Composable
+fun HeaderLogo(modifier: Modifier = Modifier) {
+    Box(modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(com.trama.fynova.R.drawable.logo_f),
+            contentDescription = androidx.compose.ui.res.stringResource(com.trama.fynova.R.string.cd_logo),
+            modifier = Modifier.height(32.dp),
+        )
+    }
+}

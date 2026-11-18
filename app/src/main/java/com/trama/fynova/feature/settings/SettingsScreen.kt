@@ -53,6 +53,7 @@ import com.trama.fynova.core.designsystem.components.FormRow
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
+import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.domain.model.AppSettings
@@ -115,7 +116,7 @@ fun SettingsScreen(
         Column(Modifier.fillMaxSize()) {
             FynovaHeader(
                 title = stringResource(R.string.nav_settings),
-                leading = { HeaderIconButton(FynovaIcons.Layers, stringResource(R.string.cd_logo)) },
+                leading = { HeaderLogo() },
             )
             if (settings == null) return@Column
             Column(
