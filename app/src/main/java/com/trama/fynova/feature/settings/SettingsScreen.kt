@@ -231,6 +231,14 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_version, version),
                     ) { Chevron() }
                     RowDivider()
+                    val privacyUrl = stringResource(R.string.privacy_policy_url)
+                    val linkUnavailable = stringResource(R.string.link_unavailable)
+                    FormRow(
+                        FynovaIcons.Info, stringResource(R.string.settings_privacy),
+                        Modifier.clickable { if (!openUrl(context, privacyUrl)) scope.launch { snackbar.showSnackbar(linkUnavailable) } }.testTag("setting_privacy"),
+                        subtitle = stringResource(R.string.settings_privacy_subtitle),
+                    ) { Chevron() }
+                    RowDivider()
                     FormRow(
                         FynovaIcons.Star, stringResource(R.string.settings_rate),
                         Modifier.clickable { if (!openStore(context)) scope.launch { snackbar.showSnackbar(rateUnavailable) } }.testTag("setting_rate"),
@@ -333,6 +341,13 @@ private fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 
 /** Abre la ficha de la app en Play Store (o su web si no hay tienda). Devuelve false si no pudo. */
+private fun openUrl(context: Context, url: String): Boolean = try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+}
+
 private fun openStore(context: Context): Boolean {
     val pkg = context.packageName
     fun open(uri: String) = try {

@@ -222,6 +222,9 @@
     <string name="settings_version">Versión %1$s</string>
     <string name="settings_rate">Valorar la app</string>
     <string name="settings_rate_subtitle">Ayúdanos con tu opinión</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="settings_privacy_subtitle">Se abre en tu navegador</string>
+    <string name="link_unavailable">No hay ninguna aplicación para abrir el enlace.</string>
     <string name="settings_rate_unavailable">No se pudo abrir la tienda de aplicaciones</string>
     <string name="about_body">Controla tus suscripciones y pagos recurrentes: cuánto gastas, cuándo cobran y cómo evoluciona tu gasto.\n\nTus datos se guardan solo en este dispositivo y la app funciona sin conexión.</string>
     <string name="about_close">Cerrar</string>

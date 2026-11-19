@@ -221,6 +221,9 @@
     <string name="settings_version">Version %1$s</string>
     <string name="settings_rate">Noter l\'appli</string>
     <string name="settings_rate_subtitle">Aidez-nous avec votre avis</string>
+    <string name="settings_privacy">Politique de confidentialité</string>
+    <string name="settings_privacy_subtitle">S’ouvre dans votre navigateur</string>
+    <string name="link_unavailable">Aucune application ne peut ouvrir le lien.</string>
     <string name="settings_rate_unavailable">Impossible d\'ouvrir la boutique d\'applications</string>
     <string name="about_body">Suivez vos abonnements et paiements récurrents : combien vous dépensez, quand vous êtes prélevé et comment évoluent vos dépenses.\n\nVos données sont enregistrées uniquement sur cet appareil et l\'appli fonctionne sans connexion.</string>
     <string name="about_close">Fermer</string>

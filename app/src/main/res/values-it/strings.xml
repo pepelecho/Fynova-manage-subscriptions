@@ -221,6 +221,9 @@
     <string name="settings_version">Versione %1$s</string>
     <string name="settings_rate">Valuta l\'app</string>
     <string name="settings_rate_subtitle">Aiutaci con la tua opinione</string>
+    <string name="settings_privacy">Informativa sulla privacy</string>
+    <string name="settings_privacy_subtitle">Si apre nel browser</string>
+    <string name="link_unavailable">Nessuna app trovata per aprire il link.</string>
     <string name="settings_rate_unavailable">Impossibile aprire lo store delle app</string>
     <string name="about_body">Tieni sotto controllo i tuoi abbonamenti e pagamenti ricorrenti: quanto spendi, quando ti vengono addebitati e come cambia la tua spesa.\n\nI tuoi dati sono salvati solo su questo dispositivo e l\'app funziona offline.</string>
     <string name="about_close">Chiudi</string>
