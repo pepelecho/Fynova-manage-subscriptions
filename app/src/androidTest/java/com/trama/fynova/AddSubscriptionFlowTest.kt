@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -54,6 +55,25 @@ class AddSubscriptionFlowTest {
         assertEquals(1, saved.priceHistory.size)
         // Tras guardar se vuelve a la pantalla anterior (sin formulario).
         rule.waitUntil(5_000) { rule.onAllNodesWithTagCount("name_field") == 0 }
+    }
+
+    @Test fun customBillingPeriodFromTheFrequencyDialogIsStored() {
+        openForm()
+        rule.onNodeWithTag("name_field").performTextInput("Gimnasio")
+        rule.onNodeWithTag("price_field").performTextInput("30")
+        rule.onNodeWithText("Mensual").performClick()
+        rule.onNodeWithText("Personalizado").performClick()
+        rule.onNodeWithText("Frecuencia").assertIsDisplayed()
+        rule.onNodeWithTag("custom_period_count").performTextReplacement("10")
+        rule.onNodeWithTag("unit_DAY").performClick()
+        rule.onNodeWithText("Se cobra cada 10 días").assertIsDisplayed()
+        rule.onNodeWithTag("custom_period_confirm").performClick()
+        rule.onNodeWithText("Cada 10 días").assertIsDisplayed()
+        rule.onNodeWithTag("save_button").performClick()
+
+        rule.waitUntil(5_000) { runBlocking { container.subscriptions.observeAll().first().isNotEmpty() } }
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        assertEquals(com.trama.fynova.domain.model.BillingPeriod(com.trama.fynova.domain.model.PeriodUnit.DAY, 10), saved.period)
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String) =

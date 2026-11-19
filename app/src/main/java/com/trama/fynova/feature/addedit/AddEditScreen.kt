@@ -62,6 +62,7 @@ import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.LogoImage
 import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.components.PillDropdown
+import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.domain.model.BillingPeriod
@@ -135,12 +136,14 @@ fun AddEditScreen(
     val currencySymbol = remember(state.currencyCode) {
         Currency.getInstance(state.currencyCode).getSymbol(Locale.forLanguageTag("es-ES"))
     }
-    val periodOptions = listOf(
+    var showCustomPeriod by remember { mutableStateOf(false) }
+    val periodOptions: List<Pair<String, BillingPeriod?>> = listOf(
         stringResource(R.string.period_weekly) to BillingPeriod.WEEKLY,
         stringResource(R.string.period_monthly) to BillingPeriod.MONTHLY,
         stringResource(R.string.period_quarterly) to BillingPeriod.QUARTERLY,
         stringResource(R.string.period_semiannual) to BillingPeriod.SEMIANNUAL,
         stringResource(R.string.period_yearly) to BillingPeriod.YEARLY,
+        stringResource(R.string.period_custom_option) to null,
     )
     val noMethod = stringResource(R.string.form_no_payment_method)
     val noCategory = stringResource(R.string.form_no_category)
@@ -221,9 +224,9 @@ fun AddEditScreen(
             FynovaCard {
                 FormRow(FynovaIcons.Repeat, stringResource(R.string.form_period)) {
                     PillDropdown(
-                        selectedLabel = periodOptions.firstOrNull { it.second == form.period }?.first ?: stringResource(R.string.period_custom),
+                        selectedLabel = form.period.label(),
                         options = periodOptions,
-                        onSelect = onPeriod,
+                        onSelect = { choice -> if (choice == null) showCustomPeriod = true else onPeriod(choice) },
                     )
                 }
             }
@@ -308,6 +311,14 @@ fun AddEditScreen(
                 Text(stringResource(R.string.form_save), style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+
+    if (showCustomPeriod) {
+        CustomPeriodDialog(
+            initial = form.period,
+            onConfirm = { onPeriod(it); showCustomPeriod = false },
+            onDismiss = { showCustomPeriod = false },
+        )
     }
 
     if (showDatePicker) {

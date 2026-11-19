@@ -1,6 +1,7 @@
 package com.trama.fynova.domain.calc
 
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PeriodUnit
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -38,8 +39,17 @@ class RecurrenceCalculatorTest {
         assertEquals(emptyList<LocalDate>(), dates)
     }
 
+    @Test fun customPeriodsInDaysWeeksMonthsAndYears() {
+        val start = d(2026, 1, 31)
+        assertEquals(listOf(d(2026, 1, 31), d(2026, 2, 10), d(2026, 2, 20), d(2026, 3, 2)), RecurrenceCalculator.occurrencesBetween(start, BillingPeriod(PeriodUnit.DAY, 10), d(2026, 1, 1), d(2026, 3, 5)))
+        assertEquals(listOf(d(2026, 1, 31), d(2026, 2, 1), d(2026, 2, 2)), RecurrenceCalculator.occurrencesBetween(start, BillingPeriod(PeriodUnit.DAY), d(2026, 1, 1), d(2026, 2, 2)))
+        assertEquals(listOf(d(2026, 1, 31), d(2026, 2, 14), d(2026, 2, 28)), RecurrenceCalculator.occurrencesBetween(start, BillingPeriod(PeriodUnit.WEEK, 2), d(2026, 1, 1), d(2026, 2, 28)))
+        assertEquals(listOf(d(2026, 1, 31), d(2026, 3, 31)), RecurrenceCalculator.occurrencesBetween(start, BillingPeriod(PeriodUnit.MONTH, 2), d(2026, 1, 1), d(2026, 4, 30)))
+        assertEquals(listOf(d(2026, 1, 31), d(2028, 1, 31)), RecurrenceCalculator.occurrencesBetween(start, BillingPeriod(PeriodUnit.YEAR, 2), d(2026, 1, 1), d(2029, 1, 1)))
+    }
+
     @Test fun fastPathMatchesBruteForce() {
-        val periods = listOf(BillingPeriod.WEEKLY, BillingPeriod.MONTHLY, BillingPeriod.QUARTERLY, BillingPeriod.YEARLY)
+        val periods = listOf(BillingPeriod.WEEKLY, BillingPeriod.MONTHLY, BillingPeriod.QUARTERLY, BillingPeriod.YEARLY, BillingPeriod(PeriodUnit.DAY, 1), BillingPeriod(PeriodUnit.DAY, 45), BillingPeriod(PeriodUnit.WEEK, 3), BillingPeriod(PeriodUnit.MONTH, 18))
         for (start in listOf(d(2020, 1, 31), d(2024, 2, 29), d(2021, 12, 15))) {
             for (p in periods) {
                 for (from in listOf(d(2022, 2, 28), d(2025, 3, 1), d(2026, 11, 18))) {

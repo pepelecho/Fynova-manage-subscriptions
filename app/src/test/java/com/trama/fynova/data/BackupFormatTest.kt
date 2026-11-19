@@ -10,6 +10,7 @@ import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.PeriodUnit
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
 import com.trama.fynova.domain.model.Subscription
@@ -59,6 +60,15 @@ class BackupFormatTest {
         val restored = BackupJson.decode(BackupJson.encode(original))
         assertEquals(original, restored)
         assertArrayEquals(byteArrayOf(1, 2, 3, 120, -5), restored.subscriptions[0].logoPng)
+    }
+
+    @Test fun customDayPeriodSurvivesBackupAndShowsInCsv() {
+        val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
+        val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))
+        assertEquals(BillingPeriod(PeriodUnit.DAY, 10), restored.subscriptions.single().subscription.period)
+        val csv = CsvExporter.encode(listOf(custom), categories, methods, "EUR", today = d(2026, 11, 18))
+        assertTrue(csv, csv.contains(";Cada 10 días;"))
+        assertTrue(CsvExporter.encode(listOf(custom.copy(period = BillingPeriod(PeriodUnit.DAY))), categories, methods, "EUR", d(2026, 11, 18)).contains(";Cada día;"))
     }
 
     @Test fun unknownCategoryReferenceBecomesNone() {

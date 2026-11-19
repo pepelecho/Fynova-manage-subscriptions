@@ -58,10 +58,20 @@ object CsvExporter {
         BillingPeriod.QUARTERLY -> "Trimestral"
         BillingPeriod.SEMIANNUAL -> "Semestral"
         BillingPeriod.YEARLY -> "Anual"
-        else -> "Cada ${p.count} " + when (p.unit) {
-            PeriodUnit.WEEK -> "semanas"
-            PeriodUnit.MONTH -> "meses"
-            PeriodUnit.YEAR -> "años"
+        else -> if (p.count == 1) {
+            "Cada " + when (p.unit) {
+                PeriodUnit.DAY -> "día"
+                PeriodUnit.WEEK -> "semana"
+                PeriodUnit.MONTH -> "mes"
+                PeriodUnit.YEAR -> "año"
+            }
+        } else {
+            "Cada ${p.count} " + when (p.unit) {
+                PeriodUnit.DAY -> "días"
+                PeriodUnit.WEEK -> "semanas"
+                PeriodUnit.MONTH -> "meses"
+                PeriodUnit.YEAR -> "años"
+            }
         }
     }
 

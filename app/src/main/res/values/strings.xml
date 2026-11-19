@@ -41,7 +41,31 @@
     <string name="period_quarterly">Trimestral</string>
     <string name="period_semiannual">Semestral</string>
     <string name="period_yearly">Anual</string>
-    <string name="period_custom">Personalizada</string>
+    <string name="period_custom_option">Personalizado</string>
+    <plurals name="period_every_day">
+        <item quantity="one">Cada día</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <plurals name="period_every_week">
+        <item quantity="one">Cada semana</item>
+        <item quantity="other">Cada %1$d semanas</item>
+    </plurals>
+    <plurals name="period_every_month">
+        <item quantity="one">Cada mes</item>
+        <item quantity="other">Cada %1$d meses</item>
+    </plurals>
+    <plurals name="period_every_year">
+        <item quantity="one">Cada año</item>
+        <item quantity="other">Cada %1$d años</item>
+    </plurals>
+    <string name="custom_period_title">Frecuencia</string>
+    <string name="custom_period_hint">1</string>
+    <string name="custom_period_summary">Se cobra %1$s</string>
+    <string name="custom_period_error">Introduce un número del 1 al 999</string>
+    <string name="unit_day">Día</string>
+    <string name="unit_week">Semana</string>
+    <string name="unit_month">Mes</string>
+    <string name="unit_year">Año</string>
 
     <!-- Estados -->
     <string name="status_active">Activa</string>

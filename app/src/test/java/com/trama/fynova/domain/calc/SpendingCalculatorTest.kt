@@ -1,6 +1,7 @@
 package com.trama.fynova.domain.calc
 
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PeriodUnit
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
 import com.trama.fynova.domain.model.Subscription
@@ -37,6 +38,14 @@ class SpendingCalculatorTest {
     @Test fun quarterlyAndWeekly() {
         assertEquals(1000L, SpendingCalculator.monthlyNormalized(listOf(sub(1, 3000, BillingPeriod.QUARTERLY)), today))
         assertEquals(10400L, SpendingCalculator.annualNormalized(listOf(sub(1, 200, BillingPeriod.WEEKLY)), today))
+    }
+
+    @Test fun customPeriodsNormalizeToMonthAndYear() {
+        // 1 EUR al dia = 365 EUR al ano; cada 10 dias a 5 EUR = 182,50 EUR al ano; cada 2 anos a 100 EUR = 50 EUR al ano
+        assertEquals(36500L, SpendingCalculator.annualNormalized(listOf(sub(1, 100, BillingPeriod(PeriodUnit.DAY))), today))
+        assertEquals(18250L, SpendingCalculator.annualNormalized(listOf(sub(1, 500, BillingPeriod(PeriodUnit.DAY, 10))), today))
+        assertEquals(5000L, SpendingCalculator.annualNormalized(listOf(sub(1, 10000, BillingPeriod(PeriodUnit.YEAR, 2))), today))
+        assertEquals(1500L, SpendingCalculator.monthlyNormalized(listOf(sub(1, 3000, BillingPeriod(PeriodUnit.MONTH, 2))), today))
     }
 
     @Test fun sumRoundsOnlyOnce() {

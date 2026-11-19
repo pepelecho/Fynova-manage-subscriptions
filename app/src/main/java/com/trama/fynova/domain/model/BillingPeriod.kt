@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 
-enum class PeriodUnit { WEEK, MONTH, YEAR }
+enum class PeriodUnit { DAY, WEEK, MONTH, YEAR }
 
 /** Periodicidad de cobro: cada [count] unidades de [unit] (p. ej. MONTH x3 = trimestral). */
 data class BillingPeriod(val unit: PeriodUnit, val count: Int = 1) {
@@ -15,6 +15,7 @@ data class BillingPeriod(val unit: PeriodUnit, val count: Int = 1) {
     /** Importe (en céntimos, exacto) que equivale a un año. */
     fun annualAmount(priceMinor: Long): BigDecimal {
         val perYear = when (unit) {
+            PeriodUnit.DAY -> 365 // aproximación: un año = 365 días
             PeriodUnit.WEEK -> 52
             PeriodUnit.MONTH -> 12
             PeriodUnit.YEAR -> 1
@@ -32,6 +33,9 @@ data class BillingPeriod(val unit: PeriodUnit, val count: Int = 1) {
         val QUARTERLY = BillingPeriod(PeriodUnit.MONTH, 3)
         val SEMIANNUAL = BillingPeriod(PeriodUnit.MONTH, 6)
         val YEARLY = BillingPeriod(PeriodUnit.YEAR)
+
+        /** Periodicidades predefinidas; cualquier otra combinación es "personalizada". */
+        val PRESETS = listOf(WEEKLY, MONTHLY, QUARTERLY, SEMIANNUAL, YEARLY)
     }
 }
 

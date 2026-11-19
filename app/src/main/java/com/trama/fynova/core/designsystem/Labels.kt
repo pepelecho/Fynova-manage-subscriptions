@@ -1,22 +1,35 @@
 package com.trama.fynova.core.designsystem
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.trama.fynova.R
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.PeriodUnit
 import com.trama.fynova.domain.model.SubscriptionStatus
 
 /** Textos de la interfaz para tipos del dominio. */
 @Composable
-fun BillingPeriod.label(): String = stringResource(
-    when (this) {
-        BillingPeriod.WEEKLY -> R.string.period_weekly
-        BillingPeriod.MONTHLY -> R.string.period_monthly
-        BillingPeriod.QUARTERLY -> R.string.period_quarterly
-        BillingPeriod.SEMIANNUAL -> R.string.period_semiannual
-        BillingPeriod.YEARLY -> R.string.period_yearly
-        else -> R.string.period_custom
-    }
+fun BillingPeriod.label(): String = when (this) {
+    BillingPeriod.WEEKLY -> stringResource(R.string.period_weekly)
+    BillingPeriod.MONTHLY -> stringResource(R.string.period_monthly)
+    BillingPeriod.QUARTERLY -> stringResource(R.string.period_quarterly)
+    BillingPeriod.SEMIANNUAL -> stringResource(R.string.period_semiannual)
+    BillingPeriod.YEARLY -> stringResource(R.string.period_yearly)
+    else -> everyLabel()
+}
+
+/** "Cada día", "Cada 10 días", "Cada 2 semanas"…: la forma general de cualquier periodicidad. */
+@Composable
+fun BillingPeriod.everyLabel(): String = pluralStringResource(
+    when (unit) {
+        PeriodUnit.DAY -> R.plurals.period_every_day
+        PeriodUnit.WEEK -> R.plurals.period_every_week
+        PeriodUnit.MONTH -> R.plurals.period_every_month
+        PeriodUnit.YEAR -> R.plurals.period_every_year
+    },
+    count,
+    count,
 )
 
 @Composable

@@ -14,6 +14,7 @@ object RecurrenceCalculator {
     fun occurrence(start: LocalDate, period: BillingPeriod, n: Long): LocalDate {
         val amount = n * period.count
         return when (period.unit) {
+            PeriodUnit.DAY -> start.plusDays(amount)
             PeriodUnit.WEEK -> start.plusWeeks(amount)
             PeriodUnit.MONTH -> start.plusMonths(amount)
             PeriodUnit.YEAR -> start.plusYears(amount)
@@ -35,6 +36,7 @@ object RecurrenceCalculator {
     private fun firstIndexNear(start: LocalDate, period: BillingPeriod, date: LocalDate): Long {
         if (date <= start) return 0
         val units = when (period.unit) {
+            PeriodUnit.DAY -> ChronoUnit.DAYS.between(start, date)
             PeriodUnit.WEEK -> ChronoUnit.WEEKS.between(start, date)
             PeriodUnit.MONTH -> ChronoUnit.MONTHS.between(start, date)
             PeriodUnit.YEAR -> ChronoUnit.YEARS.between(start, date)
