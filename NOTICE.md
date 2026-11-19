@@ -15,4 +15,4 @@ vector code in `LucideIcons.kt` (generated from lucide-static 1.76.0; do not edi
 `app/src/main/res/raw/license_lucide.txt`.
 
 Reminder tone: `app/src/main/res/raw/reminder_chime.wav` was generated with an AI tool (ChatGPT) from a text description and supplied by the
-project owner, who holds the rights to use it in Fynova. It contains no third-party samples or recordings known to the project.
+project owner, who holds the rights to use it in Fynova. Its level was lowered by 8 dB (peak -10.9 dBFS) so it is less intense at high volume. It contains no third-party samples or recordings known to the project.
