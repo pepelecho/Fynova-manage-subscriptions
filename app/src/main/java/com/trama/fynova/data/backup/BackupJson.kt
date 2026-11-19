@@ -42,7 +42,9 @@ object BackupJson {
                     .put("currency", settings.currencyCode)
                     .put("firstDayOfWeek", settings.firstDayOfWeek.name)
                     .put("remindersEnabled", settings.remindersEnabled)
-                    .put("defaultReminderDays", settings.defaultReminderDaysBefore),
+                    .put("defaultReminderDays", settings.defaultReminderDaysBefore)
+                    .put("upcomingDays", settings.upcomingDays)
+                    .put("reminderMinutes", settings.reminderMinutes),
             )
             .put("categories", JSONArray(file.categories.map { c ->
                 JSONObject().put("id", c.id).put("name", c.name).put("colorArgb", c.colorArgb).put("isDefault", c.isDefault).put("key", c.key ?: JSONObject.NULL)
@@ -115,6 +117,9 @@ object BackupJson {
             firstDayOfWeek = DayOfWeek.valueOf(o.getString("firstDayOfWeek")),
             remindersEnabled = o.getBoolean("remindersEnabled"),
             defaultReminderDaysBefore = o.getInt("defaultReminderDays"),
+            // Copias de versiones anteriores no traen estos dos ajustes: se usan los valores por defecto.
+            upcomingDays = o.optInt("upcomingDays", 15).takeIf { it in 1..365 } ?: 15,
+            reminderMinutes = o.optInt("reminderMinutes", 540).takeIf { it in 0..1439 } ?: 540,
         )
     }
 

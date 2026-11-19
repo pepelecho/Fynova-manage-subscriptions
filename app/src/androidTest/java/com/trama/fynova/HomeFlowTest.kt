@@ -43,6 +43,7 @@ class HomeFlowTest {
     }
 
     private fun seed() = runBlocking {
+        container.settings.setUpcomingDays(365) // la ventana por defecto (15 días) no abarcaría los tres cobros de la prueba
         container.subscriptions.deleteAll()
         // Las categorías del catálogo se crean al usarlas; aquí se usan dos como lo haría el selector.
         val categories = listOf("streaming", "productivity_office").map { key ->
@@ -59,7 +60,7 @@ class HomeFlowTest {
     }
 
     @Before fun clean() = runBlocking { container.subscriptions.deleteAll() }
-    @After fun cleanUp() = runBlocking { container.subscriptions.deleteAll() }
+    @After fun cleanUp() = runBlocking { container.subscriptions.deleteAll(); container.settings.setUpcomingDays(15) }
 
     @Test fun emptyStateInvitesToAddFirstSubscription() {
         rule.onNodeWithText("Empieza añadiendo tu primera suscripción").assertIsDisplayed()

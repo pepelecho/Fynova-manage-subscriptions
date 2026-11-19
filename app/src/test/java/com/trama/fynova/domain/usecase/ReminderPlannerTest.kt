@@ -63,5 +63,9 @@ class ReminderPlannerTest {
         assertEquals(Duration.ofHours(24), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 9, 0)))
         assertEquals(Duration.ofHours(18), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 15, 0)))
         assertEquals(Duration.ofMinutes(9 * 60 + 30), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 23, 30)))
+        // Hora elegida por el usuario: 21:30 (1290 min)
+        assertEquals(Duration.ofMinutes(90), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 20, 0), 21 * 60 + 30))
+        assertEquals(Duration.ofHours(24), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 21, 30), 21 * 60 + 30))
+        assertEquals(Duration.ofMinutes(23 * 60 + 59), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 0, 1), 0))
     }
 }

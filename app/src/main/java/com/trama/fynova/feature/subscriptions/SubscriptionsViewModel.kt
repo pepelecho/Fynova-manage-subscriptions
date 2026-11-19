@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-enum class SubscriptionSort { NEXT_CHARGE, NAME, PRICE }
+enum class SubscriptionSort { NEXT_CHARGE, NAME_ASC, NAME_DESC, PRICE_ASC, PRICE_DESC }
 
 data class SubscriptionItem(
     val id: Long,
@@ -123,10 +123,19 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
         StatusFilter.CANCELED -> status == SubscriptionStatus.CANCELED
     }
 
+    /** Orden alfabético según el idioma (las tildes y la ñ no van al final). */
+    private fun nameComparator(): Comparator<SubscriptionItem> {
+        val collator = java.text.Collator.getInstance(java.util.Locale.getDefault())
+        return Comparator { a, b -> collator.compare(a.name, b.name) }
+    }
+
     private fun SubscriptionSort.comparator(): Comparator<SubscriptionItem> = when (this) {
         SubscriptionSort.NEXT_CHARGE ->
             compareBy<SubscriptionItem, LocalDate?>(nullsLast()) { it.nextCharge }.thenBy { it.name.lowercase() }
-        SubscriptionSort.NAME -> compareBy { it.name.lowercase() }
-        SubscriptionSort.PRICE -> compareByDescending<SubscriptionItem> { it.monthlyMinor }.thenBy { it.name.lowercase() }
+        SubscriptionSort.NAME_ASC -> nameComparator()
+        SubscriptionSort.NAME_DESC -> nameComparator().reversed()
+        // El precio se compara en equivalente mensual para que una anual y una mensual sean comparables.
+        SubscriptionSort.PRICE_ASC -> compareBy<SubscriptionItem> { it.monthlyMinor }.thenComparing(nameComparator())
+        SubscriptionSort.PRICE_DESC -> compareByDescending<SubscriptionItem> { it.monthlyMinor }.thenComparing(nameComparator())
     }
 }

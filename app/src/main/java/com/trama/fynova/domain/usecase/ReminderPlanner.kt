@@ -33,12 +33,15 @@ object ReminderPlanner {
 }
 
 object ReminderTiming {
-    /** Hora local a la que se revisan los avisos cada día. */
-    const val HOUR = 9
+    /** Hora local por defecto del aviso (9:00), en minutos desde la medianoche. */
+    const val DEFAULT_MINUTES = 9 * 60
 
-    /** Tiempo hasta la próxima revisión (siempre posterior a [now]; a las 9:00 en punto, la de mañana). */
-    fun delayUntilNext(now: LocalDateTime, hour: Int = HOUR): Duration {
-        var next = now.toLocalDate().atTime(LocalTime.of(hour, 0))
+    /**
+     * Tiempo hasta la próxima revisión a la hora [minutesOfDay] (siempre posterior a [now]: si ya es esa hora en punto
+     * o ha pasado, la de mañana).
+     */
+    fun delayUntilNext(now: LocalDateTime, minutesOfDay: Int = DEFAULT_MINUTES): Duration {
+        var next = now.toLocalDate().atTime(LocalTime.of(minutesOfDay / 60, minutesOfDay % 60))
         if (!next.isAfter(now)) next = next.plusDays(1)
         return Duration.between(now, next)
     }

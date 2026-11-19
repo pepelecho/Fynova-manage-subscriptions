@@ -49,6 +49,7 @@ data class CalendarUiState(
     val dayCharges: List<ChargeRow> = emptyList(),
     val monthCharges: List<ChargeRow> = emptyList(),
     val upcoming: List<ChargeRow> = emptyList(),
+    val upcomingDays: Int = 15,
 )
 
 class CalendarViewModel(private val container: AppContainer) : ViewModel() {
@@ -94,7 +95,8 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
             strip = strip,
             dayCharges = monthCharges.filter { it.date == validSelected },
             monthCharges = monthCharges,
-            upcoming = ChargeScheduler.upcoming(subs, now, 3).mapNotNull(::rowOf),
+            upcoming = ChargeScheduler.upcoming(subs, now).filter { it.date <= now.plusDays(settings.upcomingDays.toLong()) }.take(3).mapNotNull(::rowOf),
+            upcomingDays = settings.upcomingDays,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarUiState())
 

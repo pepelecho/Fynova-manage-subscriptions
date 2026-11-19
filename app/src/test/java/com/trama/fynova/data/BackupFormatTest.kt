@@ -79,6 +79,22 @@ class BackupFormatTest {
         assertTrue(csv[2], csv[2].endsWith(";3;")) // Smart-Fit usa una categoría propia: clave vacía
     }
 
+    @Test fun newSettingsSurviveBackupAndOldBackupsGetDefaults() {
+        val custom = file().copy(settings = file().settings.copy(upcomingDays = 60, reminderMinutes = 20 * 60 + 15))
+        val restored = BackupJson.decode(BackupJson.encode(custom))
+        assertEquals(60, restored.settings.upcomingDays)
+        assertEquals(1215, restored.settings.reminderMinutes)
+        // Una copia de una versión anterior no trae estos ajustes
+        val old = org.json.JSONObject(BackupJson.encode(file())).also {
+            it.getJSONObject("settings").remove("upcomingDays")
+            it.getJSONObject("settings").remove("reminderMinutes")
+        }.toString()
+        assertTrue(!old.contains("upcomingDays") && !old.contains("reminderMinutes"))
+        val fromOld = BackupJson.decode(old)
+        assertEquals(15, fromOld.settings.upcomingDays)
+        assertEquals(540, fromOld.settings.reminderMinutes)
+    }
+
     @Test fun customDayPeriodSurvivesBackupAndShowsInCsv() {
         val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
         val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))

@@ -59,6 +59,7 @@ import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
+import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.SubscriptionAvatar
 import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
@@ -101,7 +102,8 @@ fun CalendarScreen(
         FynovaHeader(
             title = stringResource(R.string.nav_calendar),
             leading = { HeaderLogo() },
-            actions = { HeaderIconButton(FynovaIcons.Calendar, stringResource(R.string.cd_calendar_today), Modifier.testTag("today_button"), onClick = onToday) },
+            // Solo decorativo: sin acción ni descripción para lectores de pantalla (el calendario ya tiene sus propios controles).
+            actions = { HeaderIconButton(FynovaIcons.Calendar, contentDescription = null) },
         )
         if (!state.loaded) return@Column
         LazyColumn(
@@ -111,6 +113,14 @@ fun CalendarScreen(
         ) {
             item { ViewToggle(state.mode, onMode) }
             item { MonthSelector(state.month, onPrevious, onNext) { pickerOpen = true } }
+            if (!state.isCurrentMonth) {
+                // Atajo para volver al mes actual: solo aparece cuando se está viendo otro mes.
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        PillButton(stringResource(R.string.calendar_today_chip), onClick = onToday, leadingIcon = FynovaIcons.Calendar, modifier = Modifier.testTag("today_chip"))
+                    }
+                }
+            }
             item { MonthSummary(state) }
             if (state.mode == CalendarMode.CALENDAR) {
                 item { MonthGrid(state, onSelectDay, onPrevious, onNext) }
@@ -439,6 +449,14 @@ private fun UpcomingCard(state: CalendarUiState, onOpenSubscription: (Long) -> U
                     amountText = MoneyFormatter.format(item.amountMinor, state.currencyCode),
                     modifier = Modifier.testTag("calendar_upcoming_row"),
                     onClick = { onOpenSubscription(item.subscriptionId) },
+                )
+            }
+            if (state.upcoming.isEmpty()) {
+                Text(
+                    stringResource(R.string.home_upcoming_none, state.upcomingDays),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FynovaTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("calendar_upcoming_none"),
                 )
             }
         }

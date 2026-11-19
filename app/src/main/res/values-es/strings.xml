@@ -84,8 +84,10 @@
     <string name="filter_canceled">Canceladas (%1$d)</string>
     <string name="search_hint">Buscar suscripciones</string>
     <string name="sort_next_charge">Próximo cobro</string>
-    <string name="sort_name">Nombre</string>
-    <string name="sort_price">Precio (mayor primero)</string>
+    <string name="sort_name_asc">Nombre (A-Z)</string>
+    <string name="sort_name_desc">Nombre (Z-A)</string>
+    <string name="sort_price_asc">Precio (menor a mayor)</string>
+    <string name="sort_price_desc">Precio (mayor a menor)</string>
     <string name="subs_empty_title">Aún no tienes suscripciones</string>
     <string name="subs_empty_body">Pulsa Añadir para registrar la primera.</string>
     <string name="subs_no_results">Sin resultados</string>
@@ -126,10 +128,6 @@
     <string name="home_other_categories">Otras</string>
     <string name="home_upcoming">Próximos cobros</string>
     <string name="home_see_all">Ver todos</string>
-    <plurals name="home_upcoming_banner">
-        <item quantity="one">Tienes %1$d cobro próximo</item>
-        <item quantity="other">Tienes %1$d cobros próximos</item>
-    </plurals>
     <string name="home_empty_title">Empieza añadiendo tu primera suscripción</string>
     <string name="home_empty_body">Verás aquí tu gasto, los próximos cobros y su evolución.</string>
     <string name="home_empty_button">Añadir suscripción</string>
@@ -258,6 +256,7 @@
     <string name="calendar_view_calendar">Vista de calendario</string>
     <string name="calendar_view_list">Vista de lista</string>
     <string name="calendar_this_month">Este mes</string>
+    <string name="calendar_today_chip">Hoy</string>
     <string name="calendar_day_empty">Sin cobros este día</string>
     <string name="calendar_month_empty">Sin cobros este mes</string>
     <string name="calendar_day_title">%1$s, %2$d de %3$s</string>
@@ -291,7 +290,6 @@
     <string name="cd_notifications">Notificaciones</string>
     <string name="cd_search">Buscar</string>
     <string name="cd_filters">Filtros</string>
-    <string name="cd_calendar_today">Ir a hoy</string>
 
 
     <!-- Categorías y métodos de pago iniciales -->
@@ -401,4 +399,21 @@
     <string name="cat_memberships_associations">Membresías y asociaciones</string>
     <string name="cat_hotels_lodging">Hoteles y alojamiento</string>
     <string name="cat_travel_tourism">Viajes y suscripciones turísticas</string>
+    <string name="upcoming_window_label">Próximos cobros a mostrar</string>
+    <string name="reminder_time_label">Hora del aviso</string>
+    <string name="reminder_test_label">Enviar notificación de prueba</string>
+    <string name="reminder_test_subtitle">Mira cómo se verá un aviso</string>
+    <string name="reminder_test_sent">Notificación de prueba enviada</string>
+    <string name="reminder_test_name">Suscripción de ejemplo</string>
+    <string name="reminder_days_5">5 días antes</string>
+    <string name="reminder_days_14">2 semanas antes</string>
+    <string name="home_upcoming_none">Sin cobros en los próximos %1$d días</string>
+    <plurals name="days_count">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="home_upcoming_banner">
+        <item quantity="one">Tienes %1$d cobro en los próximos %2$d días</item>
+        <item quantity="other">Tienes %1$d cobros en los próximos %2$d días</item>
+    </plurals>
 </resources>

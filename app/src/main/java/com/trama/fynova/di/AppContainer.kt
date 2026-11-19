@@ -41,10 +41,15 @@ class AppContainer(context: Context) {
     /** Alcance de tareas que viven tanto como la app (no de una pantalla). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** Mantiene la revisión diaria de avisos sincronizada con el interruptor de Recordatorios. */
+    /** Mantiene la revisión diaria de avisos sincronizada con el interruptor y la hora de Recordatorios. */
     fun startReminderSync() {
         appScope.launch {
-            settings.settings.map { it.remindersEnabled }.distinctUntilChanged().collect { reminderScheduler.sync(it) }
+            var first = true
+            settings.settings.map { it.remindersEnabled to it.reminderMinutes }.distinctUntilChanged().collect { (enabled, minutes) ->
+                // La primera lectura solo asegura que haya una revisión programada; los cambios posteriores sí reprograman.
+                reminderScheduler.sync(enabled, minutes, replace = !first)
+                first = false
+            }
         }
     }
 

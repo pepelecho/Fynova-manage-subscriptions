@@ -90,7 +90,7 @@ class CalendarFlowTest {
     @Test fun todayButtonReturnsToCurrentMonth() {
         openCalendar()
         rule.onNodeWithTag("next_month").performClick()
-        rule.onNodeWithTag("today_button").performClick()
+        rule.onNodeWithTag("today_chip").performClick()
         rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
     }
 
@@ -98,7 +98,7 @@ class CalendarFlowTest {
         openCalendar()
         rule.onNodeWithTag("month_grid").performTouchInput { swipeLeft() }
         rule.onNodeWithTag("month_summary").assertTextContains("13,99", substring = true) // mes siguiente: ya no es "Este mes"
-        rule.onNodeWithTag("today_button").performClick()
+        rule.onNodeWithTag("today_chip").performClick()
         rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
         rule.onNodeWithTag("month_grid").performTouchInput { swipeRight() }
         rule.onNode(hasTestTag("month_summary") and !hasText("Este mes", substring = true)).assertExists()

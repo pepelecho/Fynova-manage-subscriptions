@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,6 +58,7 @@ import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
+import com.trama.fynova.core.designsystem.icons.LucideIcons
 import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.ThemeMode
 import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
@@ -78,6 +80,8 @@ fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpen
         onFirstDay = vm::setFirstDay,
         onReminders = vm::setRemindersEnabled,
         onDefaultDays = vm::setDefaultReminderDays,
+        onUpcomingDays = vm::setUpcomingDays,
+        onReminderMinutes = vm::setReminderMinutes,
         onOpenAppearance = onOpenAppearance,
         onLanguage = { AppLanguage.apply(it); vm.setLanguageTag(it.tag) },
         onOpenBackup = onOpenBackup,
@@ -96,6 +100,8 @@ fun SettingsScreen(
     onFirstDay: (DayOfWeek) -> Unit,
     onReminders: (Boolean) -> Unit,
     onDefaultDays: (Int) -> Unit,
+    onUpcomingDays: (Int) -> Unit,
+    onReminderMinutes: (Int) -> Unit,
     onOpenAppearance: () -> Unit,
     onLanguage: (AppLanguage) -> Unit,
     onOpenBackup: () -> Unit,
@@ -111,6 +117,8 @@ fun SettingsScreen(
     var resetDialog by remember { mutableStateOf(false) }
     val resetDone = stringResource(R.string.msg_reset_done)
     val rateUnavailable = stringResource(R.string.settings_rate_unavailable)
+    val testSent = stringResource(R.string.reminder_test_sent)
+    val testName = stringResource(R.string.reminder_test_name)
     val version = remember { appVersion(context) }
     val notifier = remember { ReminderNotifier(context) }
     var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
@@ -175,6 +183,14 @@ fun SettingsScreen(
                         )
                     }
                     RowDivider()
+                    FormRow(LucideIcons.forKey("ui_upcoming"), stringResource(R.string.upcoming_window_label), Modifier.testTag("setting_upcoming_days")) {
+                        PillDropdown(
+                            selectedLabel = pluralStringResource(R.plurals.days_count, settings.upcomingDays, settings.upcomingDays),
+                            options = UpcomingDaysOptions.map { pluralStringResource(R.plurals.days_count, it, it) to it },
+                            onSelect = onUpcomingDays,
+                        )
+                    }
+                    RowDivider()
                     FormRow(FynovaIcons.Bell, stringResource(R.string.settings_reminders), subtitle = stringResource(R.string.settings_reminders_subtitle)) {
                         Switch(
                             settings.remindersEnabled,
@@ -187,7 +203,7 @@ fun SettingsScreen(
                     }
                     if (settings.remindersEnabled) {
                         RowDivider()
-                        FormRow(FynovaIcons.History, stringResource(R.string.reminder_lead_label), Modifier.testTag("setting_reminder_days")) {
+                        FormRow(FynovaIcons.Calendar, stringResource(R.string.reminder_lead_label), Modifier.testTag("setting_reminder_days")) {
                             PillDropdown(
                                 selectedLabel = ReminderDaysOptions.firstOrNull { it.first == settings.defaultReminderDaysBefore }
                                     ?.let { stringResource(it.second) } ?: stringResource(R.string.reminder_days_1),
@@ -195,6 +211,22 @@ fun SettingsScreen(
                                 onSelect = onDefaultDays,
                             )
                         }
+                        RowDivider()
+                        FormRow(LucideIcons.forKey("ui_clock"), stringResource(R.string.reminder_time_label), Modifier.testTag("setting_reminder_time")) {
+                            ReminderTimePicker(settings.reminderMinutes, onReminderMinutes)
+                        }
+                        RowDivider()
+                        FormRow(
+                            LucideIcons.forKey("ui_bell_ring"), stringResource(R.string.reminder_test_label),
+                            Modifier.clickable {
+                                if (notificationPermissionMissing(context)) permissionLauncher.launch(NOTIFICATION_PERMISSION)
+                                else if (notifier.canNotify()) {
+                                    notifier.showTest(settings.currencyCode, testName)
+                                    scope.launch { snackbar.showSnackbar(testSent) }
+                                } else notificationsBlocked = true
+                            }.testTag("setting_test_notification"),
+                            subtitle = stringResource(R.string.reminder_test_subtitle),
+                        )
                     }
                 }
                 if (settings.remindersEnabled && notificationsBlocked) {

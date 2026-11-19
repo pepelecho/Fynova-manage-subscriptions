@@ -16,4 +16,8 @@ data class AppSettings(
     val defaultReminderDaysBefore: Int = 1,
     /** Idioma elegido en la app ("es", "pt-PT"…); null = el del sistema. Copia para código sin pantalla (avisos). */
     val languageTag: String? = null,
+    /** Los próximos cobros que muestran Inicio y Calendario son los de los próximos N días. */
+    val upcomingDays: Int = 15,
+    /** Hora del aviso de cobro, en minutos desde la medianoche (540 = 9:00). */
+    val reminderMinutes: Int = 540,
 )

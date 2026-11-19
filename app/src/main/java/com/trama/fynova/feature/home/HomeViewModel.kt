@@ -49,8 +49,9 @@ data class HomeUiState(
     val bars: List<MonthBar> = emptyList(),
     val categories: List<CategorySlice> = emptyList(),
     val upcoming: List<UpcomingItem> = emptyList(),
-    /** Cobros previstos en los próximos 30 días. */
+    /** Cobros previstos dentro de la ventana de «próximos cobros» elegida en Ajustes (15 días por defecto). */
     val upcomingCount: Int = 0,
+    val upcomingDays: Int = 15,
 )
 
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
@@ -88,7 +89,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         val percents = CategoryShares.percentages(grouped.map { it.monthlyMinor })
         val slices = grouped.mapIndexed { i, s -> s.copy(percent = percents[i]) }
 
-        val upcoming = ChargeScheduler.upcoming(subs, today, 3).mapNotNull { charge ->
+        val windowEnd = today.plusDays(settings.upcomingDays.toLong())
+        val upcoming = ChargeScheduler.upcoming(subs, today).filter { it.date <= windowEnd }.take(3).mapNotNull { charge ->
             subs.firstOrNull { it.id == charge.subscriptionId }?.let {
                 UpcomingItem(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor)
             }
@@ -107,7 +109,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             bars = bars,
             categories = slices,
             upcoming = upcoming,
-            upcomingCount = ChargeScheduler.chargesBetween(subs, today, today.plusDays(30)).size,
+            upcomingCount = ChargeScheduler.chargesBetween(subs, today, windowEnd).size,
+            upcomingDays = settings.upcomingDays,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

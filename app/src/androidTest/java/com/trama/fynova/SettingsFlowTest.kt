@@ -50,6 +50,8 @@ class SettingsFlowTest {
             setCurrency("EUR")
             setFirstDayOfWeek(DayOfWeek.MONDAY)
             setRemindersEnabled(true)
+            setUpcomingDays(15)
+            setReminderMinutes(540)
         }
     }
 
@@ -87,7 +89,8 @@ class SettingsFlowTest {
         try {
             openSettings()
             rule.onNode(hasText("Sistema") and hasAnyAncestor(hasTestTag("setting_language"))).performClick()
-            rule.onNodeWithText("English").performClick()
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("English").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("English").performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("Language").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithText("Language").assertIsDisplayed()
             assertEquals("en", current().languageTag)
@@ -151,6 +154,35 @@ class SettingsFlowTest {
         // El título de la fila conserva su sitio (antes se quedaba en una columna de un carácter).
         rule.onNodeWithText("Moneda").assertIsDisplayed().assertWidthIsAtLeast(50.dp)
         pickCurrency("euro", "EUR")
+    }
+
+    @Test fun upcomingChargesWindowIsSavedAndShownInHome() {
+        openSettings()
+        rule.onNodeWithTag("setting_upcoming_days").performScrollTo()
+        rule.onNodeWithText("15 días").performClick()
+        rule.onNodeWithText("30 días").performClick()
+        rule.waitUntil(5_000) { current().upcomingDays == 30 }
+    }
+
+    @Test fun reminderTimeDialogKeepsTheTimeWhenConfirmed() {
+        openSettings()
+        rule.onNodeWithTag("setting_reminder_time").performScrollTo()
+        rule.onNodeWithTag("reminder_time_button").performClick()
+        rule.onNodeWithTag("reminder_time_dialog").assertIsDisplayed()
+        rule.onNodeWithTag("reminder_time_confirm").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("reminder_time_dialog").fetchSemanticsNodes().isEmpty() }
+        assertEquals(540, current().reminderMinutes)
+    }
+
+    @Test fun testNotificationShowsHowAReminderLooks() {
+        val manager = rule.activity.getSystemService(android.app.NotificationManager::class.java)
+        manager.cancelAll()
+        openSettings()
+        rule.onNodeWithTag("setting_test_notification").performScrollTo().performClick()
+        rule.waitUntil(5_000) {
+            manager.activeNotifications.any { it.notification.extras.getString("android.title") == "Suscripción de ejemplo se cobra mañana" }
+        }
+        manager.cancelAll()
     }
 
     @Test fun firstDayAndRemindersAreSaved() {

@@ -87,8 +87,10 @@ fun SubscriptionsScreen(
                     DropdownMenu(sortMenu, onDismissRequest = { sortMenu = false }) {
                         listOf(
                             SubscriptionSort.NEXT_CHARGE to R.string.sort_next_charge,
-                            SubscriptionSort.NAME to R.string.sort_name,
-                            SubscriptionSort.PRICE to R.string.sort_price,
+                            SubscriptionSort.NAME_ASC to R.string.sort_name_asc,
+                            SubscriptionSort.NAME_DESC to R.string.sort_name_desc,
+                            SubscriptionSort.PRICE_ASC to R.string.sort_price_asc,
+                            SubscriptionSort.PRICE_DESC to R.string.sort_price_desc,
                         ).forEach { (sort, label) ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(label), color = if (sort == state.sort) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },

@@ -51,23 +51,33 @@ class ReminderNotifier(private val context: Context) {
                 .setContentIntent(openApp)
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
             // Mismo id para la misma suscripción y fecha: repetir el aviso lo sustituye, no lo duplica.
             manager.notify("${reminder.subscriptionId}:${reminder.chargeDate}".hashCode(), notification)
         }
     }
 
+    /** Muestra ahora un aviso de ejemplo para que el usuario vea cómo serán los reales. */
+    fun showTest(currencyCode: String, sampleName: String) {
+        val today = LocalDate.now()
+        show(listOf(Reminder(-1, sampleName, today.plusDays(1), 1399, 1)), currencyCode, today)
+    }
+
     companion object {
-        const val CHANNEL_ID = "reminders"
+        const val CHANNEL_ID = "reminders_v2"
+        private const val OLD_CHANNEL_ID = "reminders"
 
         fun createChannel(context: Context) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.reminder_channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT,
+                NotificationManager.IMPORTANCE_HIGH,
             ).apply { description = context.getString(R.string.reminder_channel_description) }
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            val manager = context.getSystemService(NotificationManager::class.java)
+            // El canal anterior tenía importancia normal (sin aviso emergente) y Android no deja subirla: se sustituye por uno nuevo.
+            manager.deleteNotificationChannel(OLD_CHANNEL_ID)
+            manager.createNotificationChannel(channel)
         }
     }
 }

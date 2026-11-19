@@ -25,6 +25,12 @@ class AddSubscriptionFlowTest {
 
     private val container get() = (rule.activity.application as FynovaApp).container
 
+    // Es la primera clase que se ejecuta tras instalar: la app aún puede estar arrancando.
+    @Before fun appIsUp() {
+        rule.waitUntil(10_000) { runCatching { rule.onAllNodesWithTagCount("name_field"); true }.getOrDefault(false) }
+        rule.waitForIdle()
+    }
+
     @Before fun clean() = runBlocking { container.subscriptions.deleteAll() }
     @After fun cleanUp() = runBlocking { container.subscriptions.deleteAll() }
 

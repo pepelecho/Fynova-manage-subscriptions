@@ -2,6 +2,8 @@ package com.trama.fynova
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -54,6 +56,31 @@ class SubscriptionsFlowTest {
     private fun openList() {
         rule.onNodeWithText("Mis suscripciones").performClick()
         rule.waitUntil(5_000) { rows().fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun namesInOrder() = (0 until rows().fetchSemanticsNodes().size).map { i ->
+        listOf("Netflix", "Spotify", "Google One", "Disney+").first { name -> runCatching { rows()[i].assertTextContains(name, substring = true) }.isSuccess }
+    }
+
+    private fun sortBy(option: String) {
+        rule.onNodeWithContentDescription("Filtros").performClick()
+        rule.onNodeWithText(option).performClick()
+        rule.waitForIdle()
+    }
+
+    @Test fun sortOptionsOrderTheListByNameAndPriceBothWays() {
+        openList()
+        sortBy("Nombre (A-Z)")
+        assertEquals(listOf("Disney+", "Google One", "Netflix", "Spotify"), namesInOrder())
+        sortBy("Nombre (Z-A)")
+        assertEquals(listOf("Spotify", "Netflix", "Google One", "Disney+"), namesInOrder())
+        // Precio en equivalente mensual: Google One (anual) 2,50 < Disney+ 8,99 < Spotify 10,99 < Netflix 13,99
+        sortBy("Precio (menor a mayor)")
+        assertEquals(listOf("Google One", "Disney+", "Spotify", "Netflix"), namesInOrder())
+        sortBy("Precio (mayor a menor)")
+        assertEquals(listOf("Netflix", "Spotify", "Disney+", "Google One"), namesInOrder())
+        sortBy("Próximo cobro")
+        assertEquals(4, namesInOrder().size)
     }
 
     @Test fun summaryCountsOnlyActiveSubscriptionsWithNormalizedYearly() {

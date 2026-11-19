@@ -97,8 +97,10 @@
     <string name="filter_canceled">Canceled (%1$d)</string>
     <string name="search_hint">Search subscriptions</string>
     <string name="sort_next_charge">Next charge</string>
-    <string name="sort_name">Name</string>
-    <string name="sort_price">Price (highest first)</string>
+    <string name="sort_name_asc">Name (A–Z)</string>
+    <string name="sort_name_desc">Name (Z–A)</string>
+    <string name="sort_price_asc">Price (low to high)</string>
+    <string name="sort_price_desc">Price (high to low)</string>
     <string name="subs_empty_title">You have no subscriptions yet</string>
     <string name="subs_empty_body">Tap Add to register the first one.</string>
     <string name="subs_no_results">No results</string>
@@ -139,10 +141,6 @@
     <string name="home_other_categories">Other</string>
     <string name="home_upcoming">Upcoming charges</string>
     <string name="home_see_all">See all</string>
-    <plurals name="home_upcoming_banner">
-        <item quantity="one">You have %1$d upcoming charge</item>
-        <item quantity="other">You have %1$d upcoming charges</item>
-    </plurals>
     <string name="home_empty_title">Start by adding your first subscription</string>
     <string name="home_empty_body">Your spending, upcoming charges and how they evolve will show up here.</string>
     <string name="home_empty_button">Add subscription</string>
@@ -273,6 +271,7 @@
     <string name="calendar_view_calendar">Calendar view</string>
     <string name="calendar_view_list">List view</string>
     <string name="calendar_this_month">This month</string>
+    <string name="calendar_today_chip">Today</string>
     <string name="calendar_day_empty">No charges on this day</string>
     <string name="calendar_month_empty">No charges this month</string>
     <string name="calendar_day_title">%1$s, %3$s %2$d</string>
@@ -306,7 +305,6 @@
     <string name="cd_notifications">Notifications</string>
     <string name="cd_search">Search</string>
     <string name="cd_filters">Filters</string>
-    <string name="cd_calendar_today">Go to today</string>
 
     <!-- Initial categories and payment methods -->
     <string name="cat_entertainment">Entertainment</string>
@@ -415,4 +413,21 @@
     <string name="cat_memberships_associations">Memberships &amp; associations</string>
     <string name="cat_hotels_lodging">Hotels &amp; lodging</string>
     <string name="cat_travel_tourism">Travel &amp; tourism subscriptions</string>
+    <string name="upcoming_window_label">Upcoming charges shown</string>
+    <string name="reminder_time_label">Reminder time</string>
+    <string name="reminder_test_label">Send a test notification</string>
+    <string name="reminder_test_subtitle">See how a reminder will look</string>
+    <string name="reminder_test_sent">Test notification sent</string>
+    <string name="reminder_test_name">Sample subscription</string>
+    <string name="reminder_days_5">5 days before</string>
+    <string name="reminder_days_14">2 weeks before</string>
+    <string name="home_upcoming_none">No charges in the next %1$d days</string>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="home_upcoming_banner">
+        <item quantity="one">You have %1$d charge in the next %2$d days</item>
+        <item quantity="other">You have %1$d charges in the next %2$d days</item>
+    </plurals>
 </resources>

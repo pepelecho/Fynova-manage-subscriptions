@@ -70,6 +70,8 @@ class BackupManager(
             setFirstDayOfWeek(s.firstDayOfWeek)
             setRemindersEnabled(s.remindersEnabled)
             setDefaultReminderDays(s.defaultReminderDaysBefore)
+            setUpcomingDays(s.upcomingDays)
+            setReminderMinutes(s.reminderMinutes)
         }
     }
 

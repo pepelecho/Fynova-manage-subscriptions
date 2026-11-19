@@ -30,5 +30,10 @@ val ReminderDaysOptions = listOf(
     1 to R.string.reminder_days_1,
     2 to R.string.reminder_days_2,
     3 to R.string.reminder_days_3,
+    5 to R.string.reminder_days_5,
     7 to R.string.reminder_days_7,
+    14 to R.string.reminder_days_14,
 )
+
+/** Cuántos días hacia delante enseñan «Próximos cobros» en Inicio y Calendario (por defecto 15). */
+val UpcomingDaysOptions = listOf(7, 15, 30, 60, 90)

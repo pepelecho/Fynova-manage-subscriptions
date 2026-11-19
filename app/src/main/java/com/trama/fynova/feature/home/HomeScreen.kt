@@ -317,7 +317,7 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
                     onClick = { onOpenSubscription(item.subscriptionId) },
                 )
             }
-            if (state.upcomingCount > 0) {
+            run {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -329,7 +329,12 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(FynovaIcons.Bell, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                    Text(pluralStringResource(R.plurals.home_upcoming_banner, state.upcomingCount, state.upcomingCount), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        if (state.upcomingCount > 0) pluralStringResource(R.plurals.home_upcoming_banner, state.upcomingCount, state.upcomingCount, state.upcomingDays)
+                        else stringResource(R.string.home_upcoming_none, state.upcomingDays),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.testTag("upcoming_banner"),
+                    )
                 }
             }
         }
