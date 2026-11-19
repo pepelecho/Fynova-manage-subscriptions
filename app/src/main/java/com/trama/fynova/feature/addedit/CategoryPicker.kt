@@ -78,6 +78,7 @@ fun CategoryPicker(
         label = selected?.label() ?: noCategory,
         onClick = { query = ""; open = true },
         leadingIcon = selected?.let { LucideIcons.forKey(it.key) } ?: FynovaIcons.Grid,
+        chevron = false,
         modifier = Modifier.testTag("category_picker"),
     )
     if (!open) return

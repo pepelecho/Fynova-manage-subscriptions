@@ -237,7 +237,7 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Calendar, stringResource(R.string.form_start_date)) {
-                    PillSelector(DateFormats.short(form.startDate), onClick = { showDatePicker = true }, leadingIcon = FynovaIcons.Calendar)
+                    PillSelector(DateFormats.short(form.startDate), onClick = { showDatePicker = true }, leadingIcon = FynovaIcons.Calendar, chevron = false)
                 }
             }
 

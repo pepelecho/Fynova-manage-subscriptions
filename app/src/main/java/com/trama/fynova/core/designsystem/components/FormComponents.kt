@@ -81,7 +81,8 @@ fun FormRow(
 }
 
 /**
- * Aspecto único de todos los selectores (desplegables, fecha, categoría, divisa): píldora con icono opcional, texto y flecha.
+ * Aspecto único de todos los selectores (desplegables, fecha, categoría, divisa): píldora con icono opcional y texto. La flecha
+ * solo la llevan los desplegables de lista corta; los que abren una hoja o un diálogo (categoría, divisa, fecha) van sin ella.
  * Si el texto es largo se recorta con «…» para no robarle el sitio al título de la fila; el [suffix] (por ejemplo las siglas
  * de una divisa) no se recorta nunca. El ancho máximo es la mitad de la pantalla.
  */
@@ -92,6 +93,7 @@ fun PillSelector(
     modifier: Modifier = Modifier,
     suffix: String? = null,
     leadingIcon: ImageVector? = null,
+    chevron: Boolean = true,
 ) {
     val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.5f).dp
     Row(
@@ -108,7 +110,7 @@ fun PillSelector(
         }
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (suffix != null) Text(suffix, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        Icon(FynovaIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+        if (chevron) Icon(FynovaIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
     }
 }
 

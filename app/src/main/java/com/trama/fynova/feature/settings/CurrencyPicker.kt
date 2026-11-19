@@ -64,6 +64,7 @@ fun CurrencyPicker(selected: String, onSelect: (String) -> Unit) {
         label = if (known) CurrencyCatalog.name(selected, locale) else selected,
         suffix = if (known) "($selected)" else null,
         onClick = { query = ""; open = true },
+        chevron = false,
         modifier = Modifier.testTag("currency_picker"),
     )
     if (!open) return
