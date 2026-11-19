@@ -68,8 +68,8 @@ class ReminderNotifier(private val context: Context) {
 
     companion object {
         /** El sonido de un canal no se puede cambiar una vez creado: cada vez que cambia el tono propio se crea un canal nuevo. */
-        const val CHANNEL_ID = "reminders_v4"
-        private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2", "reminders_v3")
+        const val CHANNEL_ID = "reminders_v5"
+        private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2", "reminders_v3", "reminders_v4")
 
         fun createChannel(context: Context) {
             val channel = NotificationChannel(
