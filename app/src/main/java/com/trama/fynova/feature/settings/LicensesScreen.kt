@@ -3,7 +3,9 @@ package com.trama.fynova.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +54,7 @@ fun LicensesRoute(onBack: () -> Unit) {
     val bsd = remember { context.resources.openRawResource(R.raw.license_bsd_3_protobuf).bufferedReader().use { it.readText().trim() } }
     Column(Modifier.fillMaxSize().testTag("licenses_screen")) {
         FynovaHeader(
-            title = stringResource(R.string.licenses_title),
+            title = stringResource(R.string.licenses_header),
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
         )
         Column(
@@ -74,6 +76,7 @@ fun LicensesRoute(onBack: () -> Unit) {
             Text(stringResource(R.string.licenses_texts_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
             LicenseText(APACHE, apache)
             LicenseText(BSD, bsd)
+            Spacer(Modifier.navigationBarsPadding())
         }
     }
 }

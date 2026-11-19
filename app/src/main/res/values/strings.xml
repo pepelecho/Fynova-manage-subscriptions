@@ -242,6 +242,7 @@
     <string name="settings_privacy_subtitle">Opens in your browser</string>
     <string name="licenses_title">Open-source licenses</string>
     <string name="licenses_subtitle">Software used by Fynova</string>
+    <string name="licenses_header">Licenses</string>
     <string name="licenses_intro">Fynova is built with the following free and open-source software. We are grateful to its authors.</string>
     <string name="licenses_texts_title">License texts</string>
     <string name="link_unavailable">No app found to open the link.</string>
