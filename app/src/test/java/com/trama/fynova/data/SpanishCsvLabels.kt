@@ -11,7 +11,7 @@ import com.trama.fynova.domain.model.SubscriptionStatus
 object SpanishCsvLabels : CsvLabels {
     override val headers = listOf(
         "Nombre", "Empresa", "Precio", "Periodicidad", "Inicio", "Estado",
-        "Categoría", "Método de pago", "Notas", "Recordatorio", "Días de aviso",
+        "Categoría", "Método de pago", "Notas", "Recordatorio", "Días de aviso", "Código de categoría",
     )
     override val yes = "Sí"
     override val no = "No"

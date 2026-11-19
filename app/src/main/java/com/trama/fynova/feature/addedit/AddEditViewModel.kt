@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.trama.fynova.core.util.MoneyParser
 import com.trama.fynova.di.AppContainer
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.core.designsystem.CatalogCategory
+import com.trama.fynova.core.designsystem.CategoryCatalog
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
 import com.trama.fynova.domain.model.Subscription
@@ -121,6 +123,14 @@ class AddEditViewModel(
     fun onStartDateChange(value: LocalDate) = form.update { it.copy(startDate = value) }
     fun onPaymentMethodChange(value: Long?) = form.update { it.copy(paymentMethodId = value) }
     fun onCategoryChange(value: Long?) = form.update { it.copy(categoryId = value) }
+
+    /** Las categorías del catálogo se crean en la base de datos al elegirlas por primera vez. */
+    fun onCatalogCategoryPicked(entry: CatalogCategory) {
+        viewModelScope.launch {
+            val id = with(CategoryCatalog) { container.categories.findOrCreate(entry.toCategory()) }
+            form.update { it.copy(categoryId = id) }
+        }
+    }
     fun onNotesChange(value: String) = form.update { it.copy(notes = value.take(MAX_NOTES)) }
     fun onReminderChange(value: Boolean) = form.update { it.copy(reminderEnabled = value) }
     fun onReminderDaysChange(value: Int) = form.update { it.copy(reminderDaysBefore = value) }

@@ -47,7 +47,8 @@ fun SubscriptionStatus.label(): String = stringResource(
 
 /** Nombre traducible de las categorías iniciales; null si la categoría la creó el usuario. */
 @StringRes
-fun categoryNameRes(key: String?): Int? = when (key) {
+fun categoryNameRes(key: String?): Int? = CategoryCatalog.find(key)?.nameRes ?: when (key) {
+    // Categorías de las primeras versiones: ya no se ofrecen, pero se siguen mostrando traducidas a quien las usó.
     "entertainment" -> R.string.cat_entertainment
     "productivity" -> R.string.cat_productivity
     "home" -> R.string.cat_home

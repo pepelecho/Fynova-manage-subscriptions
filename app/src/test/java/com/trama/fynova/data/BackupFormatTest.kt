@@ -63,6 +63,22 @@ class BackupFormatTest {
         assertArrayEquals(byteArrayOf(1, 2, 3, 120, -5), restored.subscriptions[0].logoPng)
     }
 
+    @Test fun catalogCategoryKeysSurviveBackupAndAppearInTheCsv() {
+        val catalog = listOf(
+            Category(11, "Streaming platforms", 0xFF7C3AED, true, "streaming"),
+            Category(12, "Gyms & sports centers", 0xFFDB2777, true, "gyms_sports_centers"),
+            Category(13, "Mi categoría", 0xFF111111, false), // propia: sin clave
+        )
+        val original = file(BackupSubscription(sub(categoryId = 11), null), BackupSubscription(sub("Smart-Fit", categoryId = 13), null)).copy(categories = catalog)
+        val restored = BackupJson.decode(BackupJson.encode(original))
+        assertEquals(listOf("streaming", "gyms_sports_centers", null), restored.categories.map { it.key })
+        assertEquals(original, restored)
+        val csv = CsvExporter.encode(original.subscriptions.map { it.subscription.copy(notes = "") }, catalog, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels).lines()
+        assertTrue(csv[0].endsWith(";Código de categoría"))
+        assertTrue(csv[1], csv[1].endsWith(";3;streaming"))
+        assertTrue(csv[2], csv[2].endsWith(";3;")) // Smart-Fit usa una categoría propia: clave vacía
+    }
+
     @Test fun customDayPeriodSurvivesBackupAndShowsInCsv() {
         val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
         val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))

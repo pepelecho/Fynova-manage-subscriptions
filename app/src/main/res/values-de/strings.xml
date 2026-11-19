@@ -310,7 +310,7 @@
     <string name="answer_no">Nein</string>
     <string-array name="csv_headers">
         <item>Name</item><item>Unternehmen</item><item>Preis</item><item>Abrechnungszeitraum</item><item>Start</item><item>Status</item>
-        <item>Kategorie</item><item>Zahlungsmethode</item><item>Notizen</item><item>Erinnerung</item><item>Erinnerungstage</item>
+        <item>Kategorie</item><item>Zahlungsmethode</item><item>Notizen</item><item>Erinnerung</item><item>Erinnerungstage</item><item>Kategoriecode</item>
     </string-array>
 
     <!-- Fehler beim Lesen einer Sicherung -->
@@ -323,4 +323,86 @@
     <string name="backup_error_missing_name">Ein Abo in der Sicherung hat keinen Namen.</string>
     <string name="backup_error_too_large">Die Datei ist zu groß für eine Fynova-Sicherung.</string>
     <string name="backup_error_cannot_open">Die Datei konnte nicht geöffnet werden.</string>
+    <string name="catfam_home_utilities">Wohnen und Nebenkosten</string>
+    <string name="catfam_entertainment_leisure">Unterhaltung und Freizeit</string>
+    <string name="catfam_tech_software">Technik und Software</string>
+    <string name="catfam_finance_insurance">Finanzen und Versicherungen</string>
+    <string name="catfam_transport">Verkehr und Mobilität</string>
+    <string name="catfam_health_wellness">Gesundheit und Wohlbefinden</string>
+    <string name="catfam_food_shopping">Ernährung und Einkauf</string>
+    <string name="catfam_education">Bildung und persönliche Entwicklung</string>
+    <string name="catfam_personal_services">Persönliche und berufliche Dienstleistungen</string>
+    <string name="catfam_travel_other">Reisen und Sonstiges</string>
+    <string name="catfam_other">Sonstige</string>
+    <string name="category_search_hint">Kategorie suchen</string>
+    <string name="cat_electricity">Strom</string>
+    <string name="cat_water">Wasser</string>
+    <string name="cat_gas">Gas</string>
+    <string name="cat_internet">Internet und Glasfaser</string>
+    <string name="cat_mobile_phone">Mobilfunk</string>
+    <string name="cat_landline">Festnetz</string>
+    <string name="cat_rent_mortgage">Miete und Hypothek</string>
+    <string name="cat_community_fees">Hausverwaltung und Hausgeld</string>
+    <string name="cat_home_insurance">Hausratversicherung</string>
+    <string name="cat_streaming">Streaming-Plattformen</string>
+    <string name="cat_music_audio">Musik und Audio</string>
+    <string name="cat_cinema_tv">Kino und Fernsehen</string>
+    <string name="cat_video_games">Videospiele</string>
+    <string name="cat_gaming_subscriptions">Gaming-Abonnements</string>
+    <string name="cat_books_audiobooks">Bücher und Hörbücher</string>
+    <string name="cat_news_magazines">Zeitschriften und digitale Presse</string>
+    <string name="cat_sports_entertainment">Sport und Unterhaltung</string>
+    <string name="cat_events_shows">Veranstaltungen und Shows</string>
+    <string name="cat_software_apps">Software und Apps</string>
+    <string name="cat_cloud_storage">Cloud-Speicher</string>
+    <string name="cat_hosting">Hosting-Dienste</string>
+    <string name="cat_domains_certificates">Domains und Zertifikate</string>
+    <string name="cat_vpn_privacy">VPN und Datenschutz</string>
+    <string name="cat_antivirus_security">Antivirus und Cybersicherheit</string>
+    <string name="cat_artificial_intelligence">Künstliche Intelligenz</string>
+    <string name="cat_development_services">Entwicklungsdienste</string>
+    <string name="cat_productivity_office">Produktivität und Büro</string>
+    <string name="cat_design_media">Design und Medienbearbeitung</string>
+    <string name="cat_life_insurance">Lebensversicherung</string>
+    <string name="cat_health_insurance">Krankenversicherung</string>
+    <string name="cat_vehicle_insurance">Fahrzeugversicherung</string>
+    <string name="cat_travel_insurance">Reiseversicherung</string>
+    <string name="cat_banking">Bankdienstleistungen</string>
+    <string name="cat_premium_cards">Premium-Karten und -Konten</string>
+    <string name="cat_loans_credit">Kredite und Darlehen</string>
+    <string name="cat_investments">Geldanlagen und Finanzplattformen</string>
+    <string name="cat_taxes_fees">Steuern und Gebühren</string>
+    <string name="cat_public_transport">Öffentlicher Nahverkehr</string>
+    <string name="cat_fuel">Kraftstoff</string>
+    <string name="cat_parking_garage">Parken und Garage</string>
+    <string name="cat_tolls">Maut und Autobahnen</string>
+    <string name="cat_leasing_renting">Fahrzeugmiete und Leasing</string>
+    <string name="cat_vehicle_maintenance">Fahrzeugwartung</string>
+    <string name="cat_bikes_shared_mobility">Fahrräder und Sharing-Mobilität</string>
+    <string name="cat_gyms_sports_centers">Fitnessstudios und Sportzentren</string>
+    <string name="cat_nutrition">Ernährung und gesunde Kost</string>
+    <string name="cat_mental_health">Psychische Gesundheit und Therapie</string>
+    <string name="cat_medical_services">Medizinische Leistungen</string>
+    <string name="cat_pharmacy">Apotheke und Drogerie</string>
+    <string name="cat_beauty_personal_care">Schönheit und Körperpflege</string>
+    <string name="cat_clinics_treatments">Kliniken und Behandlungen</string>
+    <string name="cat_supermarkets">Supermärkte und Lebensmittel</string>
+    <string name="cat_food_delivery">Essenslieferung</string>
+    <string name="cat_restaurants_gastro_clubs">Restaurants und Gourmetclubs</string>
+    <string name="cat_subscription_boxes">Abo-Boxen</string>
+    <string name="cat_recurring_purchases">Wiederkehrende Einkäufe</string>
+    <string name="cat_pet_products">Tierbedarf</string>
+    <string name="cat_online_courses">Online-Kurse und Weiterbildung</string>
+    <string name="cat_educational_platforms">Bildungsplattformen</string>
+    <string name="cat_languages">Sprachen</string>
+    <string name="cat_professional_certifications">Berufliche Zertifizierungen</string>
+    <string name="cat_tutoring">Nachhilfe und Privatunterricht</string>
+    <string name="cat_home_cleaning">Haushaltsreinigung und -pflege</string>
+    <string name="cat_gardening">Gartenpflege</string>
+    <string name="cat_laundry">Wäschereidienste</string>
+    <string name="cat_advisory_accounting">Beratung und Buchhaltung</string>
+    <string name="cat_professional_services">Professionelle Dienstleistungen</string>
+    <string name="cat_memberships_associations">Mitgliedschaften und Vereine</string>
+    <string name="cat_hotels_lodging">Hotels und Unterkunft</string>
+    <string name="cat_travel_tourism">Reisen und Tourismus-Abonnements</string>
 </resources>

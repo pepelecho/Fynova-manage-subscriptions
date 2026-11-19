@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -74,6 +75,23 @@ class AddSubscriptionFlowTest {
         rule.waitUntil(5_000) { runBlocking { container.subscriptions.observeAll().first().isNotEmpty() } }
         val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
         assertEquals(com.trama.fynova.domain.model.BillingPeriod(com.trama.fynova.domain.model.PeriodUnit.DAY, 10), saved.period)
+    }
+
+    @Test fun categoryIsChosenFromTheSearchableCatalogAndStored() {
+        openForm()
+        rule.onNodeWithTag("name_field").performTextInput("Smart-Fit")
+        rule.onNodeWithTag("price_field").performTextInput("29,90")
+        rule.onNodeWithTag("category_picker").performScrollTo().performClick()
+        rule.onNodeWithTag("category_search").performTextInput("gimnas")
+        rule.onNodeWithTag("category_gyms_sports_centers").performClick()
+        rule.onNodeWithText("Gimnasios y centros deportivos").assertIsDisplayed()
+        rule.onNodeWithTag("save_button").performClick()
+
+        rule.waitUntil(5_000) { runBlocking { container.subscriptions.observeAll().first().isNotEmpty() } }
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        val category = runBlocking { container.categories.observeAll().first() }.single { it.id == saved.categoryId }
+        assertEquals("gyms_sports_centers", category.key)
+        assertEquals("Gyms & sports centers", category.name)
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagCount(tag: String) =

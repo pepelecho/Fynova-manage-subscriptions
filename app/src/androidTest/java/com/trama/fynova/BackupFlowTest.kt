@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.trama.fynova.data.backup.BackupFormatException
+import com.trama.fynova.core.designsystem.CategoryCatalog
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
@@ -70,7 +71,7 @@ class BackupFlowTest {
     }
 
     @Test fun backupAndRestoreRoundTripIncludingLogoAndSettings() = runBlocking {
-        val categoryId = container.categories.observeAll().first().first().id
+        val categoryId = with(CategoryCatalog) { container.categories.findOrCreate(CategoryCatalog.find("streaming")!!.toCategory()) }
         val logoPath = container.logos.saveBytes(pngBytes())
         container.subscriptions.save(sub("Netflix", 1399, logo = logoPath, categoryId = categoryId))
         container.subscriptions.save(sub("Spotify", 1099, statuses = listOf(StatusChange(today.minusDays(5), SubscriptionStatus.PAUSED))))

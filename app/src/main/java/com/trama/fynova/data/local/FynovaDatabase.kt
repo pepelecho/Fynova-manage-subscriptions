@@ -50,15 +50,12 @@ abstract class FynovaDatabase : RoomDatabase() {
         }
 
         /**
-         * Datos iniciales editables por el usuario (no son datos de ejemplo). Los nombres guardados son
+         * Métodos de pago iniciales (no son datos de ejemplo). Las categorías ya no se siembran: el catálogo de 70
+         * vive en CategoryCatalog y cada una se crea al usarla por primera vez. Los nombres guardados son
          * el valor de reserva en inglés: al mostrarlos se usa la clave, que se traduce al idioma de la app.
          */
         object SeedCallback : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
-                // Colores ARGB tomados de las capturas: azul, morado y azul claro.
-                db.execSQL("INSERT INTO categories (name, colorArgb, isDefault, catalog_key) VALUES ('Entertainment', ${0xFF1D4ED8}, 1, 'entertainment')")
-                db.execSQL("INSERT INTO categories (name, colorArgb, isDefault, catalog_key) VALUES ('Productivity', ${0xFFA78BFA}, 1, 'productivity')")
-                db.execSQL("INSERT INTO categories (name, colorArgb, isDefault, catalog_key) VALUES ('Home', ${0xFFA5C0FA}, 1, 'home')")
                 db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('PayPal', 'paypal')")
                 db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('Card', 'card')")
                 db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('Bank transfer', 'bank_transfer')")

@@ -61,6 +61,7 @@ import com.trama.fynova.core.designsystem.components.FynovaTextField
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.LogoImage
 import com.trama.fynova.core.designsystem.components.PillButton
+import com.trama.fynova.core.designsystem.CatalogCategory
 import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
@@ -101,6 +102,7 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
         onStartDate = vm::onStartDateChange,
         onPaymentMethod = vm::onPaymentMethodChange,
         onCategory = vm::onCategoryChange,
+        onCatalogCategory = vm::onCatalogCategoryPicked,
         onNotes = vm::onNotesChange,
         onReminder = { enabled ->
             if (enabled && notificationPermissionMissing(context)) notificationPermission.launch(NOTIFICATION_PERMISSION)
@@ -124,6 +126,7 @@ fun AddEditScreen(
     onStartDate: (LocalDate) -> Unit,
     onPaymentMethod: (Long?) -> Unit,
     onCategory: (Long?) -> Unit,
+    onCatalogCategory: (CatalogCategory) -> Unit,
     onNotes: (String) -> Unit,
     onReminder: (Boolean) -> Unit,
     onReminderDays: (Int) -> Unit,
@@ -249,11 +252,12 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Layers, stringResource(R.string.form_category)) {
-                    PillDropdown(
-                        selectedLabel = state.categories.firstOrNull { it.id == form.categoryId }?.label() ?: noCategory,
-                        options = listOf(noCategory to null) + state.categories.map { it.label() to it.id },
-                        onSelect = onCategory,
-                        leadingIcon = FynovaIcons.Grid,
+                    CategoryPicker(
+                        categories = state.categories,
+                        selectedId = form.categoryId,
+                        onNone = { onCategory(null) },
+                        onPickCatalog = onCatalogCategory,
+                        onPickExisting = onCategory,
                     )
                 }
             }

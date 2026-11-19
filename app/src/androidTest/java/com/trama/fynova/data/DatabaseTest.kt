@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trama.fynova.core.designsystem.CategoryCatalog
 import com.trama.fynova.data.local.FynovaDatabase
 import com.trama.fynova.data.repository.RoomCategoryRepository
 import com.trama.fynova.data.repository.RoomPaymentMethodRepository
@@ -53,9 +54,21 @@ class DatabaseTest {
         paymentMethodId = methodId,
     )
 
-    @Test fun seedsDefaultCategoriesAndPaymentMethods() = runBlocking {
-        assertEquals(listOf("entertainment", "home", "productivity"), cats.observeAll().first().map { it.key }.sortedBy { it })
+    @Test fun seedsPaymentMethodsAndLeavesCategoriesToTheCatalog() = runBlocking {
+        assertTrue(cats.observeAll().first().isEmpty())
         assertEquals(listOf("paypal", "card", "bank_transfer"), methods.observeAll().first().map { it.key })
+    }
+
+    private suspend fun catalogId(key: String) = with(CategoryCatalog) { cats.findOrCreate(CategoryCatalog.find(key)!!.toCategory()) }
+
+    @Test fun catalogCategoryIsCreatedOnceAndFoundByKey() = runBlocking {
+        val first = catalogId("electricity")
+        assertEquals(first, catalogId("electricity"))
+        assertTrue(catalogId("water") != first)
+        val row = cats.observeAll().first().first { it.id == first }
+        assertEquals("electricity", row.key)
+        assertEquals("Electricity", row.name)
+        assertEquals(2, cats.observeAll().first().size)
     }
 
     @Test fun savedSubscriptionIsReadBackWithHistory() = runBlocking {
@@ -86,7 +99,7 @@ class DatabaseTest {
     }
 
     @Test fun deletingCategoryLeavesSubscriptionUncategorized() = runBlocking {
-        val categoryId = cats.observeAll().first().first().id
+        val categoryId = catalogId("streaming")
         val id = subs.save(sample(categoryId = categoryId))
         cats.delete(categoryId)
         assertNull(subs.observe(id).first()!!.categoryId)

@@ -71,6 +71,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY isDefault DESC, name COLLATE NOCASE")
     fun observeAll(): Flow<List<CategoryEntity>>
 
+    @Query("SELECT * FROM categories WHERE catalog_key = :key LIMIT 1")
+    suspend fun findByKey(key: String): CategoryEntity?
+
     @Insert
     suspend fun insert(entity: CategoryEntity): Long
 

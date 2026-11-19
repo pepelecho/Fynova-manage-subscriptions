@@ -23,7 +23,8 @@ interface CsvLabels {
 /**
  * Exporta las suscripciones a CSV para abrirlas en una hoja de cálculo (solo lectura).
  * Formato pensado para Excel: separador `;`, decimales con coma y BOM UTF-8.
- * Los textos (cabeceras, periodicidad, estado…) salen en el idioma elegido en la app.
+ * Los textos (cabeceras, periodicidad, estado…) salen en el idioma elegido en la app. La última columna lleva
+ * la clave estable de la categoría (p. ej. `streaming`), igual en todos los idiomas, para reconocerla al reutilizar el archivo.
  */
 object CsvExporter {
     const val BOM = "﻿"
@@ -52,6 +53,7 @@ object CsvExporter {
                 s.notes,
                 if (s.reminderEnabled) labels.yes else labels.no,
                 s.reminderDaysBefore.toString(),
+                categories.firstOrNull { it.id == s.categoryId }?.key.orEmpty(),
             ).joinToString(";") { escape(it) }
         }
         return BOM + lines.joinToString("\r\n") + "\r\n"

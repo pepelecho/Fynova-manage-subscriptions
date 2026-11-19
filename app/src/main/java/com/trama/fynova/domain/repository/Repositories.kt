@@ -24,6 +24,9 @@ interface CategoryRepository {
     /** Inserta si [Category.id] es 0 y actualiza si no. Devuelve el id resultante. */
     suspend fun save(category: Category): Long
 
+    /** Devuelve el id de la categoría con la misma clave que [template] y, si aún no existe, la crea. */
+    suspend fun findOrCreate(template: Category): Long
+
     /** Las suscripciones de la categoría borrada pasan a "sin categoría". */
     suspend fun delete(id: Long)
 }

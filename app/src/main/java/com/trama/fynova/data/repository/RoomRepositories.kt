@@ -35,6 +35,9 @@ class RoomCategoryRepository(private val dao: CategoryDao) : CategoryRepository 
     override suspend fun save(category: Category): Long =
         if (category.id == 0L) dao.insert(category.toEntity()) else category.id.also { dao.update(category.toEntity()) }
 
+    override suspend fun findOrCreate(template: Category): Long =
+        template.key?.let { dao.findByKey(it)?.id } ?: dao.insert(template.copy(id = 0).toEntity())
+
     override suspend fun delete(id: Long) = dao.delete(id)
 }
 
