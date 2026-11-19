@@ -12,6 +12,12 @@ import com.trama.fynova.notifications.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import android.os.Build
+import com.trama.fynova.core.locale.LocalizedContext
+import com.trama.fynova.notifications.ReminderChecker
+import com.trama.fynova.notifications.ReminderNotifier
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -38,10 +44,21 @@ class AppContainer(context: Context) {
     val logos = LogoStorage(context)
     val reminderScheduler = ReminderScheduler(context.applicationContext)
 
+    /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
+    val clock: Clock = Clock.systemDefaultZone()
+
+    /** Revisa y muestra los avisos de cobro pendientes (a la hora elegida, al abrir la app y al cambiar suscripciones). */
+    val reminderChecker = ReminderChecker(settings, subscriptions, clock) { reminders, s, today ->
+        // Android 13 y superiores aplican el idioma de la app a todo el proceso; en versiones anteriores se usa la copia guardada.
+        val localized = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) LocalizedContext.wrap(context.applicationContext, s.languageTag) else context.applicationContext
+        ReminderNotifier(localized).show(reminders, s.currencyCode, today)
+    }
+
     /** Alcance de tareas que viven tanto como la app (no de una pantalla). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Mantiene la revisión diaria de avisos sincronizada con el interruptor y la hora de Recordatorios. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
     fun startReminderSync() {
         appScope.launch {
             var first = true
@@ -51,6 +68,13 @@ class AppContainer(context: Context) {
                 first = false
             }
         }
+        // Revisión inmediata al abrir la app y cada vez que cambian las suscripciones o la hora del aviso: si el momento de un
+        // aviso ya pasó (suscripción nueva, fecha cambiada, móvil apagado) sale enseguida; ReminderChecker evita las repeticiones.
+        appScope.launch {
+            combine(subscriptions.observeAll(), settings.settings.map { it.reminderMinutes to it.remindersEnabled }.distinctUntilChanged()) { _, _ -> Unit }
+                .debounce(800)
+                .collect { runCatching { reminderChecker.check() } }
+        }
     }
 
     /** Mensaje de un solo uso: otra pantalla pide a Mis suscripciones abrir con un filtro. */
@@ -58,9 +82,6 @@ class AppContainer(context: Context) {
 
     /** Mensaje de un solo uso: Inicio pide al Calendario abrir en vista de lista ("Ver todos"). */
     val calendarListRequests = MutableStateFlow(false)
-
-    /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
-    val clock: Clock = Clock.systemDefaultZone()
 
     val backup = BackupManager(context.applicationContext, BackupStore(database), subscriptions, categories, paymentMethods, settings, logos, clock)
 }

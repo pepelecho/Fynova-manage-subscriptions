@@ -286,9 +286,10 @@
     <string name="cd_delete">Supprimer</string>
     <string name="cd_choose_logo">Choisir une image</string>
     <string name="cd_back">Retour</string>
-    <string name="cd_notifications">Notifications</string>
     <string name="cd_search">Rechercher</string>
     <string name="cd_filters">Filtres</string>
+    <string name="cd_reminders_on">Rappels activés. Touchez pour les désactiver</string>
+    <string name="cd_reminders_off">Rappels désactivés. Touchez pour les activer</string>
 
     <!-- Catégories et moyens de paiement initiaux -->
     <string name="cat_entertainment">Divertissement</string>
@@ -414,4 +415,6 @@
         <item quantity="one">Vous avez %1$d prélèvement dans les %2$d prochains jours</item>
         <item quantity="other">Vous avez %1$d prélèvements dans les %2$d prochains jours</item>
     </plurals>
+    <string name="reminder_sound_label">Son du rappel</string>
+    <string name="reminder_sound_subtitle">Changez la sonnerie ou les vibrations</string>
 </resources>

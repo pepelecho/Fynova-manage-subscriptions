@@ -83,6 +83,22 @@ object FynovaIcons {
         moveTo(10f, 21f); horizontalLineTo(14f)
     }
 
+    /** Campana rellena: recordatorios activados (la de trazo, `Bell`, es la de desactivados). */
+    val BellFilled: ImageVector = ImageVector.Builder("BellFilled", 24.dp, 24.dp, 24f, 24f).apply {
+        path(
+            fill = SolidColor(Color.Black),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(6f, 16f); verticalLineTo(11f)
+            arcToRelative(6f, 6f, 0f, false, true, 12f, 0f)
+            verticalLineTo(16f); lineTo(19.5f, 18f); horizontalLineTo(4.5f); close()
+            moveTo(10f, 21f); horizontalLineTo(14f)
+        }
+    }.build()
+
     val Back = icon("Back") {
         moveTo(15f, 5f); lineTo(8f, 12f); lineTo(15f, 19f)
     }

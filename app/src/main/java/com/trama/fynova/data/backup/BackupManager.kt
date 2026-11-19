@@ -73,6 +73,7 @@ class BackupManager(
             setUpcomingDays(s.upcomingDays)
             setReminderMinutes(s.reminderMinutes)
         }
+        resetReminderState(clearDelivered = true)
     }
 
     /** Qué pasaría al importar [file] sin borrar nada: cuántas suscripciones nuevas y cuántas ya existen. */
@@ -122,6 +123,7 @@ class BackupManager(
                 )
             )
         }
+        resetReminderState(clearDelivered = false)
         return plan.result
     }
 
@@ -142,6 +144,16 @@ class BackupManager(
         val oldLogos = subscriptions.observeAll().first().mapNotNull { it.logoUri }
         subscriptions.deleteAll()
         oldLogos.forEach { logos.delete(it) }
+        resetReminderState(clearDelivered = true)
+    }
+
+    /**
+     * Tras restaurar, importar o borrar suscripciones, la próxima revisión de avisos solo marca lo atrasado sin avisar
+     * (ver ReminderChecker): los identificadores de las suscripciones pueden haber cambiado y no interesa un aluvión de avisos.
+     */
+    private suspend fun resetReminderState(clearDelivered: Boolean) {
+        if (clearDelivered) settings.replaceDeliveredReminders(emptySet())
+        settings.setReminderBaselineDone(false)
     }
 
     private suspend fun write(uri: Uri, text: String) = withContext(Dispatchers.IO) {

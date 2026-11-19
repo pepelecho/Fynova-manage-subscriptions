@@ -286,9 +286,10 @@
     <string name="cd_delete">Elimina</string>
     <string name="cd_choose_logo">Scegli immagine</string>
     <string name="cd_back">Indietro</string>
-    <string name="cd_notifications">Notifiche</string>
     <string name="cd_search">Cerca</string>
     <string name="cd_filters">Filtri</string>
+    <string name="cd_reminders_on">Promemoria attivi. Tocca per disattivarli</string>
+    <string name="cd_reminders_off">Promemoria disattivati. Tocca per attivarli</string>
 
     <!-- Categorie e metodi di pagamento iniziali -->
     <string name="cat_entertainment">Intrattenimento</string>
@@ -414,4 +415,6 @@
         <item quantity="one">Hai %1$d addebito nei prossimi %2$d giorni</item>
         <item quantity="other">Hai %1$d addebiti nei prossimi %2$d giorni</item>
     </plurals>
+    <string name="reminder_sound_label">Suono del promemoria</string>
+    <string name="reminder_sound_subtitle">Cambia suoneria o vibrazione</string>
 </resources>

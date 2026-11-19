@@ -7,10 +7,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.ThemeMode
 import com.trama.fynova.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.DayOfWeek
 
@@ -26,6 +28,8 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         val languageTag = stringPreferencesKey("language_tag")
         val upcomingDays = intPreferencesKey("upcoming_days")
         val reminderMinutes = intPreferencesKey("reminder_minutes")
+        val deliveredReminders = stringSetPreferencesKey("delivered_reminders")
+        val reminderBaselineDone = booleanPreferencesKey("reminder_baseline_done")
     }
 
     override val settings: Flow<AppSettings> = store.data.map { p ->
@@ -60,6 +64,14 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setUpcomingDays(days: Int) { store.edit { it[Keys.upcomingDays] = days } }
 
     override suspend fun setReminderMinutes(minutes: Int) { store.edit { it[Keys.reminderMinutes] = minutes.coerceIn(0, 1439) } }
+
+    override suspend fun deliveredReminders(): Set<String> = store.data.first()[Keys.deliveredReminders].orEmpty()
+
+    override suspend fun replaceDeliveredReminders(keys: Set<String>) { store.edit { it[Keys.deliveredReminders] = keys } }
+
+    override suspend fun reminderBaselineDone(): Boolean = store.data.first()[Keys.reminderBaselineDone] ?: false
+
+    override suspend fun setReminderBaselineDone(done: Boolean) { store.edit { it[Keys.reminderBaselineDone] = done } }
 
     override suspend fun setLanguageTag(tag: String?) {
         store.edit { if (tag == null) it.remove(Keys.languageTag) else it[Keys.languageTag] = tag }

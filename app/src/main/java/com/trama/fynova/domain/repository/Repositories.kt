@@ -53,4 +53,12 @@ interface SettingsRepository {
     suspend fun setLanguageTag(tag: String?)
     suspend fun setUpcomingDays(days: Int)
     suspend fun setReminderMinutes(minutes: Int)
+
+    /** Claves de los avisos ya entregados (`Reminder.key`): así un mismo aviso nunca suena dos veces. */
+    suspend fun deliveredReminders(): Set<String>
+    suspend fun replaceDeliveredReminders(keys: Set<String>)
+
+    /** Falso hasta que se hace la primera revisión de avisos; esa primera pasada marca lo atrasado sin avisar (ver ReminderChecker). */
+    suspend fun reminderBaselineDone(): Boolean
+    suspend fun setReminderBaselineDone(done: Boolean)
 }

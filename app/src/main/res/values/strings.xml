@@ -302,9 +302,10 @@
     <string name="cd_delete">Delete</string>
     <string name="cd_choose_logo">Choose image</string>
     <string name="cd_back">Back</string>
-    <string name="cd_notifications">Notifications</string>
     <string name="cd_search">Search</string>
     <string name="cd_filters">Filters</string>
+    <string name="cd_reminders_on">Reminders on. Tap to turn them off</string>
+    <string name="cd_reminders_off">Reminders off. Tap to turn them on</string>
 
     <!-- Initial categories and payment methods -->
     <string name="cat_entertainment">Entertainment</string>
@@ -430,4 +431,6 @@
         <item quantity="one">You have %1$d charge in the next %2$d days</item>
         <item quantity="other">You have %1$d charges in the next %2$d days</item>
     </plurals>
+    <string name="reminder_sound_label">Reminder sound</string>
+    <string name="reminder_sound_subtitle">Change the tone or vibration</string>
 </resources>

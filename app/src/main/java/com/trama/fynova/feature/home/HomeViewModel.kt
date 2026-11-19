@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -52,6 +53,8 @@ data class HomeUiState(
     /** Cobros previstos dentro de la ventana de «próximos cobros» elegida en Ajustes (15 días por defecto). */
     val upcomingCount: Int = 0,
     val upcomingDays: Int = 15,
+    /** Estado del interruptor general de recordatorios (la campana de la cabecera lo cambia). */
+    val remindersEnabled: Boolean = true,
 )
 
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
@@ -111,10 +114,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             upcoming = upcoming,
             upcomingCount = ChargeScheduler.chargesBetween(subs, today, windowEnd).size,
             upcomingDays = settings.upcomingDays,
+            remindersEnabled = settings.remindersEnabled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun onRange(value: ChartRange) = range.update { value }
+
+    fun setReminders(enabled: Boolean) {
+        viewModelScope.launch { container.settings.setRemindersEnabled(enabled) }
+    }
 
     /** Pide a Mis suscripciones que abra con este filtro ya aplicado. */
     fun requestFilter(filter: StatusFilter) { container.subscriptionFilterRequests.value = filter }

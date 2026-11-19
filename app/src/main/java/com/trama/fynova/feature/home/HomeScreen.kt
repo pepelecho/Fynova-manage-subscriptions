@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.trama.fynova.core.designsystem.icons.LucideIcons
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -59,6 +63,8 @@ import com.trama.fynova.core.designsystem.categoryNameRes
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.util.MoneyFormatter
 import com.trama.fynova.domain.calc.ChartRange
+import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
+import com.trama.fynova.notifications.notificationPermissionMissing
 import com.trama.fynova.domain.model.StatusFilter
 import java.time.LocalDate
 
@@ -70,6 +76,8 @@ fun HomeRoute(
     onCalendar: () -> Unit,
     onAdd: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val container = (LocalContext.current.applicationContext as FynovaApp).container
     val vm: HomeViewModel = viewModel(factory = viewModelFactory { initializer { HomeViewModel(container) } })
     val state by vm.uiState.collectAsState()
@@ -82,6 +90,10 @@ fun HomeRoute(
         onCalendar = onCalendar,
         onSeeAllCharges = { container.calendarListRequests.value = true; onCalendar() },
         onAdd = onAdd,
+        onToggleReminders = { enabled ->
+            if (enabled && notificationPermissionMissing(context)) notificationPermission.launch(NOTIFICATION_PERMISSION)
+            vm.setReminders(enabled)
+        },
     )
 }
 
@@ -95,12 +107,21 @@ fun HomeScreen(
     onCalendar: () -> Unit,
     onSeeAllCharges: () -> Unit,
     onAdd: () -> Unit,
+    onToggleReminders: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         FynovaHeader(
             title = stringResource(R.string.nav_home),
             leading = { HeaderLogo() },
-            actions = { HeaderIconButton(FynovaIcons.Bell, stringResource(R.string.cd_notifications), Modifier.testTag("bell_button"), onClick = onCalendar) },
+            // Acceso rápido a los recordatorios: rellena = activados, de trazo = desactivados.
+            actions = {
+                HeaderIconButton(
+                    if (state.remindersEnabled) FynovaIcons.BellFilled else FynovaIcons.Bell,
+                    stringResource(if (state.remindersEnabled) R.string.cd_reminders_on else R.string.cd_reminders_off),
+                    Modifier.testTag("bell_button"),
+                    onClick = { onToggleReminders(!state.remindersEnabled) },
+                )
+            },
         )
         if (!state.loaded) return@Column
         LazyColumn(
@@ -164,7 +185,8 @@ private fun SummaryCard(state: HomeUiState) {
 
 @Composable
 private fun QuickTiles(state: HomeUiState, onOpenFilter: (StatusFilter) -> Unit, onHistory: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Los tres rectángulos tienen la misma altura (la de los que llevan dos líneas de texto).
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Tile(FynovaIcons.Layers, "${state.activeCount}", stringResource(R.string.home_tile_active), Modifier.weight(1f).testTag("tile_active")) { onOpenFilter(StatusFilter.ACTIVE) }
         Tile(FynovaIcons.Pause, "${state.pausedCount}", stringResource(R.string.home_tile_paused), Modifier.weight(1f).testTag("tile_paused")) { onOpenFilter(StatusFilter.PAUSED) }
         Tile(FynovaIcons.History, null, stringResource(R.string.home_tile_history), Modifier.weight(1.3f).testTag("tile_history"), showChevron = true) { onHistory() }
@@ -180,8 +202,8 @@ private fun Tile(
     showChevron: Boolean = false,
     onClick: () -> Unit,
 ) {
-    FynovaCard(modifier.clickable(onClick = onClick)) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FynovaCard(modifier.fillMaxHeight().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxHeight().padding(horizontal = 10.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f)) {
                 if (value != null) Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

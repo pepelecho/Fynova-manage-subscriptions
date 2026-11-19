@@ -25,11 +25,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val container = (applicationContext as FynovaApp).container
         val settings = container.settings.settings.first()
         if (!settings.remindersEnabled) return Result.success()
-        val today = LocalDate.now(container.clock)
-        val due = ReminderPlanner.dueOn(container.subscriptions.observeAll().first(), today)
-        // Android 13 y superiores aplican el idioma de la app a todo el proceso; en versiones anteriores se usa la copia guardada.
-        val localized = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) LocalizedContext.wrap(applicationContext, settings.languageTag) else applicationContext
-        ReminderNotifier(localized).show(due, settings.currencyCode, today)
+        // Todas las reglas (momento, repeticiones, atrasados) viven en ReminderChecker.
+        container.reminderChecker.check()
         // La siguiente revisión se encadena a esta: no la cancela ni la duplica.
         container.reminderScheduler.scheduleNext(settings.reminderMinutes, ExistingWorkPolicy.APPEND_OR_REPLACE)
         return Result.success()

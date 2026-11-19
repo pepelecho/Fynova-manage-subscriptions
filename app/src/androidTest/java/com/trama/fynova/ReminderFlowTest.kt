@@ -43,6 +43,9 @@ class ReminderFlowTest {
         container.subscriptions.deleteAll()
         container.settings.setRemindersEnabled(true)
         container.settings.setDefaultReminderDays(1)
+        container.settings.setReminderMinutes(0) // 00:00: el momento del aviso de hoy ya ha llegado a cualquier hora del día
+        container.settings.replaceDeliveredReminders(emptySet())
+        container.settings.setReminderBaselineDone(true)
         notifications.cancelAll()
     }
 
@@ -69,6 +72,49 @@ class ReminderFlowTest {
         assertEquals(ListenableWorker.Result.success(), runWorker())
         val shown = notifications.activeNotifications.map { it.notification.extras.getString("android.title") }
         assertTrue("avisos: $shown", shown.contains("Netflix se cobra mañana"))
+    }
+
+    private fun titles() = notifications.activeNotifications.map { it.notification.extras.getString("android.title") }
+
+    @Test fun theSameReminderNeverRingsTwice() {
+        seedChargeTomorrow()
+        runWorker()
+        runBlocking { container.reminderChecker.check() }
+        runWorker()
+        assertEquals(1, titles().count { it == "Netflix se cobra mañana" })
+        // Aunque se borren los avisos de la barra, una nueva revisión no los vuelve a crear
+        notifications.cancelAll()
+        runBlocking { container.reminderChecker.check() }
+        assertEquals(0, notifications.activeNotifications.size)
+    }
+
+    @Test fun movingTheChargeToALaterDateAfterItRangRemindsAgainForTheNewDateOnly() {
+        seedChargeTomorrow()
+        runBlocking { container.reminderChecker.check() }
+        assertEquals(1, titles().count { it == "Netflix se cobra mañana" })
+        notifications.cancelAll()
+
+        // El usuario cambia la fecha: ahora cobra dentro de 2 días y quiere 3 días de antelación (el aviso ya toca)
+        val later = LocalDate.now().plusDays(2)
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        runBlocking {
+            container.subscriptions.save(saved.copy(startDate = later, priceHistory = listOf(PricePoint(later, 1399)), reminderDaysBefore = 3))
+            container.reminderChecker.check()
+        }
+        assertEquals(listOf("Netflix se cobra en 2 días"), titles())
+        runBlocking { container.reminderChecker.check() }
+        assertEquals(1, notifications.activeNotifications.size)
+    }
+
+    @Test fun firstCheckAfterInstallOnlyMarksOverdueRemindersWithoutRinging() {
+        runBlocking { container.settings.setReminderBaselineDone(false) }
+        seedChargeTomorrow()
+        runBlocking { container.reminderChecker.check() }
+        assertEquals(0, notifications.activeNotifications.size)
+        assertEquals(true, runBlocking { container.settings.reminderBaselineDone() })
+        // Y ya no avisa después de lo que marcó
+        runBlocking { container.reminderChecker.check() }
+        assertEquals(0, notifications.activeNotifications.size)
     }
 
     @Test fun workerStaysSilentWhenRemindersAreOffGlobally() {

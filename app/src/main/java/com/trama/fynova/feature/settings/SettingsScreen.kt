@@ -217,6 +217,19 @@ fun SettingsScreen(
                         }
                         RowDivider()
                         FormRow(
+                            LucideIcons.forKey("ui_sound"), stringResource(R.string.reminder_sound_label),
+                            Modifier.clickable {
+                                // El sonido y la vibración pertenecen al canal de notificaciones: se cambian en su pantalla de Android.
+                                notificationSettingsLauncher.launch(
+                                    Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, ReminderNotifier.CHANNEL_ID),
+                                )
+                            }.testTag("setting_reminder_sound"),
+                            subtitle = stringResource(R.string.reminder_sound_subtitle),
+                        ) { Chevron() }
+                        RowDivider()
+                        FormRow(
                             LucideIcons.forKey("ui_bell_ring"), stringResource(R.string.reminder_test_label),
                             Modifier.clickable {
                                 if (notificationPermissionMissing(context)) permissionLauncher.launch(NOTIFICATION_PERMISSION)

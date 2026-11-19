@@ -1,6 +1,11 @@
 package com.trama.fynova
 
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.height
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
@@ -98,11 +103,22 @@ class HomeFlowTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("history_row").fetchSemanticsNodes().isNotEmpty() }
     }
 
-    @Test fun bellOpensTheCalendar() {
+    @Test fun bellTogglesRemindersAndHistoryTileHasTheSameHeightAsTheOthers() {
         seed()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("bell_button").fetchSemanticsNodes().isNotEmpty() }
+        fun enabled() = runBlocking { container.settings.settings.first() }.remindersEnabled
+        assertEquals(true, enabled())
+        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("activados")
         rule.onNodeWithTag("bell_button").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("month_summary").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { !enabled() }
+        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("desactivados")
+        rule.onNodeWithTag("bell_button").performClick()
+        rule.waitUntil(5_000) { enabled() }
+
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("tile_paused").fetchSemanticsNodes().isNotEmpty() }
+        val height = rule.onNodeWithTag("tile_paused").getUnclippedBoundsInRoot().height
+        rule.onNodeWithTag("tile_active").assertHeightIsEqualTo(height)
+        rule.onNodeWithTag("tile_history").assertHeightIsEqualTo(height)
     }
 
     @Test fun seeAllOpensTheCalendarInListView() {

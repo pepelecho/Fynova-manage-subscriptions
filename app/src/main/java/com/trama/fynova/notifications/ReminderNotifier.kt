@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.trama.fynova.MainActivity
@@ -65,18 +67,25 @@ class ReminderNotifier(private val context: Context) {
     }
 
     companion object {
-        const val CHANNEL_ID = "reminders_v2"
-        private const val OLD_CHANNEL_ID = "reminders"
+        /** El sonido de un canal no se puede cambiar una vez creado: al estrenar el tono propio se creó un canal nuevo. */
+        const val CHANNEL_ID = "reminders_v3"
+        private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2")
 
         fun createChannel(context: Context) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.reminder_channel_name),
                 NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = context.getString(R.string.reminder_channel_description) }
+            ).apply {
+                description = context.getString(R.string.reminder_channel_description)
+                // Tono propio de Fynova (res/raw/reminder_chime.wav, obra original CC0); el usuario puede cambiarlo en los ajustes del canal.
+                setSound(
+                    Uri.parse("android.resource://${context.packageName}/${R.raw.reminder_chime}"),
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                )
+            }
             val manager = context.getSystemService(NotificationManager::class.java)
-            // El canal anterior tenía importancia normal (sin aviso emergente) y Android no deja subirla: se sustituye por uno nuevo.
-            manager.deleteNotificationChannel(OLD_CHANNEL_ID)
+            OLD_CHANNEL_IDS.forEach(manager::deleteNotificationChannel)
             manager.createNotificationChannel(channel)
         }
     }
