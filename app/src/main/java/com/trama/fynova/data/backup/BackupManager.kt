@@ -3,6 +3,8 @@ package com.trama.fynova.data.backup
 import android.content.Context
 import android.net.Uri
 import com.trama.fynova.core.locale.LocalizedContext
+import com.trama.fynova.core.util.CurrencyCatalog
+import com.trama.fynova.core.util.MoneyScale
 import com.trama.fynova.data.logo.LogoStorage
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
@@ -101,8 +103,14 @@ class BackupManager(
             }
         }
 
+        // Si la copia está en otra divisa, sus importes se reescalan a la unidad menor de la actual (se conserva el número).
+        val fromDigits = file.settings.currencyCode.let { if (CurrencyCatalog.isSupported(it)) CurrencyCatalog.digits(it) else null }
+        val toDigits = settings.settings.first().currencyCode.let { if (CurrencyCatalog.isSupported(it)) CurrencyCatalog.digits(it) else null }
+        fun scaled(s: Subscription) = if (fromDigits == null || toDigits == null || fromDigits == toDigits) s else
+            s.copy(priceHistory = s.priceHistory.map { it.copy(priceMinor = MoneyScale.rescale(it.priceMinor, fromDigits, toDigits)) })
+
         plan.toAdd.forEach { item ->
-            val s = item.subscription
+            val s = scaled(item.subscription)
             subscriptions.save(
                 s.copy(
                     id = 0,

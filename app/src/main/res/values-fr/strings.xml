@@ -207,6 +207,9 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_primary_color">Couleur principale</string>
     <string name="settings_currency">Devise</string>
+    <string name="currency_section_popular">Les plus utilisées</string>
+    <string name="currency_section_all">Toutes les devises</string>
+    <string name="currency_search_hint">Rechercher une devise ou un code</string>
     <string name="settings_language">Langue</string>
     <string name="settings_first_day">Premier jour de la semaine</string>
     <string name="settings_reminders">Rappels</string>
@@ -246,15 +249,6 @@
     <string name="color_orange">Orange</string>
     <string name="color_pink">Rose</string>
     <string name="color_red">Rouge</string>
-    <string name="currency_eur">Euro (€)</string>
-    <string name="currency_usd">Dollar américain ($)</string>
-    <string name="currency_gbp">Livre sterling (£)</string>
-    <string name="currency_chf">Franc suisse</string>
-    <string name="currency_mxn">Peso mexicain</string>
-    <string name="currency_ars">Peso argentin</string>
-    <string name="currency_cop">Peso colombien</string>
-    <string name="currency_pen">Sol péruvien</string>
-    <string name="currency_uyu">Peso uruguayen</string>
     <string name="day_monday">Lundi</string>
     <string name="day_sunday">Dimanche</string>
     <string name="day_saturday">Samedi</string>

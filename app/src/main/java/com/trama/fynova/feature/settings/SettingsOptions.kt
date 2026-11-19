@@ -18,24 +18,6 @@ val ColorOptions = listOf(
     ColorOption(R.string.color_red, 0xFFDC2626, 0xFFDC2626),
 )
 
-/**
- * Monedas ofrecidas. Todas tienen 2 decimales: cambiar de moneda solo cambia el símbolo
- * (no hay conversión), y con otra cantidad de decimales los importes guardados se leerían mal.
- */
-data class CurrencyOption(val code: String, @StringRes val name: Int)
-
-val CurrencyOptions = listOf(
-    CurrencyOption("EUR", R.string.currency_eur),
-    CurrencyOption("USD", R.string.currency_usd),
-    CurrencyOption("GBP", R.string.currency_gbp),
-    CurrencyOption("CHF", R.string.currency_chf),
-    CurrencyOption("MXN", R.string.currency_mxn),
-    CurrencyOption("ARS", R.string.currency_ars),
-    CurrencyOption("COP", R.string.currency_cop),
-    CurrencyOption("PEN", R.string.currency_pen),
-    CurrencyOption("UYU", R.string.currency_uyu),
-)
-
 val FirstDayOptions = listOf(
     DayOfWeek.MONDAY to R.string.day_monday,
     DayOfWeek.SUNDAY to R.string.day_sunday,

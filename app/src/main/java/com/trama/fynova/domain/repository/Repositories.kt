@@ -16,6 +16,9 @@ interface SubscriptionRepository {
     suspend fun save(subscription: Subscription): Long
     suspend fun delete(id: Long)
     suspend fun deleteAll()
+
+    /** Cambia la escala de todos los importes guardados al pasar de una divisa con [fromDigits] decimales a otra con [toDigits]. */
+    suspend fun rescalePrices(fromDigits: Int, toDigits: Int)
 }
 
 interface CategoryRepository {

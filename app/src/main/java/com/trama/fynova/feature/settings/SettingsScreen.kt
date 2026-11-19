@@ -164,11 +164,7 @@ fun SettingsScreen(
                     }
                     RowDivider()
                     FormRow(FynovaIcons.Coins, stringResource(R.string.settings_currency), Modifier.testTag("setting_currency")) {
-                        PillDropdown(
-                            selectedLabel = CurrencyOptions.firstOrNull { it.code == settings.currencyCode }?.let { stringResource(it.name) } ?: settings.currencyCode,
-                            options = CurrencyOptions.map { stringResource(it.name) to it.code },
-                            onSelect = onCurrency,
-                        )
+                        CurrencyPicker(selected = settings.currencyCode, onSelect = onCurrency)
                     }
                     RowDivider()
                     FormRow(FynovaIcons.Calendar, stringResource(R.string.settings_first_day), Modifier.testTag("setting_first_day")) {

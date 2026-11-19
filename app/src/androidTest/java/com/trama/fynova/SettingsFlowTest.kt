@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.BillingPeriod
@@ -107,14 +109,36 @@ class SettingsFlowTest {
             container.subscriptions.save(Subscription(0, "Netflix", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 1399))))
         }
         openSettings()
-        rule.onNodeWithText("Euro (€)").performClick()
-        rule.onNodeWithText("Dólar ($)").performClick()
-        rule.waitUntil(5_000) { current().currencyCode == "USD" }
+        pickCurrency("dolar estadounidense", "USD")
 
         rule.onNodeWithText("Mis suscripciones").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("subscription_row").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(true, rule.onAllNodesWithText("$", substring = true).fetchSemanticsNodes().isNotEmpty())
         rule.onAllNodesWithText("€", substring = true).assertCountEquals(0)
+    }
+
+    private fun pickCurrency(search: String, code: String) {
+        rule.onNodeWithTag("currency_picker").performScrollTo().performClick()
+        rule.onNodeWithTag("currency_search").performTextInput(search)
+        rule.onNodeWithTag("currency_all_$code").performClick()
+        rule.waitUntil(5_000) { current().currencyCode == code }
+    }
+
+    @Test fun currencyListIsCompleteSearchableAndKeepsTheNumberWhenScaleChanges() {
+        val start = LocalDate.now().minusMonths(1)
+        runBlocking { container.subscriptions.save(Subscription(0, "Netflix", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 1399)))) }
+        fun stored() = runBlocking { container.subscriptions.observeAll().first().single().priceOn(start) }
+        openSettings()
+        rule.onNodeWithTag("currency_picker").performScrollTo().performClick()
+        // Hay más divisas que las 9 de antes: la búsqueda encuentra el won, que no estaba, por nombre y por código.
+        rule.onNodeWithTag("currency_search").performTextInput("won sur")
+        rule.onNodeWithTag("currency_all_KRW").assertIsDisplayed()
+        rule.onNodeWithTag("currency_search").performTextReplacement("jpy")
+        rule.onNodeWithTag("currency_all_JPY").performClick()
+        rule.waitUntil(5_000) { current().currencyCode == "JPY" }
+        assertEquals(14L, stored()) // 13,99 conserva el número: 14 ¥
+        pickCurrency("euro", "EUR")
+        assertEquals(1400L, stored())
     }
 
     @Test fun firstDayAndRemindersAreSaved() {

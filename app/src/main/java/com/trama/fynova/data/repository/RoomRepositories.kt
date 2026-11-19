@@ -27,6 +27,13 @@ class RoomSubscriptionRepository(private val dao: SubscriptionDao) : Subscriptio
     override suspend fun delete(id: Long) = dao.delete(id)
 
     override suspend fun deleteAll() = dao.deleteAll()
+
+    override suspend fun rescalePrices(fromDigits: Int, toDigits: Int) {
+        if (fromDigits == toDigits) return
+        var factor = 1L
+        repeat(kotlin.math.abs(toDigits - fromDigits)) { factor *= 10 }
+        if (toDigits > fromDigits) dao.multiplyPrices(factor) else dao.dividePrices(factor, factor / 2)
+    }
 }
 
 class RoomCategoryRepository(private val dao: CategoryDao) : CategoryRepository {

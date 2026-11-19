@@ -84,6 +84,8 @@ class AddSubscriptionFlowTest {
         rule.onNodeWithTag("category_picker").performScrollTo().performClick()
         rule.onNodeWithTag("category_search").performTextInput("gimnas")
         rule.onNodeWithTag("category_gyms_sports_centers").performClick()
+        // La hoja se cierra con una animación: hasta que desaparece, un toque iría a ella y no al botón de guardar.
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagCount("category_sheet") == 0 }
         rule.onNodeWithText("Gimnasios y centros deportivos").assertIsDisplayed()
         rule.onNodeWithTag("save_button").performClick()
 

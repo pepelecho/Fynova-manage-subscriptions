@@ -92,6 +92,16 @@ class DatabaseTest {
         assertEquals(1, subs.observeAll().first().size)
     }
 
+    @Test fun rescalingPricesChangesEveryPriceHistoryEntryAndNeverLeavesZero() = runBlocking {
+        val id = subs.save(sample().copy(priceHistory = listOf(PricePoint(LocalDate.of(2026, 1, 17), 1099), PricePoint(LocalDate.of(2026, 5, 1), 30))))
+        subs.rescalePrices(2, 0)
+        assertEquals(listOf(11L, 1L), subs.observe(id).first()!!.priceHistory.map { it.priceMinor })
+        subs.rescalePrices(0, 3)
+        assertEquals(listOf(11000L, 1000L), subs.observe(id).first()!!.priceHistory.map { it.priceMinor })
+        subs.rescalePrices(3, 3)
+        assertEquals(listOf(11000L, 1000L), subs.observe(id).first()!!.priceHistory.map { it.priceMinor })
+    }
+
     @Test fun deletingSubscriptionRemovesIt() = runBlocking {
         val id = subs.save(sample())
         subs.delete(id)

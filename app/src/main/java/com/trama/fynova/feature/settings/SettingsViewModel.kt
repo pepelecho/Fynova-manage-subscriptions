@@ -7,6 +7,8 @@ import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import com.trama.fynova.core.util.CurrencyCatalog
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -21,7 +23,13 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repo.setThemeMode(mode) }
     fun setPrimaryColor(argb: Long?) = viewModelScope.launch { repo.setPrimaryColor(argb) }
-    fun setCurrency(code: String) = viewModelScope.launch { repo.setCurrency(code) }
+    /** Cambiar de divisa no convierte importes (no hay tipos de cambio): conserva el número y reescala lo guardado a la nueva unidad menor. */
+    fun setCurrency(code: String) = viewModelScope.launch {
+        val old = repo.settings.first().currencyCode
+        if (old == code || !CurrencyCatalog.isSupported(code)) return@launch
+        container.subscriptions.rescalePrices(CurrencyCatalog.digits(old), CurrencyCatalog.digits(code))
+        repo.setCurrency(code)
+    }
     fun setFirstDay(day: DayOfWeek) = viewModelScope.launch { repo.setFirstDayOfWeek(day) }
     fun setRemindersEnabled(enabled: Boolean) = viewModelScope.launch { repo.setRemindersEnabled(enabled) }
     fun setDefaultReminderDays(days: Int) = viewModelScope.launch { repo.setDefaultReminderDays(days) }

@@ -30,6 +30,14 @@ abstract class SubscriptionDao {
     @Insert
     protected abstract suspend fun insertStatuses(statuses: List<StatusChangeEntity>)
 
+    /** Reescala todos los importes al cambiar de divisa: multiplica por [factor] (10, 100…). */
+    @Query("UPDATE price_changes SET priceMinor = priceMinor * :factor")
+    abstract suspend fun multiplyPrices(factor: Long)
+
+    /** Divide por [divisor] redondeando al más cercano ([half] = divisor / 2); un importe positivo nunca llega a 0. */
+    @Query("UPDATE price_changes SET priceMinor = MAX(1, (priceMinor + :half) / :divisor)")
+    abstract suspend fun dividePrices(divisor: Long, half: Long)
+
     @Query("DELETE FROM price_changes WHERE subscriptionId = :id")
     protected abstract suspend fun deletePrices(id: Long)
 
