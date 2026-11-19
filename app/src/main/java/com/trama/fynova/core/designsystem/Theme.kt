@@ -55,34 +55,87 @@ private fun darkExtras(primary: Color?): FynovaColors =
 
 private val LocalFynovaColors = staticCompositionLocalOf { LightExtras }
 
-private fun lightScheme(primary: Color, container: Color) = lightColorScheme(
+/**
+ * Esquemas de color completos. Material usa muchos más roles que los básicos (menús, diálogos, selector de
+ * fecha, interruptores, avisos…); los que no se definen toman los valores lavanda/rosados de Material, que
+ * no encajan con Fynova. Aquí se definen todos con la paleta de la app.
+ */
+internal fun lightScheme(primary: Color, container: Color) = lightColorScheme(
     primary = primary,
     onPrimary = Color.White,
     primaryContainer = container,
     onPrimaryContainer = primary,
+    secondary = primary,
+    onSecondary = Color.White,
+    secondaryContainer = container,
+    onSecondaryContainer = primary,
+    tertiary = primary,
+    onTertiary = Color.White,
+    tertiaryContainer = container,
+    onTertiaryContainer = primary,
     background = P.Background,
     onBackground = P.TextPrimary,
     surface = P.Surface,
     onSurface = P.TextPrimary,
-    onSurfaceVariant = P.TextSecondary,
     surfaceVariant = container,
-    outline = P.Outline,
+    onSurfaceVariant = P.TextSecondary,
+    surfaceTint = Color.Transparent, // sin velo de color al elevar superficies
+    inverseSurface = P.TextPrimary,
+    inverseOnSurface = Color.White,
+    inversePrimary = lerp(primary, Color.White, 0.55f),
     error = P.Negative,
+    onError = Color.White,
+    errorContainer = Color(0xFFFDE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    outline = P.Outline,
+    outlineVariant = P.Outline,
+    scrim = Color.Black,
+    surfaceBright = P.Surface,
+    surfaceDim = Color(0xFFE6EAF5),
+    surfaceContainerLowest = P.Surface,
+    surfaceContainerLow = P.Background,
+    surfaceContainer = P.Surface,        // menús desplegables
+    surfaceContainerHigh = P.Surface,    // diálogos y selector de fecha
+    surfaceContainerHighest = container, // pista de interruptores, campos
 )
 
-private fun darkScheme(primary: Color, container: Color) = darkColorScheme(
+internal fun darkScheme(primary: Color, container: Color) = darkColorScheme(
     primary = primary,
     onPrimary = Color(0xFF0B1020),
     primaryContainer = container,
     onPrimaryContainer = primary,
+    secondary = primary,
+    onSecondary = Color(0xFF0B1020),
+    secondaryContainer = container,
+    onSecondaryContainer = primary,
+    tertiary = primary,
+    onTertiary = Color(0xFF0B1020),
+    tertiaryContainer = container,
+    onTertiaryContainer = primary,
     background = P.DarkBackground,
     onBackground = P.DarkTextPrimary,
     surface = P.DarkSurface,
     onSurface = P.DarkTextPrimary,
-    onSurfaceVariant = P.DarkTextSecondary,
     surfaceVariant = container,
-    outline = P.DarkOutline,
+    onSurfaceVariant = P.DarkTextSecondary,
+    surfaceTint = Color.Transparent,
+    inverseSurface = P.DarkTextPrimary,
+    inverseOnSurface = P.DarkBackground,
+    inversePrimary = lerp(primary, Color.Black, 0.4f),
     error = Color(0xFFF87171),
+    onError = Color(0xFF3B0A0A),
+    errorContainer = Color(0xFF5B1A1A),
+    onErrorContainer = Color(0xFFFECACA),
+    outline = P.DarkOutline,
+    outlineVariant = P.DarkOutline,
+    scrim = Color.Black,
+    surfaceBright = Color(0xFF262F52),
+    surfaceDim = P.DarkBackground,
+    surfaceContainerLowest = Color(0xFF070B16),
+    surfaceContainerLow = P.DarkBackground,
+    surfaceContainer = P.DarkSurface,
+    surfaceContainerHigh = Color(0xFF1B2340),
+    surfaceContainerHighest = Color(0xFF232C4D),
 )
 
 /**
