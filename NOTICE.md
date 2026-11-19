@@ -15,4 +15,4 @@ vector code in `LucideIcons.kt` (generated from lucide-static 1.76.0; do not edi
 `app/src/main/res/raw/license_lucide.txt`.
 
 Reminder tone: `app/src/main/res/raw/reminder_chime.wav` is an original work of the project, synthesised with
-`tools/GenerateChime.java` (pure sine synthesis, no third-party samples) and dedicated to the public domain under CC0 1.0.
+`tools/GenerateChime.java` ("cha-ching" cash-register sound: pure sine synthesis plus a little noise, no third-party samples) and dedicated to the public domain under CC0 1.0.
