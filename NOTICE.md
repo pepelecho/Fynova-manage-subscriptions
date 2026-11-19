@@ -9,3 +9,7 @@ When dependencies in `gradle/libs.versions.toml` change, review `LicensesScreen.
 (`./gradlew :app:dependencies --configuration releaseRuntimeClasspath`).
 
 Brand names that users type are trademarks of their owners; Fynova is not affiliated with them.
+
+Category icons: Lucide (https://lucide.dev), ISC licence; some icons derive from Feather (MIT). Converted to Compose
+vector code in `LucideIcons.kt` (generated from lucide-static 1.76.0; do not edit by hand). Licence text:
+`app/src/main/res/raw/license_lucide.txt`.

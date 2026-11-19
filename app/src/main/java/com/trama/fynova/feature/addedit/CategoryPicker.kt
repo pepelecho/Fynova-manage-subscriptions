@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,13 +40,14 @@ import com.trama.fynova.core.designsystem.components.FynovaTextField
 import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.displayName
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
+import com.trama.fynova.core.designsystem.icons.LucideIcons
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.domain.model.Category
 import java.text.Normalizer
 
 /** Fila de la lista del selector. */
 private sealed interface PickerRow {
-    data class Header(val title: String) : PickerRow
+    data class Header(val title: String, val icon: ImageVector) : PickerRow
     data class Catalog(val entry: CatalogCategory, val name: String) : PickerRow
     data class Existing(val category: Category, val name: String) : PickerRow
 }
@@ -75,7 +77,7 @@ fun CategoryPicker(
     PillButton(
         label = selected?.label() ?: noCategory,
         onClick = { query = ""; open = true },
-        leadingIcon = FynovaIcons.Grid,
+        leadingIcon = selected?.let { LucideIcons.forKey(it.key) } ?: FynovaIcons.Grid,
         modifier = Modifier.testTag("category_picker"),
     )
     if (!open) return
@@ -92,7 +94,7 @@ fun CategoryPicker(
                 // Se filtra por el nombre de cada categoría; si ninguna coincide pero sí la familia («finanzas»), salen todas.
                 val entries = members.filter { (_, name) -> matches(name) }.ifEmpty { if (matches(familyName)) members else emptyList() }
                 if (entries.isNotEmpty()) {
-                    add(PickerRow.Header(familyName))
+                    add(PickerRow.Header(familyName, LucideIcons.forFamily(family.key)))
                     entries.forEach { (entry, name) -> add(PickerRow.Catalog(entry, name)) }
                 }
             }
@@ -100,7 +102,7 @@ fun CategoryPicker(
                 .map { it to it.displayName(context) }
                 .filter { (_, name) -> matches(name) }
             if (others.isNotEmpty()) {
-                add(PickerRow.Header(otherTitle))
+                add(PickerRow.Header(otherTitle, LucideIcons.forFamily("other")))
                 others.forEach { (category, name) -> add(PickerRow.Existing(category, name)) }
             }
         }
@@ -121,7 +123,7 @@ fun CategoryPicker(
         LazyColumn(Modifier.navigationBarsPadding().padding(top = 8.dp)) {
             if (query.isBlank()) {
                 item(key = "none") {
-                    OptionRow(noCategory, selectedId == null, color = null, modifier = Modifier.testTag("category_none")) { onNone(); open = false }
+                    OptionRow(noCategory, selectedId == null, icon = null, color = null, modifier = Modifier.testTag("category_none")) { onNone(); open = false }
                 }
             }
             items(rows, key = { row ->
@@ -132,22 +134,25 @@ fun CategoryPicker(
                 }
             }) { row ->
                 when (row) {
-                    is PickerRow.Header -> Text(
-                        row.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-                    )
+                    is PickerRow.Header -> Row(
+                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(row.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                        Text(row.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                    }
                     is PickerRow.Catalog -> OptionRow(
                         row.name,
                         selected?.key == row.entry.key,
+                        LucideIcons.forKey(row.entry.key),
                         Color(row.entry.colorArgb),
                         Modifier.testTag("category_${row.entry.key}"),
                     ) { onPickCatalog(row.entry); open = false }
                     is PickerRow.Existing -> OptionRow(
                         row.name,
                         selectedId == row.category.id,
+                        LucideIcons.forKey(row.category.key),
                         Color(row.category.colorArgb),
                         Modifier.testTag("category_id_${row.category.id}"),
                     ) { onPickExisting(row.category.id); open = false }
@@ -158,13 +163,16 @@ fun CategoryPicker(
 }
 
 @Composable
-private fun OptionRow(label: String, selected: Boolean, color: Color?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun OptionRow(label: String, selected: Boolean, icon: ImageVector?, color: Color?, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.size(12.dp).let { if (color != null) it.background(color, CircleShape) else it })
+        // Insignia redonda con el icono de la categoría en su color; «Sin categoría» deja el hueco vacío.
+        Box(Modifier.size(34.dp).let { if (color != null) it.background(color.copy(alpha = 0.16f), CircleShape) else it }, contentAlignment = Alignment.Center) {
+            if (icon != null && color != null) Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
+        }
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (selected) Icon(FynovaIcons.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
     }

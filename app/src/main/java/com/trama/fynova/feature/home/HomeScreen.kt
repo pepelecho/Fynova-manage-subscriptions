@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.trama.fynova.core.designsystem.icons.LucideIcons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -257,7 +259,15 @@ private fun CategoriesCard(state: HomeUiState) {
                     state.categories.forEachIndexed { index, slice ->
                         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(Modifier.size(16.dp).clip(RoundedCornerShape(5.dp)).background(Color(slice.colorArgb)))
+                            // Mismo color que su porción del gráfico, con el icono de la categoría (claro u oscuro según el fondo).
+                            val sliceColor = Color(slice.colorArgb)
+                            Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(sliceColor), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    LucideIcons.forKey(if (slice.kind == SliceKind.CATEGORY) slice.key else null), null,
+                                    tint = if (sliceColor.luminance() > 0.45f) Color(0xFF1F2937) else Color.White,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                            }
                             Column(Modifier.weight(1f)) {
                                 Text(sliceName(slice), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                                 Text(

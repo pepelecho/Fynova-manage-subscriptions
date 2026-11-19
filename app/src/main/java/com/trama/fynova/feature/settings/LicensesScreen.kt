@@ -32,6 +32,7 @@ private data class Component(val name: String, val licence: String, val holder: 
 
 private const val APACHE = "Apache License 2.0"
 private const val BSD = "BSD 3-Clause"
+private const val ISC = "ISC License (Lucide)"
 
 // Dependencias que se empaquetan en la app (releaseRuntimeClasspath). Mantener al actualizar librerías.
 private val components = listOf(
@@ -45,6 +46,7 @@ private val components = listOf(
     Component("Guava ListenableFuture", APACHE, "Google LLC"),
     Component("JSpecify", APACHE, "JSpecify authors"),
     Component("Protocol Buffers (lite)", BSD, "Google Inc."),
+    Component("Lucide icons (category icons; some derived from Feather, MIT)", "ISC", "Lucide Icons and Contributors; Cole Bemis (Feather)"),
 )
 
 @Composable
@@ -52,6 +54,7 @@ fun LicensesRoute(onBack: () -> Unit) {
     val context = LocalContext.current
     val apache = remember { context.resources.openRawResource(R.raw.license_apache_2_0).bufferedReader().use { it.readText().trim() } }
     val bsd = remember { context.resources.openRawResource(R.raw.license_bsd_3_protobuf).bufferedReader().use { it.readText().trim() } }
+    val lucide = remember { context.resources.openRawResource(R.raw.license_lucide).bufferedReader().use { it.readText().trim() } }
     Column(Modifier.fillMaxSize().testTag("licenses_screen")) {
         FynovaHeader(
             title = stringResource(R.string.licenses_header),
@@ -76,6 +79,7 @@ fun LicensesRoute(onBack: () -> Unit) {
             Text(stringResource(R.string.licenses_texts_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
             LicenseText(APACHE, apache)
             LicenseText(BSD, bsd)
+            LicenseText(ISC, lucide)
             Spacer(Modifier.navigationBarsPadding())
         }
     }

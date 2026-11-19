@@ -53,6 +53,16 @@ class CategoryCatalogTest {
         }
     }
 
+    @Test fun everyCategoryAndFamilyHasAnIconThatParses() {
+        val ids = com.trama.fynova.core.designsystem.icons.LucideIcons.ids
+        assertTrue(ids.containsAll(CategoryCatalog.all.map { it.key }))
+        assertTrue(ids.containsAll(CategoryCatalog.families.map { "fam_${it.key}" } + listOf("fam_other", "generic")))
+        // Construir cada icono comprueba que sus trazados se interpretan sin error.
+        CategoryCatalog.all.forEach { assertTrue(it.key, com.trama.fynova.core.designsystem.icons.LucideIcons.forKey(it.key).defaultWidth.value == 24f) }
+        CategoryCatalog.families.forEach { com.trama.fynova.core.designsystem.icons.LucideIcons.forFamily(it.key) }
+        assertEquals("generic", ids.single { it == "generic" })
+    }
+
     @Test fun legacyCategoriesStillHaveTranslatedNames() {
         listOf("entertainment", "productivity", "home").forEach { assertTrue(categoryNameRes(it) != null) }
         assertEquals(null, categoryNameRes("custom_user_category"))
