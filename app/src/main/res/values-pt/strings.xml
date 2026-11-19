@@ -221,6 +221,7 @@
     <string name="settings_version">Versão %1$s</string>
     <string name="settings_rate">Avaliar a aplicação</string>
     <string name="settings_rate_subtitle">Ajude-nos com a sua opinião</string>
+    <string name="settings_terms">Termos e condições</string>
     <string name="settings_privacy">Política de privacidade</string>
     <string name="settings_privacy_subtitle">Abre no seu navegador</string>
     <string name="licenses_title">Licenças de código aberto</string>

@@ -189,6 +189,30 @@ object FynovaIcons {
         moveTo(12f, 3f); curveTo(16f, 7f, 16f, 17f, 12f, 21f)
     }
 
+    /** Escudo con marca de verificación: política de privacidad. */
+    val Shield = icon("Shield") {
+        moveTo(12f, 3f); lineTo(20f, 6f); verticalLineTo(12f)
+        curveTo(20f, 16.5f, 16.5f, 20f, 12f, 21.5f)
+        curveTo(7.5f, 20f, 4f, 16.5f, 4f, 12f)
+        verticalLineTo(6f); close()
+        moveTo(8.5f, 12f); lineTo(11f, 14.5f); lineTo(15.5f, 9.5f)
+    }
+
+    /** Documento con esquina doblada y líneas: términos y condiciones. */
+    val Document = icon("Document") {
+        moveTo(6f, 3f); horizontalLineTo(14f); lineTo(19f, 8f); verticalLineTo(21f); horizontalLineTo(6f); close()
+        moveTo(14f, 3f); verticalLineTo(8f); horizontalLineTo(19f)
+        moveTo(9f, 13f); horizontalLineTo(16f)
+        moveTo(9f, 17f); horizontalLineTo(16f)
+    }
+
+    /** Corchetes angulares: licencias de código abierto. */
+    val Code = icon("Code") {
+        moveTo(8f, 7f); lineTo(3f, 12f); lineTo(8f, 17f)
+        moveTo(16f, 7f); lineTo(21f, 12f); lineTo(16f, 17f)
+        moveTo(13.5f, 5f); lineTo(10.5f, 19f)
+    }
+
     val Pause = icon("Pause") {
         circle(12f, 12f, 9f)
         moveTo(10f, 9f); verticalLineTo(15f)

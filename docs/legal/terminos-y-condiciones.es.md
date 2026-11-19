@@ -55,7 +55,7 @@ La App te permite adjuntar imágenes propias a una suscripción. **Eres responsa
 
 ## 9. Software de terceros
 
-La App incluye componentes de código abierto con sus propias licencias. Su listado y los textos de licencia están disponibles en la App [PANTALLA «LICENCIAS DE CÓDIGO ABIERTO» — PENDIENTE]. Estos Términos no limitan los derechos que esas licencias te otorgan.
+La App incluye componentes de código abierto con sus propias licencias. Su listado y los textos de licencia están disponibles en la App (Ajustes → Acerca de → Licencias de código abierto). Estos Términos no limitan los derechos que esas licencias te otorgan.
 
 ## 10. Conducta aceptable
 

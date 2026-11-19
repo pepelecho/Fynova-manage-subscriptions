@@ -233,16 +233,23 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_version, version),
                     ) { Chevron() }
                     RowDivider()
+                    val termsUrl = stringResource(R.string.terms_url)
                     val privacyUrl = stringResource(R.string.privacy_policy_url)
                     val linkUnavailable = stringResource(R.string.link_unavailable)
                     FormRow(
-                        FynovaIcons.Info, stringResource(R.string.settings_privacy),
+                        FynovaIcons.Document, stringResource(R.string.settings_terms),
+                        Modifier.clickable { if (!openUrl(context, termsUrl)) scope.launch { snackbar.showSnackbar(linkUnavailable) } }.testTag("setting_terms"),
+                        subtitle = stringResource(R.string.settings_privacy_subtitle),
+                    ) { Chevron() }
+                    RowDivider()
+                    FormRow(
+                        FynovaIcons.Shield, stringResource(R.string.settings_privacy),
                         Modifier.clickable { if (!openUrl(context, privacyUrl)) scope.launch { snackbar.showSnackbar(linkUnavailable) } }.testTag("setting_privacy"),
                         subtitle = stringResource(R.string.settings_privacy_subtitle),
                     ) { Chevron() }
                     RowDivider()
                     FormRow(
-                        FynovaIcons.Info, stringResource(R.string.licenses_title),
+                        FynovaIcons.Code, stringResource(R.string.licenses_title),
                         Modifier.clickable(onClick = onOpenLicenses).testTag("setting_licenses"),
                         subtitle = stringResource(R.string.licenses_subtitle),
                     ) { Chevron() }

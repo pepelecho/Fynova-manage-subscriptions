@@ -236,6 +236,8 @@
     <string name="settings_rate">Rate the app</string>
     <string name="settings_rate_subtitle">Help us with your feedback</string>
     <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/fynova-subs-app/inicio</string>
+    <string name="terms_url" translatable="false">https://sites.google.com/view/fynova-subs-app</string>
+    <string name="settings_terms">Terms and conditions</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_subtitle">Opens in your browser</string>
     <string name="licenses_title">Open-source licenses</string>
