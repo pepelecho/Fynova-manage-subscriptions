@@ -57,6 +57,7 @@ import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.PillDropdown
+import com.trama.fynova.core.designsystem.components.fynovaSwitchColors
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.icons.LucideIcons
 import com.trama.fynova.domain.model.AppSettings
@@ -117,8 +118,6 @@ fun SettingsScreen(
     var resetDialog by remember { mutableStateOf(false) }
     val resetDone = stringResource(R.string.msg_reset_done)
     val rateUnavailable = stringResource(R.string.settings_rate_unavailable)
-    val testSent = stringResource(R.string.reminder_test_sent)
-    val testName = stringResource(R.string.reminder_test_name)
     val version = remember { appVersion(context) }
     val notifier = remember { ReminderNotifier(context) }
     var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
@@ -199,6 +198,7 @@ fun SettingsScreen(
                                 onReminders(enabled)
                             },
                             Modifier.testTag("setting_reminders"),
+                            colors = fynovaSwitchColors(),
                         )
                     }
                     if (settings.remindersEnabled) {
@@ -215,31 +215,6 @@ fun SettingsScreen(
                         FormRow(LucideIcons.forKey("ui_clock"), stringResource(R.string.reminder_time_label), Modifier.testTag("setting_reminder_time")) {
                             ReminderTimePicker(settings.reminderMinutes, onReminderMinutes)
                         }
-                        RowDivider()
-                        FormRow(
-                            LucideIcons.forKey("ui_sound"), stringResource(R.string.reminder_sound_label),
-                            Modifier.clickable {
-                                // El sonido y la vibración pertenecen al canal de notificaciones: se cambian en su pantalla de Android.
-                                notificationSettingsLauncher.launch(
-                                    Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-                                        .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, ReminderNotifier.CHANNEL_ID),
-                                )
-                            }.testTag("setting_reminder_sound"),
-                            subtitle = stringResource(R.string.reminder_sound_subtitle),
-                        ) { Chevron() }
-                        RowDivider()
-                        FormRow(
-                            LucideIcons.forKey("ui_bell_ring"), stringResource(R.string.reminder_test_label),
-                            Modifier.clickable {
-                                if (notificationPermissionMissing(context)) permissionLauncher.launch(NOTIFICATION_PERMISSION)
-                                else if (notifier.canNotify()) {
-                                    notifier.showTest(settings.currencyCode, testName)
-                                    scope.launch { snackbar.showSnackbar(testSent) }
-                                } else notificationsBlocked = true
-                            }.testTag("setting_test_notification"),
-                            subtitle = stringResource(R.string.reminder_test_subtitle),
-                        )
                     }
                 }
                 if (settings.remindersEnabled && notificationsBlocked) {

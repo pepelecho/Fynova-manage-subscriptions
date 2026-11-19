@@ -60,12 +60,6 @@ class ReminderNotifier(private val context: Context) {
         }
     }
 
-    /** Muestra ahora un aviso de ejemplo para que el usuario vea cómo serán los reales. */
-    fun showTest(currencyCode: String, sampleName: String) {
-        val today = LocalDate.now()
-        show(listOf(Reminder(-1, sampleName, today.plusDays(1), 1399, 1)), currencyCode, today)
-    }
-
     companion object {
         /** El sonido de un canal no se puede cambiar una vez creado: cada vez que cambia el tono propio se crea un canal nuevo. */
         const val CHANNEL_ID = "reminders_v6"

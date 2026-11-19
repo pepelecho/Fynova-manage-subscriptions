@@ -400,10 +400,6 @@
     <string name="cat_travel_tourism">Viaggi e abbonamenti turistici</string>
     <string name="upcoming_window_label">Prossimi addebiti da mostrare</string>
     <string name="reminder_time_label">Orario del promemoria</string>
-    <string name="reminder_test_label">Invia una notifica di prova</string>
-    <string name="reminder_test_subtitle">Guarda come appare un promemoria</string>
-    <string name="reminder_test_sent">Notifica di prova inviata</string>
-    <string name="reminder_test_name">Abbonamento di esempio</string>
     <string name="reminder_days_5">5 giorni prima</string>
     <string name="reminder_days_14">2 settimane prima</string>
     <string name="home_upcoming_none">Nessun addebito nei prossimi %1$d giorni</string>
@@ -415,6 +411,4 @@
         <item quantity="one">Hai %1$d addebito nei prossimi %2$d giorni</item>
         <item quantity="other">Hai %1$d addebiti nei prossimi %2$d giorni</item>
     </plurals>
-    <string name="reminder_sound_label">Suono del promemoria</string>
-    <string name="reminder_sound_subtitle">Cambia suoneria o vibrazione</string>
 </resources>

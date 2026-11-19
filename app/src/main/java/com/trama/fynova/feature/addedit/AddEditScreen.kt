@@ -64,6 +64,7 @@ import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.components.PillSelector
 import com.trama.fynova.core.designsystem.CatalogCategory
 import com.trama.fynova.core.designsystem.components.PillDropdown
+import com.trama.fynova.core.designsystem.components.fynovaSwitchColors
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.DateFormats
@@ -289,7 +290,7 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Bell, stringResource(R.string.form_reminder), subtitle = stringResource(R.string.form_reminder_subtitle)) {
-                    Switch(checked = form.reminderEnabled, onCheckedChange = onReminder, modifier = Modifier.testTag("reminder_switch"))
+                    Switch(checked = form.reminderEnabled, onCheckedChange = onReminder, modifier = Modifier.testTag("reminder_switch"), colors = fynovaSwitchColors())
                 }
                 if (form.reminderEnabled) {
                     FormRow(FynovaIcons.History, stringResource(R.string.reminder_lead_label), Modifier.testTag("reminder_days_row")) {

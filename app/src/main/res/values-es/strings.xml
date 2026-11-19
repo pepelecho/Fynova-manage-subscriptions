@@ -402,10 +402,6 @@
     <string name="cat_travel_tourism">Viajes y suscripciones turísticas</string>
     <string name="upcoming_window_label">Próximos cobros a mostrar</string>
     <string name="reminder_time_label">Hora del aviso</string>
-    <string name="reminder_test_label">Enviar notificación de prueba</string>
-    <string name="reminder_test_subtitle">Mira cómo se verá un aviso</string>
-    <string name="reminder_test_sent">Notificación de prueba enviada</string>
-    <string name="reminder_test_name">Suscripción de ejemplo</string>
     <string name="reminder_days_5">5 días antes</string>
     <string name="reminder_days_14">2 semanas antes</string>
     <string name="home_upcoming_none">Sin cobros en los próximos %1$d días</string>
@@ -417,6 +413,4 @@
         <item quantity="one">Tienes %1$d cobro en los próximos %2$d días</item>
         <item quantity="other">Tienes %1$d cobros en los próximos %2$d días</item>
     </plurals>
-    <string name="reminder_sound_label">Sonido del aviso</string>
-    <string name="reminder_sound_subtitle">Cambia el tono o la vibración</string>
 </resources>

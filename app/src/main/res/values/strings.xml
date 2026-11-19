@@ -416,10 +416,6 @@
     <string name="cat_travel_tourism">Travel &amp; tourism subscriptions</string>
     <string name="upcoming_window_label">Upcoming charges shown</string>
     <string name="reminder_time_label">Reminder time</string>
-    <string name="reminder_test_label">Send a test notification</string>
-    <string name="reminder_test_subtitle">See how a reminder will look</string>
-    <string name="reminder_test_sent">Test notification sent</string>
-    <string name="reminder_test_name">Sample subscription</string>
     <string name="reminder_days_5">5 days before</string>
     <string name="reminder_days_14">2 weeks before</string>
     <string name="home_upcoming_none">No charges in the next %1$d days</string>
@@ -431,6 +427,4 @@
         <item quantity="one">You have %1$d charge in the next %2$d days</item>
         <item quantity="other">You have %1$d charges in the next %2$d days</item>
     </plurals>
-    <string name="reminder_sound_label">Reminder sound</string>
-    <string name="reminder_sound_subtitle">Change the tone or vibration</string>
 </resources>

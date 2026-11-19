@@ -178,17 +178,6 @@ class SettingsFlowTest {
         assertEquals(540, current().reminderMinutes)
     }
 
-    @Test fun testNotificationShowsHowAReminderLooks() {
-        val manager = rule.activity.getSystemService(android.app.NotificationManager::class.java)
-        manager.cancelAll()
-        openSettings()
-        rule.onNodeWithTag("setting_test_notification").performScrollTo().performClick()
-        rule.waitUntil(5_000) {
-            manager.activeNotifications.any { it.notification.extras.getString("android.title") == "Suscripción de ejemplo se cobra mañana" }
-        }
-        manager.cancelAll()
-    }
-
     @Test fun firstDayAndRemindersAreSaved() {
         openSettings()
         rule.onNodeWithText("Lunes").performClick()

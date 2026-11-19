@@ -400,10 +400,6 @@
     <string name="cat_travel_tourism">Reisen und Tourismus-Abonnements</string>
     <string name="upcoming_window_label">Anstehende Abbuchungen anzeigen</string>
     <string name="reminder_time_label">Uhrzeit der Erinnerung</string>
-    <string name="reminder_test_label">Testbenachrichtigung senden</string>
-    <string name="reminder_test_subtitle">So sieht eine Erinnerung aus</string>
-    <string name="reminder_test_sent">Testbenachrichtigung gesendet</string>
-    <string name="reminder_test_name">Beispiel-Abo</string>
     <string name="reminder_days_5">5 Tage vorher</string>
     <string name="reminder_days_14">2 Wochen vorher</string>
     <string name="home_upcoming_none">Keine Abbuchungen in den nächsten %1$d Tagen</string>
@@ -415,6 +411,4 @@
         <item quantity="one">Du hast %1$d Abbuchung in den nächsten %2$d Tagen</item>
         <item quantity="other">Du hast %1$d Abbuchungen in den nächsten %2$d Tagen</item>
     </plurals>
-    <string name="reminder_sound_label">Erinnerungston</string>
-    <string name="reminder_sound_subtitle">Ton oder Vibration ändern</string>
 </resources>

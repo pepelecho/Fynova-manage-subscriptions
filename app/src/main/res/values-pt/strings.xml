@@ -400,10 +400,6 @@
     <string name="cat_travel_tourism">Viagens e subscrições turísticas</string>
     <string name="upcoming_window_label">Próximos débitos a mostrar</string>
     <string name="reminder_time_label">Hora do aviso</string>
-    <string name="reminder_test_label">Enviar notificação de teste</string>
-    <string name="reminder_test_subtitle">Veja como fica um aviso</string>
-    <string name="reminder_test_sent">Notificação de teste enviada</string>
-    <string name="reminder_test_name">Subscrição de exemplo</string>
     <string name="reminder_days_5">5 dias antes</string>
     <string name="reminder_days_14">2 semanas antes</string>
     <string name="home_upcoming_none">Sem débitos nos próximos %1$d dias</string>
@@ -415,6 +411,4 @@
         <item quantity="one">Tem %1$d débito nos próximos %2$d dias</item>
         <item quantity="other">Tem %1$d débitos nos próximos %2$d dias</item>
     </plurals>
-    <string name="reminder_sound_label">Som do aviso</string>
-    <string name="reminder_sound_subtitle">Altere o toque ou a vibração</string>
 </resources>

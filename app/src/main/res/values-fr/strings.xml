@@ -400,10 +400,6 @@
     <string name="cat_travel_tourism">Voyages et abonnements touristiques</string>
     <string name="upcoming_window_label">Prélèvements à venir affichés</string>
     <string name="reminder_time_label">Heure du rappel</string>
-    <string name="reminder_test_label">Envoyer une notification de test</string>
-    <string name="reminder_test_subtitle">Voyez à quoi ressemble un rappel</string>
-    <string name="reminder_test_sent">Notification de test envoyée</string>
-    <string name="reminder_test_name">Abonnement d’exemple</string>
     <string name="reminder_days_5">5 jours avant</string>
     <string name="reminder_days_14">2 semaines avant</string>
     <string name="home_upcoming_none">Aucun prélèvement dans les %1$d prochains jours</string>
@@ -415,6 +411,4 @@
         <item quantity="one">Vous avez %1$d prélèvement dans les %2$d prochains jours</item>
         <item quantity="other">Vous avez %1$d prélèvements dans les %2$d prochains jours</item>
     </plurals>
-    <string name="reminder_sound_label">Son du rappel</string>
-    <string name="reminder_sound_subtitle">Changez la sonnerie ou les vibrations</string>
 </resources>
