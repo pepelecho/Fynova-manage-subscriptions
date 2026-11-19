@@ -68,8 +68,8 @@ class ReminderNotifier(private val context: Context) {
 
     companion object {
         /** El sonido de un canal no se puede cambiar una vez creado: cada vez que cambia el tono propio se crea un canal nuevo. */
-        const val CHANNEL_ID = "reminders_v5"
-        private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2", "reminders_v3", "reminders_v4")
+        const val CHANNEL_ID = "reminders_v6"
+        private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2", "reminders_v3", "reminders_v4", "reminders_v5")
 
         fun createChannel(context: Context) {
             val channel = NotificationChannel(
@@ -78,7 +78,7 @@ class ReminderNotifier(private val context: Context) {
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 description = context.getString(R.string.reminder_channel_description)
-                // Tono propio de Fynova (res/raw/reminder_chime.wav, obra original CC0); el usuario puede cambiarlo en los ajustes del canal.
+                // Tono propio de Fynova (res/raw/reminder_chime.wav, ver NOTICE.md); el usuario puede cambiarlo en los ajustes del canal.
                 setSound(
                     Uri.parse("android.resource://${context.packageName}/${R.raw.reminder_chime}"),
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),

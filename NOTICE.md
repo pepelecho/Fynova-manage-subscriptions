@@ -14,5 +14,5 @@ Category icons: Lucide (https://lucide.dev), ISC licence; some icons derive from
 vector code in `LucideIcons.kt` (generated from lucide-static 1.76.0; do not edit by hand). Licence text:
 `app/src/main/res/raw/license_lucide.txt`.
 
-Reminder tone: `app/src/main/res/raw/reminder_chime.wav` is an original work of the project, synthesised with
-`tools/GenerateChime.java` (soft 260 ms ascending payment-terminal beep: pure sine synthesis, no third-party samples) and dedicated to the public domain under CC0 1.0.
+Reminder tone: `app/src/main/res/raw/reminder_chime.wav` was generated with an AI tool (ChatGPT) from a text description and supplied by the
+project owner, who holds the rights to use it in Fynova. It contains no third-party samples or recordings known to the project.
