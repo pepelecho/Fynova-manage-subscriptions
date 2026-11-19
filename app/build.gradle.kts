@@ -46,10 +46,6 @@ android {
     installation {
         installOptions += listOf("-g")
     }
-    // Los esquemas de Room exportados se usan en los tests de migración de la base de datos.
-    sourceSets {
-        getByName("androidTest").assets.directories.add("$projectDir/schemas")
-    }
     buildFeatures {
         compose = true
     }
@@ -78,7 +74,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.work.testing)
-    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
