@@ -238,6 +238,10 @@
     <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/fynova-subs-app/inicio</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_subtitle">Opens in your browser</string>
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="licenses_subtitle">Software used by Fynova</string>
+    <string name="licenses_intro">Fynova is built with the following free and open-source software. We are grateful to its authors.</string>
+    <string name="licenses_texts_title">License texts</string>
     <string name="link_unavailable">No app found to open the link.</string>
     <string name="settings_rate_unavailable">The app store could not be opened</string>
     <string name="about_body">Keep track of your subscriptions and recurring payments: how much you spend, when you get charged and how your spending evolves.\n\nYour data is stored only on this device and the app works offline.</string>

@@ -23,6 +23,7 @@ import com.trama.fynova.feature.home.HomeRoute
 import com.trama.fynova.feature.settings.AppearanceRoute
 import com.trama.fynova.feature.settings.BackupRoute
 import com.trama.fynova.feature.settings.ImportExportRoute
+import com.trama.fynova.feature.settings.LicensesRoute
 import com.trama.fynova.feature.settings.SettingsRoute
 import com.trama.fynova.feature.subscriptions.DetailRoute
 import com.trama.fynova.feature.subscriptions.SubscriptionsRoute
@@ -33,6 +34,7 @@ object Routes {
     const val Appearance = "appearance"
     const val Backup = "backup"
     const val ImportExport = "import_export"
+    const val Licenses = "licenses"
     const val EditPattern = "edit/{id}"
     fun edit(id: Long) = "edit/$id"
     const val DetailPattern = "subscription/{id}"
@@ -103,10 +105,12 @@ fun FynovaRoot() {
                     onOpenAppearance = { navController.navigate(Routes.Appearance) },
                     onOpenBackup = { navController.navigate(Routes.Backup) },
                     onOpenImportExport = { navController.navigate(Routes.ImportExport) },
+                    onOpenLicenses = { navController.navigate(Routes.Licenses) },
                 )
             }
             composable(Routes.Backup) { BackupRoute(onBack = { navController.popBackStack() }) }
             composable(Routes.ImportExport) { ImportExportRoute(onBack = { navController.popBackStack() }) }
+            composable(Routes.Licenses) { LicensesRoute(onBack = { navController.popBackStack() }) }
             composable(Routes.Appearance) { AppearanceRoute(onBack = { navController.popBackStack() }) }
             composable(Routes.Add) { AddEditRoute(subscriptionId = null, onBack = { navController.popBackStack() }) }
             composable(Routes.EditPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->

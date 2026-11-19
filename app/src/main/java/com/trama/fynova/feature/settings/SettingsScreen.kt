@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 
 @Composable
-fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpenImportExport: () -> Unit) {
+fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpenImportExport: () -> Unit, onOpenLicenses: () -> Unit) {
     val container = (LocalContext.current.applicationContext as FynovaApp).container
     val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
     val settings by vm.settings.collectAsState()
@@ -82,6 +82,7 @@ fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpen
         onLanguage = { AppLanguage.apply(it); vm.setLanguageTag(it.tag) },
         onOpenBackup = onOpenBackup,
         onOpenImportExport = onOpenImportExport,
+        onOpenLicenses = onOpenLicenses,
         onResetData = vm::resetData,
     )
 }
@@ -99,6 +100,7 @@ fun SettingsScreen(
     onLanguage: (AppLanguage) -> Unit,
     onOpenBackup: () -> Unit,
     onOpenImportExport: () -> Unit,
+    onOpenLicenses: () -> Unit,
     onResetData: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -237,6 +239,12 @@ fun SettingsScreen(
                         FynovaIcons.Info, stringResource(R.string.settings_privacy),
                         Modifier.clickable { if (!openUrl(context, privacyUrl)) scope.launch { snackbar.showSnackbar(linkUnavailable) } }.testTag("setting_privacy"),
                         subtitle = stringResource(R.string.settings_privacy_subtitle),
+                    ) { Chevron() }
+                    RowDivider()
+                    FormRow(
+                        FynovaIcons.Info, stringResource(R.string.licenses_title),
+                        Modifier.clickable(onClick = onOpenLicenses).testTag("setting_licenses"),
+                        subtitle = stringResource(R.string.licenses_subtitle),
                     ) { Chevron() }
                     RowDivider()
                     FormRow(

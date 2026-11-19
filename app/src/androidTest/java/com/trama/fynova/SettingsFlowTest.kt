@@ -66,6 +66,19 @@ class SettingsFlowTest {
         rule.waitUntil(5_000) { current().themeMode == ThemeMode.DARK }
     }
 
+    @Test fun licencesScreenListsOpenSourceSoftware() {
+        openSettings()
+        rule.onNodeWithTag("setting_licenses").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("licenses_screen").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Kotlin standard library").assertIsDisplayed()
+    }
+
+    @Test fun versionIsShownInAbout() {
+        openSettings()
+        rule.onNodeWithTag("setting_about").performScrollTo()
+        rule.onNodeWithText("0.0.1", substring = true).assertIsDisplayed()
+    }
+
     @Test fun languageCanBeChangedAndTextsFollowIt() {
         try {
             openSettings()

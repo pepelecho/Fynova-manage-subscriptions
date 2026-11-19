@@ -223,6 +223,10 @@
     <string name="settings_rate_subtitle">Hilf uns mit deiner Meinung</string>
     <string name="settings_privacy">Datenschutzerklärung</string>
     <string name="settings_privacy_subtitle">Wird im Browser geöffnet</string>
+    <string name="licenses_title">Open-Source-Lizenzen</string>
+    <string name="licenses_subtitle">Von Fynova verwendete Software</string>
+    <string name="licenses_intro">Fynova basiert auf der folgenden freien Open-Source-Software. Wir danken ihren Autorinnen und Autoren.</string>
+    <string name="licenses_texts_title">Lizenztexte</string>
     <string name="link_unavailable">Keine App zum Öffnen des Links gefunden.</string>
     <string name="settings_rate_unavailable">Der App-Store konnte nicht geöffnet werden</string>
     <string name="about_body">Behalte deine Abos und wiederkehrenden Zahlungen im Blick: wie viel du ausgibst, wann abgebucht wird und wie sich deine Ausgaben entwickeln.\n\nDeine Daten werden nur auf diesem Gerät gespeichert und die App funktioniert offline.</string>
