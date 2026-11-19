@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.trama.fynova.R
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaTextField
-import com.trama.fynova.core.designsystem.components.PillButton
+import com.trama.fynova.core.designsystem.components.PillSelector
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.CurrencyCatalog
 import java.text.Normalizer
@@ -58,9 +58,14 @@ fun CurrencyPicker(selected: String, onSelect: (String) -> Unit) {
     val locale: Locale = LocalConfiguration.current.locales[0]
     var open by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val label = if (CurrencyCatalog.isSupported(selected)) "${CurrencyCatalog.name(selected, locale)} (${selected})" else selected
-
-    PillButton(label = label, onClick = { query = ""; open = true }, modifier = Modifier.testTag("currency_picker"))
+    // El nombre se recorta si es largo (Dírham de los Emiratos Árabes Unidos) y las siglas siempre se ven.
+    val known = CurrencyCatalog.isSupported(selected)
+    PillSelector(
+        label = if (known) CurrencyCatalog.name(selected, locale) else selected,
+        suffix = if (known) "($selected)" else null,
+        onClick = { query = ""; open = true },
+        modifier = Modifier.testTag("currency_picker"),
+    )
     if (!open) return
 
     val popularTitle = stringResource(R.string.currency_section_popular)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +33,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.trama.fynova.core.designsystem.FynovaTheme
@@ -77,6 +80,38 @@ fun FormRow(
     }
 }
 
+/**
+ * Aspecto único de todos los selectores (desplegables, fecha, categoría, divisa): píldora con icono opcional, texto y flecha.
+ * Si el texto es largo se recorta con «…» para no robarle el sitio al título de la fila; el [suffix] (por ejemplo las siglas
+ * de una divisa) no se recorta nunca. El ancho máximo es la mitad de la pantalla.
+ */
+@Composable
+fun PillSelector(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    suffix: String? = null,
+    leadingIcon: ImageVector? = null,
+) {
+    val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.5f).dp
+    Row(
+        modifier
+            .widthIn(max = maxWidth)
+            .background(FynovaTheme.colors.accentContainer, PillShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (leadingIcon != null) {
+            Icon(leadingIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (suffix != null) Text(suffix, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Icon(FynovaIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+    }
+}
+
 /** Selector desplegable con forma de píldora, como en el diseño. */
 @Composable
 fun <T> PillDropdown(
@@ -88,20 +123,7 @@ fun <T> PillDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(
-            Modifier
-                .background(FynovaTheme.colors.accentContainer, PillShape)
-                .clickable { expanded = true }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (leadingIcon != null) {
-                Icon(leadingIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-            }
-            Text(selectedLabel, style = MaterialTheme.typography.labelLarge)
-            Icon(FynovaIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
-        }
+        PillSelector(selectedLabel, onClick = { expanded = true }, leadingIcon = leadingIcon)
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (label, value) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { expanded = false; onSelect(value) })

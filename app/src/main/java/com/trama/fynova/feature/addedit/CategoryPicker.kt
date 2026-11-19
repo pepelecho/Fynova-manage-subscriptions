@@ -37,7 +37,7 @@ import com.trama.fynova.core.designsystem.CatalogCategory
 import com.trama.fynova.core.designsystem.CategoryCatalog
 import com.trama.fynova.core.designsystem.CategoryFamily
 import com.trama.fynova.core.designsystem.components.FynovaTextField
-import com.trama.fynova.core.designsystem.components.PillButton
+import com.trama.fynova.core.designsystem.components.PillSelector
 import com.trama.fynova.core.designsystem.displayName
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.icons.LucideIcons
@@ -74,7 +74,7 @@ fun CategoryPicker(
     val selected = categories.firstOrNull { it.id == selectedId }
     val noCategory = stringResource(R.string.form_no_category)
 
-    PillButton(
+    PillSelector(
         label = selected?.label() ?: noCategory,
         onClick = { query = ""; open = true },
         leadingIcon = selected?.let { LucideIcons.forKey(it.key) } ?: FynovaIcons.Grid,

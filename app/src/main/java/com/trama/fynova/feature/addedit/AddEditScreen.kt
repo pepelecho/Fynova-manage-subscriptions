@@ -61,6 +61,7 @@ import com.trama.fynova.core.designsystem.components.FynovaTextField
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.LogoImage
 import com.trama.fynova.core.designsystem.components.PillButton
+import com.trama.fynova.core.designsystem.components.PillSelector
 import com.trama.fynova.core.designsystem.CatalogCategory
 import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.label
@@ -236,7 +237,7 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Calendar, stringResource(R.string.form_start_date)) {
-                    PillButton(DateFormats.short(form.startDate), onClick = { showDatePicker = true }, leadingIcon = FynovaIcons.Calendar)
+                    PillSelector(DateFormats.short(form.startDate), onClick = { showDatePicker = true }, leadingIcon = FynovaIcons.Calendar)
                 }
             }
 

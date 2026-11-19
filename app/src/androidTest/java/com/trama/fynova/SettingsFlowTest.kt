@@ -1,6 +1,8 @@
 package com.trama.fynova
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -139,6 +141,16 @@ class SettingsFlowTest {
         assertEquals(14L, stored()) // 13,99 conserva el número: 14 ¥
         pickCurrency("euro", "EUR")
         assertEquals(1400L, stored())
+    }
+
+    @Test fun longCurrencyNameIsTruncatedKeepingTheCodeAndTheRowTitle() {
+        openSettings()
+        pickCurrency("emiratos", "AED")
+        rule.onNodeWithTag("setting_currency").performScrollTo()
+        rule.onNodeWithText("(AED)").assertIsDisplayed()
+        // El título de la fila conserva su sitio (antes se quedaba en una columna de un carácter).
+        rule.onNodeWithText("Moneda").assertIsDisplayed().assertWidthIsAtLeast(50.dp)
+        pickCurrency("euro", "EUR")
     }
 
     @Test fun firstDayAndRemindersAreSaved() {
