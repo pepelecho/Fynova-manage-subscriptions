@@ -108,10 +108,10 @@ class HomeFlowTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("bell_button").fetchSemanticsNodes().isNotEmpty() }
         fun enabled() = runBlocking { container.settings.settings.first() }.remindersEnabled
         assertEquals(true, enabled())
-        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("activados")
+        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("Recordatorios activados", substring = true)
         rule.onNodeWithTag("bell_button").performClick()
         rule.waitUntil(5_000) { !enabled() }
-        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("desactivados")
+        rule.onNodeWithTag("bell_button").assertContentDescriptionContains("Recordatorios desactivados", substring = true)
         rule.onNodeWithTag("bell_button").performClick()
         rule.waitUntil(5_000) { enabled() }
 

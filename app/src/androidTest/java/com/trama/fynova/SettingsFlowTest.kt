@@ -57,7 +57,11 @@ class SettingsFlowTest {
 
     private fun current(): AppSettings = runBlocking { container.settings.settings.first() }
 
-    @Before fun setUp() { resetSettings(); runBlocking { container.subscriptions.deleteAll() } }
+    // La app puede estar aún arrancando justo tras instalar o entre pruebas: se espera a que exista la interfaz.
+    @Before fun setUp() {
+        rule.waitUntil(10_000) { runCatching { rule.onAllNodesWithTag("setting_theme").fetchSemanticsNodes(); true }.getOrDefault(false) }
+        resetSettings(); runBlocking { container.subscriptions.deleteAll() }
+    }
     @After fun tearDown() { resetSettings(); runBlocking { container.subscriptions.deleteAll() } }
 
     private fun openSettings() {
