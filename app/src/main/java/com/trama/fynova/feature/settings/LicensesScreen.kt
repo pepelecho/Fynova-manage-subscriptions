@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.trama.fynova.R
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -76,12 +78,41 @@ fun LicensesRoute(onBack: () -> Unit) {
     }
 }
 
+/** Un párrafo del texto de una licencia: los encabezados cortos («1. Definitions.») se marcan en negrita. */
+private data class LicensePart(val text: String, val heading: Boolean)
+
+/**
+ * Los textos oficiales vienen con saltos de línea a 70-80 columnas y sangrías pensados para un archivo de texto,
+ * que en el móvil se ven cortados. Se unen las líneas de cada párrafo y se quitan sangrías y el apéndice
+ * («cómo aplicar la licencia»), que no forma parte de las condiciones.
+ */
+private fun parseLicense(raw: String): List<LicensePart> {
+    val body = raw.substringBefore("END OF TERMS AND CONDITIONS")
+    return body.split(Regex("""\n\s*\n"""))
+        .map { it.replace(Regex("""\s+"""), " ").trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("Apache License Version") }
+        .map { p ->
+            val text = if (p.startsWith("* ")) "• " + p.removePrefix("* ") else p
+            val heading = text.length <= 70 && (Regex("""^\d+\. """).containsMatchIn(text) || text == text.uppercase())
+            LicensePart(text, heading)
+        }
+}
+
 @Composable
-private fun LicenseText(name: String, text: String) {
+private fun LicenseText(name: String, raw: String) {
+    val parts = remember(raw) { parseLicense(raw) }
     FynovaCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(text, style = MaterialTheme.typography.bodySmall)
+            parts.forEach { part ->
+                Text(
+                    part.text,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
+                    fontWeight = if (part.heading) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (part.heading) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = if (part.heading) Modifier.padding(top = 6.dp) else Modifier,
+                )
+            }
         }
     }
 }
