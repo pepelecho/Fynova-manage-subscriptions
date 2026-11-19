@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trama.fynova.data.backup.BackupFile
+import com.trama.fynova.data.backup.BackupError
 import com.trama.fynova.data.backup.BackupFormatException
 import com.trama.fynova.data.backup.MergeResult
 import com.trama.fynova.di.AppContainer
@@ -20,8 +21,8 @@ sealed interface DataMessage {
     data object Nothing : DataMessage
     data object Failed : DataMessage
 
-    /** El archivo elegido no es una copia válida; [text] ya viene en español. */
-    data class InvalidFile(val text: String) : DataMessage
+    /** El archivo elegido no es una copia válida. */
+    data class InvalidFile(val reason: BackupError) : DataMessage
 }
 
 data class PendingImport(val file: BackupFile, val result: MergeResult)
@@ -45,7 +46,7 @@ class DataViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 block()
             } catch (e: BackupFormatException) {
-                post(DataMessage.InvalidFile(e.message.orEmpty()))
+                post(DataMessage.InvalidFile(e.reason))
             } catch (e: Exception) {
                 post(DataMessage.Failed)
             } finally {

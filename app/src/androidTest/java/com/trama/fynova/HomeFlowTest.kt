@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.trama.fynova.core.designsystem.displayName
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
@@ -43,7 +44,8 @@ class HomeFlowTest {
     private fun seed() = runBlocking {
         container.subscriptions.deleteAll()
         val categories = container.categories.observeAll().first()
-        categoryNames = categories.take(2).map { it.name }
+        // El nombre que ve el usuario sale de la clave y se traduce; se compara con el texto del idioma actual.
+        categoryNames = categories.take(2).map { it.displayName(rule.activity) }
         container.subscriptions.save(sub("Netflix", 1399, BillingPeriod.MONTHLY, categories[0].id))
         container.subscriptions.save(sub("Spotify", 1099, BillingPeriod.MONTHLY, categories[0].id))
         container.subscriptions.save(sub("Google One", 2999, BillingPeriod.YEARLY, categories[1].id))

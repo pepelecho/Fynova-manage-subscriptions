@@ -28,7 +28,9 @@ data class BackupFile(
     val subscriptions: List<BackupSubscription>,
 )
 
-/** El archivo no es una copia de Fynova válida; [message] se puede enseñar tal cual (está en español). */
-class BackupFormatException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/** Motivos por los que un archivo no sirve como copia de Fynova. La interfaz los traduce al idioma del usuario. */
+enum class BackupError { NOT_A_BACKUP, NEWER_VERSION, INVALID_VERSION, DAMAGED, DUPLICATE_IDS, INVALID_PRICE, MISSING_NAME, TOO_LARGE, CANNOT_OPEN }
+
+class BackupFormatException(val reason: BackupError, cause: Throwable? = null) : Exception(reason.name, cause)
 
 data class MergeResult(val added: Int, val skipped: Int)

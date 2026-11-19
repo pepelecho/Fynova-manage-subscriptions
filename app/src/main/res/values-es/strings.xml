@@ -1,0 +1,319 @@
+<resources>
+    <!-- Idioma de la aplicación: español. Los textos que no se traducen (nombre, formatos) están en values/strings.xml. -->
+
+    <!-- Navegación inferior -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_subscriptions">Mis suscripciones</string>
+    <string name="nav_add">Añadir</string>
+    <string name="nav_calendar">Calendario</string>
+    <string name="nav_settings">Configuración</string>
+
+    <!-- Títulos de pantalla -->
+    <string name="title_add_subscription">Añadir suscripción</string>
+
+    <string name="title_edit_subscription">Editar suscripción</string>
+
+    <!-- Formulario de suscripción -->
+    <string name="form_name_hint">Nombre de la suscripción</string>
+    <string name="form_provider_title">Empresa / Servicio</string>
+    <string name="form_provider_hint">Ej. Netflix, Spotify, Disney+…</string>
+    <string name="form_price">Precio</string>
+    <string name="form_price_hint">0,00</string>
+    <string name="form_period">Periodo</string>
+    <string name="form_start_date">Fecha de inicio</string>
+    <string name="form_payment_method">Método de pago</string>
+    <string name="form_no_payment_method">Sin especificar</string>
+    <string name="form_category">Categoría</string>
+    <string name="form_no_category">Sin categoría</string>
+    <string name="form_notes">Notas (opcional)</string>
+    <string name="form_notes_hint">Añade una nota…</string>
+    <string name="form_reminder">Recordatorio</string>
+    <string name="form_reminder_subtitle">Recibir una notificación antes del cobro</string>
+    <string name="form_save">Guardar suscripción</string>
+    <string name="form_error_name">Escribe un nombre</string>
+    <string name="form_error_price">Introduce un precio mayor que 0</string>
+    <string name="date_picker_ok">Aceptar</string>
+    <string name="date_picker_cancel">Cancelar</string>
+
+    <!-- Periodicidades -->
+    <string name="period_weekly">Semanal</string>
+    <string name="period_monthly">Mensual</string>
+    <string name="period_quarterly">Trimestral</string>
+    <string name="period_semiannual">Semestral</string>
+    <string name="period_yearly">Anual</string>
+    <string name="period_custom_option">Personalizado</string>
+    <plurals name="period_every_day">
+        <item quantity="one">Cada día</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <plurals name="period_every_week">
+        <item quantity="one">Cada semana</item>
+        <item quantity="other">Cada %1$d semanas</item>
+    </plurals>
+    <plurals name="period_every_month">
+        <item quantity="one">Cada mes</item>
+        <item quantity="other">Cada %1$d meses</item>
+    </plurals>
+    <plurals name="period_every_year">
+        <item quantity="one">Cada año</item>
+        <item quantity="other">Cada %1$d años</item>
+    </plurals>
+    <string name="custom_period_title">Frecuencia</string>
+    <string name="custom_period_summary">Se cobra %1$s</string>
+    <string name="custom_period_error">Introduce un número del 1 al 999</string>
+    <string name="unit_day">Día</string>
+    <string name="unit_week">Semana</string>
+    <string name="unit_month">Mes</string>
+    <string name="unit_year">Año</string>
+
+    <!-- Estados -->
+    <string name="status_active">Activa</string>
+    <string name="status_paused">Pausada</string>
+    <string name="status_canceled">Cancelada</string>
+
+    <!-- Mis suscripciones -->
+    <string name="subs_monthly_spend">Gasto mensual</string>
+    <string name="subs_annual_spend">Gasto anual</string>
+    <plurals name="subs_count">
+        <item quantity="one">%1$d suscripción</item>
+        <item quantity="other">%1$d suscripciones</item>
+    </plurals>
+    <string name="filter_all">Todas (%1$d)</string>
+    <string name="filter_active">Activas (%1$d)</string>
+    <string name="filter_paused">Pausadas (%1$d)</string>
+    <string name="filter_canceled">Canceladas (%1$d)</string>
+    <string name="search_hint">Buscar suscripciones</string>
+    <string name="sort_next_charge">Próximo cobro</string>
+    <string name="sort_name">Nombre</string>
+    <string name="sort_price">Precio (mayor primero)</string>
+    <string name="subs_empty_title">Aún no tienes suscripciones</string>
+    <string name="subs_empty_body">Pulsa Añadir para registrar la primera.</string>
+    <string name="subs_no_results">Sin resultados</string>
+
+    <!-- Detalle -->
+    <string name="title_detail">Detalle</string>
+    <string name="detail_next_charge">Próximo cobro</string>
+    <string name="detail_no_next_charge">Sin cobros previstos</string>
+    <string name="detail_monthly_equivalent">Equivale a (al mes)</string>
+    <string name="detail_annual_equivalent">Equivale a (al año)</string>
+    <string name="detail_reminder_on">Activado</string>
+    <string name="detail_reminder_off">Desactivado</string>
+    <string name="detail_price_history">Historial de precios</string>
+    <string name="detail_pause">Pausar</string>
+    <string name="detail_resume">Reanudar</string>
+    <string name="detail_cancel_subscription">Cancelar suscripción</string>
+    <string name="detail_reactivate">Reactivar</string>
+    <string name="detail_delete_title">¿Eliminar suscripción?</string>
+    <string name="detail_delete_body">Se borrará «%1$s» y todo su historial. Esta acción no se puede deshacer.</string>
+    <string name="detail_delete_confirm">Eliminar</string>
+    <string name="detail_delete_dismiss">Cancelar</string>
+
+    <!-- Inicio -->
+    <string name="home_vs_previous">%1$s vs. mes anterior</string>
+    <string name="home_annual_estimated">Gasto anual estimado</string>
+    <string name="home_active_subscriptions">Suscripciones activas</string>
+    <string name="home_tile_active">Activas</string>
+    <string name="home_tile_paused">Pausadas</string>
+    <string name="home_tile_history">Historial</string>
+    <string name="home_evolution">Evolución del gasto</string>
+    <string name="home_range_6">6 meses</string>
+    <string name="home_range_12">12 meses</string>
+    <string name="home_range_all">Todo</string>
+    <string name="home_chart_empty">Aún no hay cobros que mostrar</string>
+    <string name="home_categories">Gasto por categoría</string>
+    <string name="home_per_month">/ mes</string>
+    <string name="home_amount_per_month">%1$s / mes</string>
+    <string name="home_other_categories">Otras</string>
+    <string name="home_upcoming">Próximos cobros</string>
+    <string name="home_see_all">Ver todos</string>
+    <plurals name="home_upcoming_banner">
+        <item quantity="one">Tienes %1$d cobro próximo</item>
+        <item quantity="other">Tienes %1$d cobros próximos</item>
+    </plurals>
+    <string name="home_empty_title">Empieza añadiendo tu primera suscripción</string>
+    <string name="home_empty_body">Verás aquí tu gasto, los próximos cobros y su evolución.</string>
+    <string name="home_empty_button">Añadir suscripción</string>
+
+    <string-array name="months_short">
+        <item>Ene</item><item>Feb</item><item>Mar</item><item>Abr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Ago</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dic</item>
+    </string-array>
+    <string-array name="months_full">
+        <item>Enero</item><item>Febrero</item><item>Marzo</item><item>Abril</item><item>Mayo</item><item>Junio</item>
+        <item>Julio</item><item>Agosto</item><item>Septiembre</item><item>Octubre</item><item>Noviembre</item><item>Diciembre</item>
+    </string-array>
+    <string-array name="months_in_date">
+        <item>enero</item><item>febrero</item><item>marzo</item><item>abril</item><item>mayo</item><item>junio</item>
+        <item>julio</item><item>agosto</item><item>septiembre</item><item>octubre</item><item>noviembre</item><item>diciembre</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Lun</item><item>Mar</item><item>Mié</item><item>Jue</item><item>Vie</item><item>Sáb</item><item>Dom</item>
+    </string-array>
+
+    <!-- Copia de seguridad, importar / exportar y restablecer -->
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_create_title">Crear copia</string>
+    <string name="backup_create_body">Guarda en un archivo tus suscripciones, categorías, métodos de pago, ajustes e imágenes. Tú eliges dónde se guarda.</string>
+    <string name="backup_create_button">Crear copia</string>
+    <string name="backup_restore_title">Restaurar copia</string>
+    <string name="backup_restore_body">Sustituye tus datos actuales por los de un archivo de copia. Esta acción no se puede deshacer.</string>
+    <string name="backup_restore_button">Elegir archivo</string>
+    <string name="restore_confirm_title">¿Restaurar esta copia?</string>
+    <string name="restore_confirm_body">Copia del %1$s con %2$s. Se reemplazarán todos tus datos actuales.</string>
+    <string name="restore_confirm_button">Restaurar</string>
+    <string name="import_export_title">Importar / Exportar</string>
+    <string name="export_csv_title">Exportar a CSV</string>
+    <string name="export_csv_body">Genera un archivo para abrir en Excel u otra hoja de cálculo. Es solo de lectura: no se vuelve a importar.</string>
+    <string name="export_csv_button">Exportar</string>
+    <string name="import_title">Importar suscripciones</string>
+    <string name="import_body">Añade las suscripciones de una copia de Fynova sin borrar las que ya tienes. Las repetidas se omiten.</string>
+    <string name="import_button">Elegir archivo</string>
+    <string name="import_confirm_title">¿Importar suscripciones?</string>
+    <string name="import_confirm_body">Se añadirán %1$d suscripciones nuevas. %2$d ya existían y se omitirán.</string>
+    <string name="import_nothing">No hay nada nuevo que importar: todas las suscripciones de la copia ya existen.</string>
+    <string name="import_confirm_button">Importar</string>
+    <string name="msg_backup_created">Copia creada</string>
+    <string name="msg_csv_exported">Archivo exportado</string>
+    <string name="msg_restore_done">Datos restaurados</string>
+    <string name="msg_import_done">Importadas %1$d suscripciones (%2$d omitidas)</string>
+    <string name="msg_reset_done">Suscripciones eliminadas</string>
+    <string name="msg_error">No se pudo completar la operación</string>
+    <string name="reset_title">¿Restablecer datos?</string>
+    <string name="reset_body">Se eliminarán todas tus suscripciones y sus imágenes. Se mantienen las categorías, los métodos de pago y los ajustes. Esta acción no se puede deshacer.</string>
+    <string name="reset_confirm">Eliminar todo</string>
+
+    <!-- Recordatorios -->
+    <string name="reminder_channel_name">Recordatorios de cobro</string>
+    <string name="reminder_channel_description">Avisos antes de que se cobre una suscripción</string>
+    <string name="reminder_title_today">%1$s se cobra hoy</string>
+    <string name="reminder_title_tomorrow">%1$s se cobra mañana</string>
+    <string name="reminder_title_days">%1$s se cobra en %2$d días</string>
+    <string name="reminder_lead_label">Antelación del aviso</string>
+    <string name="reminder_days_0">El mismo día</string>
+    <string name="reminder_days_1">1 día antes</string>
+    <string name="reminder_days_2">2 días antes</string>
+    <string name="reminder_days_3">3 días antes</string>
+    <string name="reminder_days_7">1 semana antes</string>
+    <string name="reminder_blocked_title">Notificaciones desactivadas</string>
+    <string name="reminder_blocked_body">Android no deja que Fynova te avise. Actívalas para recibir los recordatorios.</string>
+    <string name="reminder_blocked_button">Activar</string>
+
+    <!-- Configuración -->
+    <string name="settings_section_personalization">Personalización</string>
+    <string name="settings_section_preferences">Preferencias</string>
+    <string name="settings_section_data">Datos</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_subtitle">Tema y color principal</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_primary_color">Color principal</string>
+    <string name="settings_currency">Moneda</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_first_day">Primer día de la semana</string>
+    <string name="settings_reminders">Recordatorios</string>
+    <string name="settings_reminders_subtitle">Avisos de próximos cobros</string>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="settings_backup_subtitle">Guarda y restaura tus datos</string>
+    <string name="settings_import_export">Importar / Exportar</string>
+    <string name="settings_import_export_subtitle">Transfiere tus suscripciones</string>
+    <string name="settings_reset">Restablecer datos</string>
+    <string name="settings_reset_subtitle">Elimina todas las suscripciones</string>
+    <string name="settings_about_app">Acerca de Fynova</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_rate">Valorar la app</string>
+    <string name="settings_rate_subtitle">Ayúdanos con tu opinión</string>
+    <string name="settings_rate_unavailable">No se pudo abrir la tienda de aplicaciones</string>
+    <string name="about_body">Controla tus suscripciones y pagos recurrentes: cuánto gastas, cuándo cobran y cómo evoluciona tu gasto.\n\nTus datos se guardan solo en este dispositivo y la app funciona sin conexión.</string>
+    <string name="about_close">Cerrar</string>
+    <string name="lang_system">Sistema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="appearance_title">Apariencia</string>
+    <string name="color_fynova_blue">Azul Fynova</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_violet">Violeta</string>
+    <string name="color_teal">Turquesa</string>
+    <string name="color_green">Verde</string>
+    <string name="color_orange">Naranja</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_red">Rojo</string>
+    <string name="currency_eur">Euro (€)</string>
+    <string name="currency_usd">Dólar ($)</string>
+    <string name="currency_gbp">Libra (£)</string>
+    <string name="currency_chf">Franco suizo</string>
+    <string name="currency_mxn">Peso mexicano</string>
+    <string name="currency_ars">Peso argentino</string>
+    <string name="currency_cop">Peso colombiano</string>
+    <string name="currency_pen">Sol peruano</string>
+    <string name="currency_uyu">Peso uruguayo</string>
+    <string name="day_monday">Lunes</string>
+    <string name="day_sunday">Domingo</string>
+    <string name="day_saturday">Sábado</string>
+
+    <!-- Calendario -->
+    <string name="calendar_view_calendar">Vista de calendario</string>
+    <string name="calendar_view_list">Vista de lista</string>
+    <string name="calendar_this_month">Este mes</string>
+    <string name="calendar_day_empty">Sin cobros este día</string>
+    <string name="calendar_month_empty">Sin cobros este mes</string>
+    <string name="calendar_day_title">%1$s, %2$d de %3$s</string>
+    <string name="calendar_pick_month">Elegir mes</string>
+    <string name="calendar_pick_close">Cerrar</string>
+    <string name="cd_previous_month">Mes anterior</string>
+    <string name="cd_next_month">Mes siguiente</string>
+    <string name="cd_previous_year">Año anterior</string>
+    <string name="cd_next_year">Año siguiente</string>
+    <string-array name="weekdays_narrow">
+        <item>Lu</item><item>Ma</item><item>Mi</item><item>Ju</item><item>Vi</item><item>Sá</item><item>Do</item>
+    </string-array>
+    <string-array name="weekdays_full">
+        <item>Lunes</item><item>Martes</item><item>Miércoles</item><item>Jueves</item><item>Viernes</item><item>Sábado</item><item>Domingo</item>
+    </string-array>
+
+    <!-- Historial -->
+    <string name="title_history">Historial</string>
+    <string name="history_empty">Todavía no hay movimientos</string>
+    <string name="history_charge">Cobro</string>
+    <string name="history_price_change">Nuevo precio</string>
+    <string name="history_paused">Pausada</string>
+    <string name="history_canceled">Cancelada</string>
+    <string name="history_resumed">Reactivada</string>
+
+    <!-- Accesibilidad -->
+    <string name="cd_edit">Editar</string>
+    <string name="cd_delete">Eliminar</string>
+    <string name="cd_choose_logo">Elegir imagen</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_notifications">Notificaciones</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_filters">Filtros</string>
+    <string name="cd_calendar_today">Ir a hoy</string>
+
+
+    <!-- Categorías y métodos de pago iniciales -->
+    <string name="cat_entertainment">Entretenimiento</string>
+    <string name="cat_productivity">Productividad</string>
+    <string name="cat_home">Hogar</string>
+    <string name="pm_card">Tarjeta</string>
+    <string name="pm_bank_transfer">Transferencia</string>
+
+    <!-- Exportación CSV -->
+    <string name="answer_yes">Sí</string>
+    <string name="answer_no">No</string>
+    <string-array name="csv_headers">
+        <item>Nombre</item><item>Empresa</item><item>Precio</item><item>Periodicidad</item><item>Inicio</item><item>Estado</item>
+        <item>Categoría</item><item>Método de pago</item><item>Notas</item><item>Recordatorio</item><item>Días de aviso</item>
+    </string-array>
+
+    <!-- Errores al leer una copia de seguridad -->
+    <string name="backup_error_not_a_backup">El archivo no es una copia de Fynova.</string>
+    <string name="backup_error_newer_version">La copia es de una versión más reciente de Fynova. Actualiza la app para usarla.</string>
+    <string name="backup_error_invalid_version">La versión de la copia no es válida.</string>
+    <string name="backup_error_damaged">El archivo está dañado o no es una copia válida de Fynova.</string>
+    <string name="backup_error_duplicate_ids">La copia tiene identificadores repetidos.</string>
+    <string name="backup_error_invalid_price">Una suscripción de la copia no tiene un precio válido.</string>
+    <string name="backup_error_missing_name">Una suscripción de la copia no tiene nombre.</string>
+    <string name="backup_error_too_large">El archivo es demasiado grande para ser una copia de Fynova.</string>
+    <string name="backup_error_cannot_open">No se pudo abrir el archivo.</string>
+</resources>

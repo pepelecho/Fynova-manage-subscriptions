@@ -24,7 +24,7 @@ data class MonthBar(val month: YearMonth, val amountMinor: Long, val isCurrent: 
 
 enum class SliceKind { CATEGORY, UNCATEGORIZED, OTHER }
 
-data class CategorySlice(val kind: SliceKind, val name: String?, val colorArgb: Long, val monthlyMinor: Long, val percent: Int)
+data class CategorySlice(val kind: SliceKind, val name: String?, val key: String?, val colorArgb: Long, val monthlyMinor: Long, val percent: Int)
 
 data class UpcomingItem(
     val date: LocalDate,
@@ -76,13 +76,14 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             CategorySlice(
                 kind = if (category == null) SliceKind.UNCATEGORIZED else SliceKind.CATEGORY,
                 name = category?.name,
+                key = category?.key,
                 colorArgb = category?.colorArgb ?: UNCATEGORIZED_COLOR,
                 monthlyMinor = entry.monthlyMinor,
                 percent = 0,
             )
         }
         val grouped = if (raw.size > MAX_SLICES) {
-            raw.take(MAX_SLICES - 1) + CategorySlice(SliceKind.OTHER, null, OTHER_COLOR, raw.drop(MAX_SLICES - 1).sumOf { it.monthlyMinor }, 0)
+            raw.take(MAX_SLICES - 1) + CategorySlice(SliceKind.OTHER, null, null, OTHER_COLOR, raw.drop(MAX_SLICES - 1).sumOf { it.monthlyMinor }, 0)
         } else raw
         val percents = CategoryShares.percentages(grouped.map { it.monthlyMinor })
         val slices = grouped.mapIndexed { i, s -> s.copy(percent = percents[i]) }

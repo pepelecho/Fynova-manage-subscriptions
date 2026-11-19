@@ -8,19 +8,18 @@ import java.util.Locale
 /**
  * Formatea importes en céntimos con la moneda elegida en Configuración.
  * Solo cambia el símbolo y el formato: no hay conversión de divisas.
- * El idioma de la interfaz es el español, así que el formato numérico es el de España.
+ * El formato numérico sigue el idioma de la app (coma o punto decimal, posición del símbolo…).
  */
 object MoneyFormatter {
-    private val Spanish: Locale = Locale.forLanguageTag("es-ES")
 
-    fun format(minor: Long, currencyCode: String, locale: Locale = Spanish): String {
+    fun format(minor: Long, currencyCode: String, locale: Locale = Locale.getDefault()): String {
         val currency = Currency.getInstance(currencyCode)
         val formatter = NumberFormat.getCurrencyInstance(locale).apply { this.currency = currency }
         return formatter.format(BigDecimal(minor).movePointLeft(currency.defaultFractionDigits))
     }
 
     /** Sin decimales ("120 €"), para etiquetas de ejes. */
-    fun formatWhole(minor: Long, currencyCode: String, locale: Locale = Spanish): String {
+    fun formatWhole(minor: Long, currencyCode: String, locale: Locale = Locale.getDefault()): String {
         val currency = Currency.getInstance(currencyCode)
         val formatter = NumberFormat.getCurrencyInstance(locale).apply {
             this.currency = currency

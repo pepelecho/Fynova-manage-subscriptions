@@ -1,6 +1,11 @@
 package com.trama.fynova
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.test.platform.app.InstrumentationRegistry
+import com.trama.fynova.core.locale.AppLanguage
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollTo
@@ -56,9 +61,23 @@ class SettingsFlowTest {
 
     @Test fun themeChoiceIsSaved() {
         openSettings()
-        rule.onNodeWithText("Sistema").performClick()
+        rule.onNode(hasText("Sistema") and hasAnyAncestor(hasTestTag("setting_theme"))).performClick()
         rule.onNodeWithText("Oscuro").performClick()
         rule.waitUntil(5_000) { current().themeMode == ThemeMode.DARK }
+    }
+
+    @Test fun languageCanBeChangedAndTextsFollowIt() {
+        try {
+            openSettings()
+            rule.onNode(hasText("Sistema") and hasAnyAncestor(hasTestTag("setting_language"))).performClick()
+            rule.onNodeWithText("English").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("Language").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Language").assertIsDisplayed()
+            assertEquals("en", current().languageTag)
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { AppLanguage.apply(AppLanguage.SYSTEM) }
+            runBlocking { container.settings.setLanguageTag(null) }
+        }
     }
 
     @Test fun primaryColorChoiceIsSaved() {

@@ -41,6 +41,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.util.DateFormats
+import com.trama.fynova.data.backup.BackupError
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -62,7 +64,7 @@ private fun messageText(message: DataMessage): String = when (message) {
     is DataMessage.ImportDone -> stringResource(R.string.msg_import_done, message.result.added, message.result.skipped)
     DataMessage.Nothing -> stringResource(R.string.import_nothing)
     DataMessage.Failed -> stringResource(R.string.msg_error)
-    is DataMessage.InvalidFile -> message.text
+    is DataMessage.InvalidFile -> stringResource(backupErrorText(message.reason))
 }
 
 /** Cabecera, avisos y diálogos de confirmación comunes a las dos pantallas de datos. */
@@ -76,7 +78,6 @@ private fun DataScaffold(title: String, state: DataUiState, vm: DataViewModel, o
             vm.consumeMessage()
         }
     }
-    val monthNames = stringArrayResource(R.array.months_short)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -99,7 +100,7 @@ private fun DataScaffold(title: String, state: DataUiState, vm: DataViewModel, o
                 Text(
                     stringResource(
                         R.string.restore_confirm_body,
-                        "${date.dayOfMonth} ${monthNames[date.monthValue - 1].lowercase()} ${date.year}",
+                        DateFormats.short(date),
                         pluralStringResource(R.plurals.subs_count, file.subscriptions.size, file.subscriptions.size),
                     )
                 )
@@ -189,4 +190,16 @@ fun ImportExportRoute(onBack: () -> Unit) {
             stringResource(R.string.import_button), "import_file", !state.busy, primary = false,
         ) { pick.launch(arrayOf("*/*")) }
     }
+}
+
+private fun backupErrorText(reason: BackupError): Int = when (reason) {
+    BackupError.NOT_A_BACKUP -> R.string.backup_error_not_a_backup
+    BackupError.NEWER_VERSION -> R.string.backup_error_newer_version
+    BackupError.INVALID_VERSION -> R.string.backup_error_invalid_version
+    BackupError.DAMAGED -> R.string.backup_error_damaged
+    BackupError.DUPLICATE_IDS -> R.string.backup_error_duplicate_ids
+    BackupError.INVALID_PRICE -> R.string.backup_error_invalid_price
+    BackupError.MISSING_NAME -> R.string.backup_error_missing_name
+    BackupError.TOO_LARGE -> R.string.backup_error_too_large
+    BackupError.CANNOT_OPEN -> R.string.backup_error_cannot_open
 }

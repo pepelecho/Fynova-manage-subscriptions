@@ -45,9 +45,9 @@ object BackupJson {
                     .put("defaultReminderDays", settings.defaultReminderDaysBefore),
             )
             .put("categories", JSONArray(file.categories.map { c ->
-                JSONObject().put("id", c.id).put("name", c.name).put("colorArgb", c.colorArgb).put("isDefault", c.isDefault)
+                JSONObject().put("id", c.id).put("name", c.name).put("colorArgb", c.colorArgb).put("isDefault", c.isDefault).put("key", c.key ?: JSONObject.NULL)
             }))
-            .put("paymentMethods", JSONArray(file.paymentMethods.map { m -> JSONObject().put("id", m.id).put("name", m.name) }))
+            .put("paymentMethods", JSONArray(file.paymentMethods.map { m -> JSONObject().put("id", m.id).put("name", m.name).put("key", m.key ?: JSONObject.NULL) }))
             .put("subscriptions", JSONArray(file.subscriptions.map(::encodeSubscription)))
             .toString(2)
     }
@@ -74,17 +74,17 @@ object BackupJson {
     fun decode(text: String): BackupFile {
         try {
             val root = JSONObject(text)
-            if (root.optString("app") != APP) throw BackupFormatException("El archivo no es una copia de Fynova.")
+            if (root.optString("app") != APP) throw BackupFormatException(BackupError.NOT_A_BACKUP)
             val version = root.getInt("version")
-            if (version > CURRENT_VERSION) throw BackupFormatException("La copia es de una versión más reciente de Fynova. Actualiza la app para usarla.")
-            if (version < 1) throw BackupFormatException("La versión de la copia no es válida.")
+            if (version > CURRENT_VERSION) throw BackupFormatException(BackupError.NEWER_VERSION)
+            if (version < 1) throw BackupFormatException(BackupError.INVALID_VERSION)
 
             val categories = root.getJSONArray("categories").objects().map {
-                Category(it.getLong("id"), it.getString("name"), it.getLong("colorArgb"), it.optBoolean("isDefault", false))
+                Category(it.getLong("id"), it.getString("name"), it.getLong("colorArgb"), it.optBoolean("isDefault", false), optKey(it))
             }
-            val methods = root.getJSONArray("paymentMethods").objects().map { PaymentMethod(it.getLong("id"), it.getString("name")) }
+            val methods = root.getJSONArray("paymentMethods").objects().map { PaymentMethod(it.getLong("id"), it.getString("name"), optKey(it)) }
             if (categories.map { it.id }.distinct().size != categories.size || methods.map { it.id }.distinct().size != methods.size) {
-                throw BackupFormatException("La copia tiene identificadores repetidos.")
+                throw BackupFormatException(BackupError.DUPLICATE_IDS)
             }
             val categoryIds = categories.map { it.id }.toSet()
             val methodIds = methods.map { it.id }.toSet()
@@ -101,7 +101,7 @@ object BackupJson {
         } catch (e: BackupFormatException) {
             throw e
         } catch (e: Exception) { // JSONException, IllegalArgumentException (enums), DateTimeParseException…
-            throw BackupFormatException("El archivo está dañado o no es una copia válida de Fynova.", e)
+            throw BackupFormatException(BackupError.DAMAGED, e)
         }
     }
 
@@ -120,12 +120,12 @@ object BackupJson {
 
     private fun decodeSubscription(o: JSONObject, categoryIds: Set<Long>, methodIds: Set<Long>): BackupSubscription {
         val prices = o.getJSONArray("prices").objects().map { PricePoint(LocalDate.parse(it.getString("from")), it.getLong("priceMinor")) }
-        if (prices.isEmpty() || prices.any { it.priceMinor < 0 }) throw BackupFormatException("Una suscripción de la copia no tiene un precio válido.")
+        if (prices.isEmpty() || prices.any { it.priceMinor < 0 }) throw BackupFormatException(BackupError.INVALID_PRICE)
         val categoryId = if (o.isNull("categoryId")) null else o.getLong("categoryId")
         val methodId = if (o.isNull("paymentMethodId")) null else o.getLong("paymentMethodId")
         val subscription = Subscription(
             id = 0,
-            name = o.getString("name").also { if (it.isBlank()) throw BackupFormatException("Una suscripción de la copia no tiene nombre.") },
+            name = o.getString("name").also { if (it.isBlank()) throw BackupFormatException(BackupError.MISSING_NAME) },
             categoryId = categoryId?.takeIf { it in categoryIds },
             startDate = LocalDate.parse(o.getString("startDate")),
             period = BillingPeriod(PeriodUnit.valueOf(o.getString("periodUnit")), o.getInt("periodCount")),
@@ -144,4 +144,7 @@ object BackupJson {
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
+
+    /** Clave de catálogo opcional (las copias anteriores no la tienen). */
+    private fun optKey(o: JSONObject): String? = if (o.isNull("key")) null else o.optString("key").ifBlank { null }
 }

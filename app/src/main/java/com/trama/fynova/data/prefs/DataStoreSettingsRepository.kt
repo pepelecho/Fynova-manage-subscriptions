@@ -23,6 +23,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         val firstDayOfWeek = intPreferencesKey("first_day_of_week")
         val remindersEnabled = booleanPreferencesKey("reminders_enabled")
         val defaultReminderDays = intPreferencesKey("default_reminder_days")
+        val languageTag = stringPreferencesKey("language_tag")
     }
 
     override val settings: Flow<AppSettings> = store.data.map { p ->
@@ -34,6 +35,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             firstDayOfWeek = p[Keys.firstDayOfWeek]?.let { runCatching { DayOfWeek.of(it) }.getOrNull() } ?: defaults.firstDayOfWeek,
             remindersEnabled = p[Keys.remindersEnabled] ?: defaults.remindersEnabled,
             defaultReminderDaysBefore = p[Keys.defaultReminderDays] ?: defaults.defaultReminderDaysBefore,
+            languageTag = p[Keys.languageTag],
         )
     }
 
@@ -50,4 +52,8 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setRemindersEnabled(enabled: Boolean) { store.edit { it[Keys.remindersEnabled] = enabled } }
 
     override suspend fun setDefaultReminderDays(days: Int) { store.edit { it[Keys.defaultReminderDays] = days } }
+
+    override suspend fun setLanguageTag(tag: String?) {
+        store.edit { if (tag == null) it.remove(Keys.languageTag) else it[Keys.languageTag] = tag }
+    }
 }

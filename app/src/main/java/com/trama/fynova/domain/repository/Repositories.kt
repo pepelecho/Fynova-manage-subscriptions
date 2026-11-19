@@ -44,4 +44,5 @@ interface SettingsRepository {
     suspend fun setFirstDayOfWeek(day: DayOfWeek)
     suspend fun setRemindersEnabled(enabled: Boolean)
     suspend fun setDefaultReminderDays(days: Int)
+    suspend fun setLanguageTag(tag: String?)
 }

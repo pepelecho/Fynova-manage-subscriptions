@@ -1,6 +1,7 @@
 package com.trama.fynova.data
 
 import com.trama.fynova.data.backup.BackupFile
+import com.trama.fynova.data.backup.BackupError
 import com.trama.fynova.data.backup.BackupFormatException
 import com.trama.fynova.data.backup.BackupJson
 import com.trama.fynova.data.backup.BackupMerge
@@ -66,9 +67,9 @@ class BackupFormatTest {
         val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
         val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))
         assertEquals(BillingPeriod(PeriodUnit.DAY, 10), restored.subscriptions.single().subscription.period)
-        val csv = CsvExporter.encode(listOf(custom), categories, methods, "EUR", today = d(2026, 11, 18))
+        val csv = CsvExporter.encode(listOf(custom), categories, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels)
         assertTrue(csv, csv.contains(";Cada 10 días;"))
-        assertTrue(CsvExporter.encode(listOf(custom.copy(period = BillingPeriod(PeriodUnit.DAY))), categories, methods, "EUR", d(2026, 11, 18)).contains(";Cada día;"))
+        assertTrue(CsvExporter.encode(listOf(custom.copy(period = BillingPeriod(PeriodUnit.DAY))), categories, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels).contains(";Cada día;"))
     }
 
     @Test fun unknownCategoryReferenceBecomesNone() {
@@ -92,7 +93,7 @@ class BackupFormatTest {
             BackupJson.decode(json)
             fail()
         } catch (e: BackupFormatException) {
-            assertTrue(e.message!!.contains("más reciente"))
+            assertEquals(BackupError.NEWER_VERSION, e.reason)
         }
     }
 
@@ -113,7 +114,7 @@ class BackupFormatTest {
     }
 
     @Test fun csvUsesSemicolonsQuotesAndSpanishDecimals() {
-        val csv = CsvExporter.encode(listOf(sub()), categories, methods, "EUR", today = d(2026, 11, 18))
+        val csv = CsvExporter.encode(listOf(sub()), categories, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels)
         assertTrue(csv.startsWith(CsvExporter.BOM + "Nombre;Empresa;Precio;"))
         val row = csv.lines()[1]
         // Precio vigente hoy (15,99 tras la subida), periodicidad, estado a fecha de hoy y campos con comillas escapadas.

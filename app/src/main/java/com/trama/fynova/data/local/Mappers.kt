@@ -47,7 +47,7 @@ fun Subscription.toPriceEntities(): List<PriceChangeEntity> =
 fun Subscription.toStatusEntities(): List<StatusChangeEntity> =
     statusHistory.map { StatusChangeEntity(subscriptionId = id, effectiveEpochDay = it.effectiveFrom.toEpochDay(), status = it.status.name) }
 
-fun CategoryEntity.toDomain() = Category(id, name, colorArgb, isDefault)
-fun Category.toEntity() = CategoryEntity(id, name, colorArgb, isDefault)
-fun PaymentMethodEntity.toDomain() = PaymentMethod(id, name)
-fun PaymentMethod.toEntity() = PaymentMethodEntity(id, name)
+fun CategoryEntity.toDomain() = Category(id, name, colorArgb, isDefault, key)
+fun Category.toEntity() = CategoryEntity(id, name, colorArgb, isDefault, key)
+fun PaymentMethodEntity.toDomain() = PaymentMethod(id, name, key)
+fun PaymentMethod.toEntity() = PaymentMethodEntity(id, name, key)

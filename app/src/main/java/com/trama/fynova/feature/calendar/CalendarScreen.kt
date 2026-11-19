@@ -336,7 +336,7 @@ private fun DayDetail(date: LocalDate, state: CalendarUiState, onOpenSubscriptio
 @Composable
 private fun dayTitle(date: LocalDate): String {
     val weekday = stringArrayResource(R.array.weekdays_full)[date.dayOfWeek.value - 1]
-    val month = stringArrayResource(R.array.months_full)[date.monthValue - 1].lowercase()
+    val month = stringArrayResource(R.array.months_in_date)[date.monthValue - 1]
     return stringResource(R.string.calendar_day_title, weekday, date.dayOfMonth, month)
 }
 

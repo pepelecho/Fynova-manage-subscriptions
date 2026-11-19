@@ -53,6 +53,7 @@ import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
+import com.trama.fynova.core.designsystem.categoryNameRes
 import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.util.MoneyFormatter
 import com.trama.fynova.domain.calc.ChartRange
@@ -277,7 +278,7 @@ private fun CategoriesCard(state: HomeUiState) {
 
 @Composable
 private fun sliceName(slice: CategorySlice): String = when (slice.kind) {
-    SliceKind.CATEGORY -> slice.name.orEmpty()
+    SliceKind.CATEGORY -> categoryNameRes(slice.key)?.let { stringResource(it) } ?: slice.name.orEmpty()
     SliceKind.UNCATEGORIZED -> stringResource(R.string.form_no_category)
     SliceKind.OTHER -> stringResource(R.string.home_other_categories)
 }

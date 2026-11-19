@@ -1,5 +1,6 @@
 package com.trama.fynova.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -15,12 +16,15 @@ data class CategoryEntity(
     val name: String,
     val colorArgb: Long,
     val isDefault: Boolean,
+    /** Clave estable de las categorías iniciales (se traducen al mostrarlas); null si la creó el usuario. */
+    @ColumnInfo(name = "catalog_key") val key: String? = null,
 )
 
 @Entity(tableName = "payment_methods")
 data class PaymentMethodEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    @ColumnInfo(name = "catalog_key") val key: String? = null,
 )
 
 @Entity(

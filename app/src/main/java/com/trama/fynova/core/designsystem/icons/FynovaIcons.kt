@@ -182,6 +182,13 @@ object FynovaIcons {
         close()
     }
 
+    val Globe = icon("Globe") {
+        circle(12f, 12f, 9f)
+        moveTo(3f, 12f); horizontalLineTo(21f)
+        moveTo(12f, 3f); curveTo(8f, 7f, 8f, 17f, 12f, 21f)
+        moveTo(12f, 3f); curveTo(16f, 7f, 16f, 17f, 12f, 21f)
+    }
+
     val Pause = icon("Pause") {
         circle(12f, 12f, 9f)
         moveTo(10f, 9f); verticalLineTo(15f)

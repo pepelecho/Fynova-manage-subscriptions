@@ -26,6 +26,7 @@ class ReminderNotifier(private val context: Context) {
     fun show(reminders: List<Reminder>, currencyCode: String, today: LocalDate) {
         if (reminders.isEmpty() || !canNotify()) return
         val manager = NotificationManagerCompat.from(context)
+        val locale = context.resources.configuration.locales[0]
         val openApp = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -40,8 +41,8 @@ class ReminderNotifier(private val context: Context) {
             }
             val body = context.getString(
                 R.string.reminder_body,
-                MoneyFormatter.format(reminder.amountMinor, currencyCode),
-                DateFormats.short(reminder.chargeDate),
+                MoneyFormatter.format(reminder.amountMinor, currencyCode, locale),
+                DateFormats.short(reminder.chargeDate, locale),
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_fynova)

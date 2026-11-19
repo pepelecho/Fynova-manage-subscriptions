@@ -134,7 +134,7 @@ fun AddEditScreen(
     val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onLogoPicked) }
     var showDatePicker by remember { mutableStateOf(false) }
     val currencySymbol = remember(state.currencyCode) {
-        Currency.getInstance(state.currencyCode).getSymbol(Locale.forLanguageTag("es-ES"))
+        Currency.getInstance(state.currencyCode).getSymbol(Locale.getDefault())
     }
     var showCustomPeriod by remember { mutableStateOf(false) }
     val periodOptions: List<Pair<String, BillingPeriod?>> = listOf(
@@ -240,8 +240,8 @@ fun AddEditScreen(
             FynovaCard {
                 FormRow(FynovaIcons.Card, stringResource(R.string.form_payment_method)) {
                     PillDropdown(
-                        selectedLabel = state.paymentMethods.firstOrNull { it.id == form.paymentMethodId }?.name ?: noMethod,
-                        options = listOf(noMethod to null) + state.paymentMethods.map { it.name to it.id },
+                        selectedLabel = state.paymentMethods.firstOrNull { it.id == form.paymentMethodId }?.label() ?: noMethod,
+                        options = listOf(noMethod to null) + state.paymentMethods.map { it.label() to it.id },
                         onSelect = onPaymentMethod,
                     )
                 }
@@ -250,8 +250,8 @@ fun AddEditScreen(
             FynovaCard {
                 FormRow(FynovaIcons.Layers, stringResource(R.string.form_category)) {
                     PillDropdown(
-                        selectedLabel = state.categories.firstOrNull { it.id == form.categoryId }?.name ?: noCategory,
-                        options = listOf(noCategory to null) + state.categories.map { it.name to it.id },
+                        selectedLabel = state.categories.firstOrNull { it.id == form.categoryId }?.label() ?: noCategory,
+                        options = listOf(noCategory to null) + state.categories.map { it.label() to it.id },
                         onSelect = onCategory,
                         leadingIcon = FynovaIcons.Grid,
                     )

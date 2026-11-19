@@ -26,4 +26,5 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun setRemindersEnabled(enabled: Boolean) = viewModelScope.launch { repo.setRemindersEnabled(enabled) }
     fun setDefaultReminderDays(days: Int) = viewModelScope.launch { repo.setDefaultReminderDays(days) }
     fun resetData() = viewModelScope.launch { container.backup.resetSubscriptions() }
+    fun setLanguageTag(tag: String?) = viewModelScope.launch { repo.setLanguageTag(tag) }
 }

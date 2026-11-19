@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
 import com.trama.fynova.core.designsystem.FynovaTheme
+import com.trama.fynova.core.locale.AppLanguage
 import com.trama.fynova.core.designsystem.components.FormRow
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -78,6 +79,7 @@ fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpen
         onReminders = vm::setRemindersEnabled,
         onDefaultDays = vm::setDefaultReminderDays,
         onOpenAppearance = onOpenAppearance,
+        onLanguage = { AppLanguage.apply(it); vm.setLanguageTag(it.tag) },
         onOpenBackup = onOpenBackup,
         onOpenImportExport = onOpenImportExport,
         onResetData = vm::resetData,
@@ -94,6 +96,7 @@ fun SettingsScreen(
     onReminders: (Boolean) -> Unit,
     onDefaultDays: (Int) -> Unit,
     onOpenAppearance: () -> Unit,
+    onLanguage: (AppLanguage) -> Unit,
     onOpenBackup: () -> Unit,
     onOpenImportExport: () -> Unit,
     onResetData: () -> Unit,
@@ -149,6 +152,15 @@ fun SettingsScreen(
 
                 SectionTitle(R.string.settings_section_preferences)
                 FynovaCard {
+                    var language by remember { mutableStateOf(AppLanguage.current()) }
+                    FormRow(FynovaIcons.Globe, stringResource(R.string.settings_language), Modifier.testTag("setting_language")) {
+                        PillDropdown(
+                            selectedLabel = stringResource(language.nameRes),
+                            options = AppLanguage.entries.map { stringResource(it.nameRes) to it },
+                            onSelect = { language = it; onLanguage(it) },
+                        )
+                    }
+                    RowDivider()
                     FormRow(FynovaIcons.Coins, stringResource(R.string.settings_currency), Modifier.testTag("setting_currency")) {
                         PillDropdown(
                             selectedLabel = CurrencyOptions.firstOrNull { it.code == settings.currencyCode }?.let { stringResource(it.name) } ?: settings.currencyCode,

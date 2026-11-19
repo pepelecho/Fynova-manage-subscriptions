@@ -1,10 +1,14 @@
 package com.trama.fynova.core.designsystem
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.trama.fynova.R
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.Category
+import com.trama.fynova.domain.model.PaymentMethod
 import com.trama.fynova.domain.model.PeriodUnit
 import com.trama.fynova.domain.model.SubscriptionStatus
 
@@ -40,3 +44,30 @@ fun SubscriptionStatus.label(): String = stringResource(
         SubscriptionStatus.CANCELED -> R.string.status_canceled
     }
 )
+
+/** Nombre traducible de las categorías iniciales; null si la categoría la creó el usuario. */
+@StringRes
+fun categoryNameRes(key: String?): Int? = when (key) {
+    "entertainment" -> R.string.cat_entertainment
+    "productivity" -> R.string.cat_productivity
+    "home" -> R.string.cat_home
+    else -> null
+}
+
+/** Nombre traducible de los métodos de pago iniciales ("PayPal" es una marca y no se traduce). */
+@StringRes
+fun paymentMethodNameRes(key: String?): Int? = when (key) {
+    "card" -> R.string.pm_card
+    "bank_transfer" -> R.string.pm_bank_transfer
+    else -> null
+}
+
+@Composable
+fun Category.label(): String = categoryNameRes(key)?.let { stringResource(it) } ?: name
+
+@Composable
+fun PaymentMethod.label(): String = paymentMethodNameRes(key)?.let { stringResource(it) } ?: name
+
+fun Category.displayName(context: Context): String = categoryNameRes(key)?.let(context::getString) ?: name
+
+fun PaymentMethod.displayName(context: Context): String = paymentMethodNameRes(key)?.let(context::getString) ?: name

@@ -2,6 +2,7 @@ package com.trama.fynova.data.backup
 
 import android.content.Context
 import android.net.Uri
+import com.trama.fynova.core.locale.LocalizedContext
 import com.trama.fynova.data.logo.LogoStorage
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
@@ -85,7 +86,8 @@ class BackupManager(
         suspend fun categoryFor(oldId: Long?): Long? {
             val source = file.categories.firstOrNull { it.id == oldId } ?: return null
             return categoryMap.getOrPut(source.id) {
-                existingCategories.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
+                existingCategories.firstOrNull { source.key != null && it.key == source.key }?.id
+                    ?: existingCategories.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
                     ?: categories.save(source.copy(id = 0, isDefault = false)).also { existingCategories += source.copy(id = it) }
             }
         }
@@ -93,7 +95,8 @@ class BackupManager(
         suspend fun methodFor(oldId: Long?): Long? {
             val source = file.paymentMethods.firstOrNull { it.id == oldId } ?: return null
             return methodMap.getOrPut(source.id) {
-                existingMethods.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
+                existingMethods.firstOrNull { source.key != null && it.key == source.key }?.id
+                    ?: existingMethods.firstOrNull { it.name.equals(source.name, ignoreCase = true) }?.id
                     ?: paymentMethods.save(source.copy(id = 0)).also { existingMethods += source.copy(id = it) }
             }
         }
@@ -119,6 +122,7 @@ class BackupManager(
             methods = paymentMethods.observeAll().first(),
             currencyCode = settings.settings.first().currencyCode,
             today = LocalDate.now(clock),
+            labels = AndroidCsvLabels(LocalizedContext.wrap(context)),
         )
         write(uri, text)
     }
@@ -131,15 +135,15 @@ class BackupManager(
     }
 
     private suspend fun write(uri: Uri, text: String) = withContext(Dispatchers.IO) {
-        val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("No se pudo abrir el archivo para escribir")
+        val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("Could not open the file for writing")
         stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
 
     private suspend fun read(uri: Uri): String = withContext(Dispatchers.IO) {
-        val stream = context.contentResolver.openInputStream(uri) ?: throw BackupFormatException("No se pudo abrir el archivo.")
+        val stream = context.contentResolver.openInputStream(uri) ?: throw BackupFormatException(BackupError.CANNOT_OPEN)
         stream.use { input ->
             val bytes = input.readNBytes(MAX_BYTES + 1)
-            if (bytes.size > MAX_BYTES) throw BackupFormatException("El archivo es demasiado grande para ser una copia de Fynova.")
+            if (bytes.size > MAX_BYTES) throw BackupFormatException(BackupError.TOO_LARGE)
             String(bytes, Charsets.UTF_8)
         }
     }

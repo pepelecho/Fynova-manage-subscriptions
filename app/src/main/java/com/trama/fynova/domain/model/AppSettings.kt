@@ -14,4 +14,6 @@ data class AppSettings(
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val remindersEnabled: Boolean = true,
     val defaultReminderDaysBefore: Int = 1,
+    /** Idioma elegido en la app ("es", "pt-PT"…); null = el del sistema. Copia para código sin pantalla (avisos). */
+    val languageTag: String? = null,
 )

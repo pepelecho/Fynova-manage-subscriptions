@@ -2,7 +2,7 @@ package com.trama.fynova
 
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,12 +15,15 @@ import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.navigation.FynovaRoot
 import com.trama.fynova.domain.model.AppSettings
 import com.trama.fynova.domain.model.ThemeMode
+import com.trama.fynova.notifications.ReminderNotifier
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Las cabeceras son siempre azules oscuras: iconos de la barra de estado claros en ambos temas.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
+        // El canal de notificaciones se vuelve a crear con el idioma actual para que su nombre se traduzca.
+        ReminderNotifier.createChannel(this)
         val settingsRepository = (application as FynovaApp).container.settings
         setContent {
             val settings by settingsRepository.settings.collectAsState(initial = AppSettings())

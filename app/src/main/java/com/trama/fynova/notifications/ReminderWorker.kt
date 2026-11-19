@@ -1,12 +1,14 @@
 package com.trama.fynova.notifications
 
 import android.content.Context
+import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.trama.fynova.FynovaApp
+import com.trama.fynova.core.locale.LocalizedContext
 import com.trama.fynova.domain.usecase.ReminderPlanner
 import com.trama.fynova.domain.usecase.ReminderTiming
 import kotlinx.coroutines.flow.first
@@ -22,7 +24,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (!settings.remindersEnabled) return Result.success()
         val today = LocalDate.now(container.clock)
         val due = ReminderPlanner.dueOn(container.subscriptions.observeAll().first(), today)
-        ReminderNotifier(applicationContext).show(due, settings.currencyCode, today)
+        // Android 13 y superiores aplican el idioma de la app a todo el proceso; en versiones anteriores se usa la copia guardada.
+        val localized = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) LocalizedContext.wrap(applicationContext, settings.languageTag) else applicationContext
+        ReminderNotifier(localized).show(due, settings.currencyCode, today)
         return Result.success()
     }
 }

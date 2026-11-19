@@ -128,8 +128,8 @@ private fun InfoCard(sub: Subscription, state: DetailUiState) {
             InfoRow(stringResource(R.string.form_start_date), DateFormats.short(sub.startDate))
             InfoRow(stringResource(R.string.detail_monthly_equivalent), MoneyFormatter.format(state.monthlyMinor, state.currencyCode))
             InfoRow(stringResource(R.string.detail_annual_equivalent), MoneyFormatter.format(state.annualMinor, state.currencyCode))
-            InfoRow(stringResource(R.string.form_payment_method), state.paymentMethod?.name ?: stringResource(R.string.form_no_payment_method))
-            InfoRow(stringResource(R.string.form_category), state.category?.name ?: stringResource(R.string.form_no_category))
+            InfoRow(stringResource(R.string.form_payment_method), state.paymentMethod?.label() ?: stringResource(R.string.form_no_payment_method))
+            InfoRow(stringResource(R.string.form_category), state.category?.label() ?: stringResource(R.string.form_no_category))
             InfoRow(stringResource(R.string.form_reminder), stringResource(if (sub.reminderEnabled) R.string.detail_reminder_on else R.string.detail_reminder_off))
             if (sub.notes.isNotBlank()) InfoRow(stringResource(R.string.form_notes), sub.notes)
         }

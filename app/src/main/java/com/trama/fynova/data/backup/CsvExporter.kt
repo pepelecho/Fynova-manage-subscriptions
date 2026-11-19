@@ -3,23 +3,30 @@ package com.trama.fynova.data.backup
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
-import com.trama.fynova.domain.model.PeriodUnit
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Currency
 
+/** Textos del CSV en el idioma del usuario (los aporta la capa Android; los tests usan una versión fija). */
+interface CsvLabels {
+    val headers: List<String>
+    val yes: String
+    val no: String
+    fun period(p: BillingPeriod): String
+    fun status(s: SubscriptionStatus): String
+    fun category(c: Category): String
+    fun method(m: PaymentMethod): String
+}
+
 /**
  * Exporta las suscripciones a CSV para abrirlas en una hoja de cálculo (solo lectura).
- * Formato pensado para Excel en español: separador `;`, decimales con coma y BOM UTF-8.
+ * Formato pensado para Excel: separador `;`, decimales con coma y BOM UTF-8.
+ * Los textos (cabeceras, periodicidad, estado…) salen en el idioma elegido en la app.
  */
 object CsvExporter {
     const val BOM = "﻿"
-    private val header = listOf(
-        "Nombre", "Empresa", "Precio", "Periodicidad", "Inicio", "Estado",
-        "Categoría", "Método de pago", "Notas", "Recordatorio", "Días de aviso",
-    )
 
     fun encode(
         subs: List<Subscription>,
@@ -27,22 +34,23 @@ object CsvExporter {
         methods: List<PaymentMethod>,
         currencyCode: String,
         today: LocalDate,
+        labels: CsvLabels,
     ): String {
         val digits = Currency.getInstance(currencyCode).defaultFractionDigits
-        val lines = mutableListOf(header.joinToString(";"))
+        val lines = mutableListOf(labels.headers.joinToString(";"))
         subs.sortedBy { it.name.lowercase() }.forEach { s ->
             val price = BigDecimal(s.priceOn(today)).movePointLeft(digits).setScale(digits).toPlainString().replace('.', ',')
             lines += listOf(
                 s.name,
                 s.provider.orEmpty(),
                 price,
-                periodLabel(s.period),
+                labels.period(s.period),
                 s.startDate.toString(),
-                statusLabel(s.statusOn(today)),
-                categories.firstOrNull { it.id == s.categoryId }?.name.orEmpty(),
-                methods.firstOrNull { it.id == s.paymentMethodId }?.name.orEmpty(),
+                labels.status(s.statusOn(today)),
+                categories.firstOrNull { it.id == s.categoryId }?.let(labels::category).orEmpty(),
+                methods.firstOrNull { it.id == s.paymentMethodId }?.let(labels::method).orEmpty(),
                 s.notes,
-                if (s.reminderEnabled) "Sí" else "No",
+                if (s.reminderEnabled) labels.yes else labels.no,
                 s.reminderDaysBefore.toString(),
             ).joinToString(";") { escape(it) }
         }
@@ -51,33 +59,4 @@ object CsvExporter {
 
     private fun escape(value: String): String =
         if (value.any { it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + value.replace("\"", "\"\"") + "\"" else value
-
-    private fun periodLabel(p: BillingPeriod): String = when (p) {
-        BillingPeriod.WEEKLY -> "Semanal"
-        BillingPeriod.MONTHLY -> "Mensual"
-        BillingPeriod.QUARTERLY -> "Trimestral"
-        BillingPeriod.SEMIANNUAL -> "Semestral"
-        BillingPeriod.YEARLY -> "Anual"
-        else -> if (p.count == 1) {
-            "Cada " + when (p.unit) {
-                PeriodUnit.DAY -> "día"
-                PeriodUnit.WEEK -> "semana"
-                PeriodUnit.MONTH -> "mes"
-                PeriodUnit.YEAR -> "año"
-            }
-        } else {
-            "Cada ${p.count} " + when (p.unit) {
-                PeriodUnit.DAY -> "días"
-                PeriodUnit.WEEK -> "semanas"
-                PeriodUnit.MONTH -> "meses"
-                PeriodUnit.YEAR -> "años"
-            }
-        }
-    }
-
-    private fun statusLabel(s: SubscriptionStatus): String = when (s) {
-        SubscriptionStatus.ACTIVE -> "Activa"
-        SubscriptionStatus.PAUSED -> "Pausada"
-        SubscriptionStatus.CANCELED -> "Cancelada"
-    }
 }

@@ -54,8 +54,8 @@ class DatabaseTest {
     )
 
     @Test fun seedsDefaultCategoriesAndPaymentMethods() = runBlocking {
-        assertEquals(listOf("Entretenimiento", "Hogar", "Productividad"), cats.observeAll().first().map { it.name }.sorted())
-        assertEquals(listOf("PayPal", "Tarjeta", "Transferencia"), methods.observeAll().first().map { it.name })
+        assertEquals(listOf("entertainment", "home", "productivity"), cats.observeAll().first().map { it.key }.sortedBy { it })
+        assertEquals(listOf("paypal", "card", "bank_transfer"), methods.observeAll().first().map { it.key })
     }
 
     @Test fun savedSubscriptionIsReadBackWithHistory() = runBlocking {
