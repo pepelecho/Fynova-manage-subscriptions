@@ -37,9 +37,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.trama.fynova.core.designsystem.FynovaTheme
+import com.trama.fynova.core.designsystem.isLargeText
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 
 private val CardShape = RoundedCornerShape(22.dp)
@@ -66,19 +69,36 @@ fun FormRow(
     subtitle: String? = null,
     trailing: @Composable () -> Unit = {},
 ) {
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-        Column(Modifier.weight(1f)) {
+    val titleBlock: @Composable (Modifier) -> Unit = { m ->
+        Column(m) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
             }
         }
-        trailing()
+    }
+    if (isLargeText()) {
+        // Con letra muy grande el control (selector, interruptor) pasa debajo del título en vez de robarle el sitio.
+        Column(
+            modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                titleBlock(Modifier.weight(1f))
+            }
+            Box(Modifier.fillMaxWidth().padding(start = 40.dp), contentAlignment = Alignment.CenterEnd) { trailing() }
+        }
+    } else {
+        Row(
+            modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+            titleBlock(Modifier.weight(1f))
+            trailing()
+        }
     }
 }
 
@@ -177,7 +197,8 @@ fun FynovaTextField(
         keyboardOptions = keyboardOptions,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = textAlign),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        modifier = modifier,
+        // Con el campo vacío el lector de pantalla lee el texto de ayuda como etiqueta; con texto escrito lee lo escrito.
+        modifier = modifier.semantics { if (value.isEmpty()) contentDescription = hint },
         decorationBox = { inner ->
             Row(
                 Modifier

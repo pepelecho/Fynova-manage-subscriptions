@@ -411,4 +411,8 @@
         <item quantity="one">Vous avez %1$d prélèvement dans les %2$d prochains jours</item>
         <item quantity="other">Vous avez %1$d prélèvements dans les %2$d prochains jours</item>
     </plurals>
+    <plurals name="cd_calendar_day">
+        <item quantity="one">%1$s : %2$d prélèvement</item>
+        <item quantity="other">%1$s : %2$d prélèvements</item>
+    </plurals>
 </resources>

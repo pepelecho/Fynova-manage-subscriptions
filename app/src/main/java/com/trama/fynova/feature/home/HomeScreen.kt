@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +50,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.TwoColumn
+import com.trama.fynova.core.designsystem.contentWidth
+import com.trama.fynova.core.designsystem.isLargeText
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.charts.BarPoint
 import com.trama.fynova.core.designsystem.charts.CategoryDonut
@@ -109,7 +114,7 @@ fun HomeScreen(
     onAdd: () -> Unit,
     onToggleReminders: (Boolean) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.nav_home),
             leading = { HeaderLogo() },
@@ -125,7 +130,7 @@ fun HomeScreen(
         )
         if (!state.loaded) return@Column
         LazyColumn(
-            Modifier.fillMaxSize().testTag("home_list"),
+            Modifier.fillMaxHeight().contentWidth().testTag("home_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -145,8 +150,7 @@ fun HomeScreen(
 @Composable
 private fun SummaryCard(state: HomeUiState) {
     FynovaCard {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        TwoColumn(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), secondWeight = 0.9f, first = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.subs_monthly_spend), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
                 Text(MoneyFormatter.format(state.monthlyMinor, state.currencyCode), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("monthly_total"))
                 state.deltaMinor?.let { delta ->
@@ -162,8 +166,7 @@ private fun SummaryCard(state: HomeUiState) {
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
-            }
-            Column(Modifier.weight(0.9f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            } }, second = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(FynovaIcons.Calendar, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Column {
@@ -178,13 +181,21 @@ private fun SummaryCard(state: HomeUiState) {
                         Text(stringResource(R.string.home_active_subscriptions), style = MaterialTheme.typography.labelMedium, color = FynovaTheme.colors.textSecondary)
                     }
                 }
-            }
-        }
+            } })
     }
 }
 
 @Composable
 private fun QuickTiles(state: HomeUiState, onOpenFilter: (StatusFilter) -> Unit, onHistory: () -> Unit) {
+    if (isLargeText()) {
+        // Con letra muy grande cada rectángulo ocupa una fila entera.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Tile(FynovaIcons.Layers, "${state.activeCount}", stringResource(R.string.home_tile_active), Modifier.fillMaxWidth().testTag("tile_active")) { onOpenFilter(StatusFilter.ACTIVE) }
+            Tile(FynovaIcons.Pause, "${state.pausedCount}", stringResource(R.string.home_tile_paused), Modifier.fillMaxWidth().testTag("tile_paused")) { onOpenFilter(StatusFilter.PAUSED) }
+            Tile(FynovaIcons.History, null, stringResource(R.string.home_tile_history), Modifier.fillMaxWidth().testTag("tile_history"), showChevron = true) { onHistory() }
+        }
+        return
+    }
     // Los tres rectángulos tienen la misma altura (la de los que llevan dos líneas de texto).
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Tile(FynovaIcons.Layers, "${state.activeCount}", stringResource(R.string.home_tile_active), Modifier.weight(1f).testTag("tile_active")) { onOpenFilter(StatusFilter.ACTIVE) }
@@ -222,7 +233,7 @@ private fun EvolutionCard(state: HomeUiState, onRange: (ChartRange) -> Unit) {
     FynovaCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_evolution), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_evolution), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
             }
             RangeSelector(state.range, onRange)
             if (bars.all { it.amountMinor == 0L }) {
@@ -270,7 +281,7 @@ private fun RangeSelector(selected: ChartRange, onRange: (ChartRange) -> Unit) {
 private fun CategoriesCard(state: HomeUiState) {
     FynovaCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.home_categories), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.home_categories), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 CategoryDonut(
                     slices = state.categories.map { DonutSlice(Color(it.colorArgb), it.monthlyMinor) },
@@ -320,7 +331,7 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
     FynovaCard {
         Column(Modifier.padding(vertical = 16.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_upcoming), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_upcoming), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
                 Row(Modifier.clickable(onClick = onCalendar), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.home_see_all), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Icon(FynovaIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))

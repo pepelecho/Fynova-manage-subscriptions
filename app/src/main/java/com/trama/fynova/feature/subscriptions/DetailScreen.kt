@@ -3,6 +3,7 @@ package com.trama.fynova.feature.subscriptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.contentWidth
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -70,7 +72,7 @@ fun DetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     val sub = state.subscription
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.title_detail),
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
@@ -81,7 +83,7 @@ fun DetailScreen(
         )
         if (sub != null) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+                Modifier.weight(1f).contentWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Hero(sub, state)

@@ -411,4 +411,8 @@
         <item quantity="one">Tem %1$d débito nos próximos %2$d dias</item>
         <item quantity="other">Tem %1$d débitos nos próximos %2$d dias</item>
     </plurals>
+    <plurals name="cd_calendar_day">
+        <item quantity="one">%1$s: %2$d débito</item>
+        <item quantity="other">%1$s: %2$d débitos</item>
+    </plurals>
 </resources>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.contentWidth
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -72,7 +74,7 @@ fun HistoryRoute(onBack: () -> Unit, onOpenSubscription: (Long) -> Unit) {
 @Composable
 fun HistoryScreen(state: HistoryUiState, onBack: () -> Unit, onOpenSubscription: (Long) -> Unit) {
     val monthNames = stringArrayResource(R.array.months_full)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.title_history),
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
@@ -83,7 +85,7 @@ fun HistoryScreen(state: HistoryUiState, onBack: () -> Unit, onOpenSubscription:
             }
         }
         val grouped = state.events.groupBy { YearMonth.from(it.date) }
-        LazyColumn(Modifier.fillMaxSize().testTag("history_list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxHeight().contentWidth().testTag("history_list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             grouped.forEach { (month, events) ->
                 item(key = "h-$month") {
                     Text(

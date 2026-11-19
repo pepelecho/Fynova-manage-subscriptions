@@ -38,6 +38,8 @@ import java.time.LocalDate
 class HomeFlowTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    @Before fun uiIsUp() = rule.waitForUi()
+
     private val container get() = (rule.activity.application as FynovaApp).container
     private val today = LocalDate.now()
     private lateinit var categoryNames: List<String>

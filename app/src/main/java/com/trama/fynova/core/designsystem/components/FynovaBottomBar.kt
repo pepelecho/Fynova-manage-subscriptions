@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -27,11 +28,16 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.ContentMaxWidth
 import com.trama.fynova.core.designsystem.FynovaTheme
+import com.trama.fynova.core.designsystem.LimitFontScale
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 
 /** Las cuatro secciones con pestaña propia. "Añadir" no es una pestaña: abre el formulario. */
@@ -57,7 +63,10 @@ fun FynovaBottomBar(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxWidth()) {
+    // Letra limitada y ancho máximo: en una tablet la barra no reparte las pestañas por toda la pantalla.
+    LimitFontScale(1.0f) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.widthIn(max = ContentMaxWidth)) {
         Row(
             Modifier
                 .padding(top = AddButtonLift)
@@ -76,6 +85,8 @@ fun FynovaBottomBar(
         }
         AddButton(onAddClick, Modifier.align(Alignment.TopCenter))
     }
+    }
+    }
 }
 
 @Composable
@@ -92,7 +103,8 @@ private fun RowScope.TabItem(
             Modifier
                 .clip(RoundedCornerShape(18.dp))
                 .background(if (isSelected) FynovaTheme.colors.accentContainer else Color.Transparent)
-                .clickable(remember { MutableInteractionSource() }, indication = null) { onClick(tab) }
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onClick(tab) }
+                .semantics { this.selected = isSelected }
                 .padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

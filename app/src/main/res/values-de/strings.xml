@@ -411,4 +411,8 @@
         <item quantity="one">Du hast %1$d Abbuchung in den nächsten %2$d Tagen</item>
         <item quantity="other">Du hast %1$d Abbuchungen in den nächsten %2$d Tagen</item>
     </plurals>
+    <plurals name="cd_calendar_day">
+        <item quantity="one">%1$s: %2$d Abbuchung</item>
+        <item quantity="other">%1$s: %2$d Abbuchungen</item>
+    </plurals>
 </resources>

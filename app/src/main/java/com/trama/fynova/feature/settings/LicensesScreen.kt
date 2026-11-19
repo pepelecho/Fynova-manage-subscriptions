@@ -2,6 +2,7 @@ package com.trama.fynova.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.contentWidth
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
 import com.trama.fynova.core.designsystem.components.HeaderIconButton
@@ -55,13 +58,13 @@ fun LicensesRoute(onBack: () -> Unit) {
     val apache = remember { context.resources.openRawResource(R.raw.license_apache_2_0).bufferedReader().use { it.readText().trim() } }
     val bsd = remember { context.resources.openRawResource(R.raw.license_bsd_3_protobuf).bufferedReader().use { it.readText().trim() } }
     val lucide = remember { context.resources.openRawResource(R.raw.license_lucide).bufferedReader().use { it.readText().trim() } }
-    Column(Modifier.fillMaxSize().testTag("licenses_screen")) {
+    Column(Modifier.fillMaxSize().testTag("licenses_screen"), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.licenses_header),
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
         )
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.weight(1f).contentWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(stringResource(R.string.licenses_intro), style = MaterialTheme.typography.bodyMedium)

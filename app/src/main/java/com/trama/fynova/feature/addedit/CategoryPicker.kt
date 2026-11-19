@@ -112,6 +112,7 @@ fun CategoryPicker(
     ModalBottomSheet(
         onDismissRequest = { open = false },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = null, // el asa de arrastre de Material mide 32 dp (menos de los 48 dp recomendados); la hoja se cierra tocando fuera o con atrás
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.testTag("category_sheet"),
     ) {

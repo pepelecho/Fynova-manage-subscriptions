@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,6 +40,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.TwoColumn
+import com.trama.fynova.core.designsystem.contentWidth
+import com.trama.fynova.core.designsystem.isLargeText
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -73,7 +77,7 @@ fun SubscriptionsScreen(
     var searchVisible by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.nav_subscriptions),
             leading = { HeaderLogo() },
@@ -103,7 +107,7 @@ fun SubscriptionsScreen(
         )
 
         LazyColumn(
-            Modifier.fillMaxSize().testTag("subscription_list"),
+            Modifier.fillMaxHeight().contentWidth().testTag("subscription_list"),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -152,12 +156,10 @@ private fun FilterChips(state: SubscriptionsUiState, onFilter: (StatusFilter) ->
 @Composable
 private fun SummaryCard(state: SubscriptionsUiState) {
     FynovaCard {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        TwoColumn(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), first = { m -> Column(m) {
                 Text(stringResource(R.string.subs_monthly_spend), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
                 Text(MoneyFormatter.format(state.monthlyMinor, state.currencyCode), style = MaterialTheme.typography.displaySmall)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            } }, second = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(FynovaIcons.Layers, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Text(pluralStringResource(R.plurals.subs_count, state.activeCount, state.activeCount), style = MaterialTheme.typography.labelLarge)
@@ -173,21 +175,16 @@ private fun SummaryCard(state: SubscriptionsUiState) {
                         )
                     }
                 }
-            }
-        }
+            } })
     }
 }
 
 @Composable
 private fun SubscriptionRow(item: SubscriptionItem, currencyCode: String, onClick: () -> Unit) {
+    val large = isLargeText()
     FynovaCard(Modifier.clickable(onClick = onClick).testTag("subscription_row")) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            SubscriptionAvatar(item.name, item.logoPath, size = 52.dp)
-            Column(Modifier.weight(1f)) {
-                Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                Text(item.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val priceBlock: @Composable (Alignment.Horizontal) -> Unit = { align ->
+            Column(horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     MoneyFormatter.format(item.priceMinor, currencyCode),
                     style = MaterialTheme.typography.titleMedium,
@@ -206,7 +203,30 @@ private fun SubscriptionRow(item: SubscriptionItem, currencyCode: String, onClic
                     )
                 }
             }
-            Icon(FynovaIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        }
+        if (large) {
+            // Con letra muy grande el precio y la fecha pasan debajo del nombre (si no, el nombre se partía letra a letra).
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    SubscriptionAvatar(item.name, item.logoPath, size = 52.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 3)
+                        Text(item.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+                    }
+                    Icon(FynovaIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                }
+                priceBlock(Alignment.Start)
+            }
+        } else {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                SubscriptionAvatar(item.name, item.logoPath, size = 52.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(item.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+                }
+                priceBlock(Alignment.End)
+                Icon(FynovaIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }

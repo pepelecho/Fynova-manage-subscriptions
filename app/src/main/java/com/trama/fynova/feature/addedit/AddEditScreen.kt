@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +54,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.contentWidth
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FormRow
 import com.trama.fynova.core.designsystem.components.FynovaCard
@@ -153,7 +155,7 @@ fun AddEditScreen(
     val noMethod = stringResource(R.string.form_no_payment_method)
     val noCategory = stringResource(R.string.form_no_category)
 
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(if (state.isEditing) R.string.title_edit_subscription else R.string.title_add_subscription),
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
@@ -161,7 +163,7 @@ fun AddEditScreen(
         if (!form.loaded) {
             Box(Modifier.weight(1f))
         } else Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+            Modifier.weight(1f).contentWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Logotipo + nombre
@@ -305,7 +307,7 @@ fun AddEditScreen(
             }
         }
 
-        Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Box(Modifier.contentWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
             Button(
                 onClick = onSave,
                 enabled = form.loaded && !form.saving,

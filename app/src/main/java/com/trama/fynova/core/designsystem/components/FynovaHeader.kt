@@ -22,10 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.trama.fynova.core.designsystem.FynovaTheme
+import com.trama.fynova.core.designsystem.LimitFontScale
 
 /** Cabecera con degradado azul. Dibuja también bajo la barra de estado. */
 @Composable
@@ -35,6 +38,7 @@ fun FynovaHeader(
     leading: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    LimitFontScale(1.15f) {
     Box(
         modifier
             .fillMaxWidth()
@@ -51,7 +55,7 @@ fun FynovaHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 96.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 72.dp).semantics { heading() },
         )
         Row(
             Modifier.align(Alignment.CenterEnd),
@@ -59,6 +63,7 @@ fun FynovaHeader(
             horizontalArrangement = Arrangement.End,
             content = actions,
         )
+    }
     }
 }
 

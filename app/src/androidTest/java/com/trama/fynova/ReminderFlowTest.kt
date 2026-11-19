@@ -39,6 +39,11 @@ class ReminderFlowTest {
     private val container get() = (rule.activity.application as FynovaApp).container
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
 
+    // La app puede estar aún arrancando justo tras instalar: se espera a que exista la interfaz antes de empezar.
+    @Before fun appIsUp() {
+        rule.waitUntil(10_000) { runCatching { rule.onAllNodesWithTag("home_list").fetchSemanticsNodes(); true }.getOrDefault(false) }
+    }
+
     @Before fun setUp() = runBlocking {
         container.subscriptions.deleteAll()
         container.settings.setRemindersEnabled(true)
@@ -101,7 +106,7 @@ class ReminderFlowTest {
             container.subscriptions.save(saved.copy(startDate = later, priceHistory = listOf(PricePoint(later, 1399)), reminderDaysBefore = 3))
             container.reminderChecker.check()
         }
-        assertEquals(listOf("Netflix se cobra en 2 días"), titles())
+        rule.waitUntil(5_000) { titles() == listOf("Netflix se cobra en 2 días") }
         runBlocking { container.reminderChecker.check() }
         assertEquals(1, notifications.activeNotifications.size)
     }

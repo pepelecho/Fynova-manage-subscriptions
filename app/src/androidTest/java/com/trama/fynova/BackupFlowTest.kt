@@ -39,6 +39,8 @@ import java.time.LocalDate
 class BackupFlowTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    @Before fun uiIsUp() = rule.waitForUi()
+
     private val container get() = (rule.activity.application as FynovaApp).container
     private val file get() = File(rule.activity.cacheDir, "test-backup.json")
     private val uri get() = Uri.fromFile(file)

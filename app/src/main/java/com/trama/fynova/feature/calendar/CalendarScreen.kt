@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +46,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +58,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.trama.fynova.FynovaApp
 import com.trama.fynova.R
+import com.trama.fynova.core.designsystem.contentWidth
+import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.designsystem.components.FynovaCard
 import com.trama.fynova.core.designsystem.components.FynovaHeader
@@ -98,16 +103,14 @@ fun CalendarScreen(
     onOpenSubscription: (Long) -> Unit,
 ) {
     var pickerOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.nav_calendar),
             leading = { HeaderLogo() },
-            // Solo decorativo: sin acción ni descripción para lectores de pantalla (el calendario ya tiene sus propios controles).
-            actions = { HeaderIconButton(FynovaIcons.Calendar, contentDescription = null) },
         )
         if (!state.loaded) return@Column
         LazyColumn(
-            Modifier.fillMaxSize().testTag("calendar_list"),
+            Modifier.fillMaxHeight().contentWidth().testTag("calendar_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -186,7 +189,7 @@ private fun MonthSelector(month: YearMonth, onPrevious: () -> Unit, onNext: () -
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("${monthNames[month.monthValue - 1]} ${month.year}", style = MaterialTheme.typography.titleLarge)
+            Text("${monthNames[month.monthValue - 1]} ${month.year}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Icon(FynovaIcons.ChevronDown, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         }
         HeaderlessIconButton(FynovaIcons.ChevronRight, stringResource(R.string.cd_next_month), Modifier.testTag("next_month"), onNext)
@@ -296,6 +299,8 @@ private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate) -> Unit, 
 
 @Composable
 private fun DayCellView(cell: DayCell, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    // «jueves, 19 de noviembre de 2026: 2 cobros» (antes decía solo «19: 2»)
+    val dayDescription = pluralStringResource(R.plurals.cd_calendar_day, cell.chargeCount, DateFormats.full(cell.date), cell.chargeCount)
     val shape = RoundedCornerShape(14.dp)
     val primary = MaterialTheme.colorScheme.primary
     val background = if (cell.isToday) primary else FynovaTheme.colors.accentContainer.copy(alpha = 0.55f)
@@ -307,7 +312,10 @@ private fun DayCellView(cell: DayCell, selected: Boolean, modifier: Modifier, on
             .background(background)
             .then(if (selected && !cell.isToday) Modifier.border(BorderStroke(2.dp, primary), shape) else Modifier)
             .clickable(onClick = onClick)
-            .semantics { contentDescription = "${cell.date.dayOfMonth}: ${cell.chargeCount}" }
+            .semantics {
+                contentDescription = dayDescription
+                this.selected = selected
+            }
             .testTag("day_${cell.date}"),
         contentAlignment = Alignment.Center,
     ) {
@@ -432,7 +440,7 @@ private fun UpcomingCard(state: CalendarUiState, onOpenSubscription: (Long) -> U
     FynovaCard {
         Column(Modifier.padding(vertical = 16.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_upcoming), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_upcoming), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
                 Row(Modifier.clickable(onClick = onShowAll), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.home_see_all), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Icon(FynovaIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
