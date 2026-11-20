@@ -128,6 +128,7 @@ private fun InfoCard(sub: Subscription, state: DetailUiState) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             InfoRow(stringResource(R.string.detail_next_charge), state.nextCharge?.let { DateFormats.short(it) } ?: stringResource(R.string.detail_no_next_charge))
             InfoRow(stringResource(R.string.form_start_date), DateFormats.short(sub.startDate))
+            sub.endDate?.let { InfoRow(stringResource(R.string.detail_end_date), DateFormats.short(it)) }
             InfoRow(stringResource(R.string.detail_monthly_equivalent), MoneyFormatter.format(state.monthlyMinor, state.currencyCode))
             InfoRow(stringResource(R.string.detail_annual_equivalent), MoneyFormatter.format(state.annualMinor, state.currencyCode))
             InfoRow(stringResource(R.string.form_payment_method), state.paymentMethod?.label() ?: stringResource(R.string.form_no_payment_method))

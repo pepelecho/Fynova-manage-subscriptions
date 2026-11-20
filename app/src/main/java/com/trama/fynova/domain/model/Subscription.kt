@@ -29,6 +29,8 @@ data class Subscription(
     val notes: String = "",
     val reminderEnabled: Boolean = true,
     val reminderDaysBefore: Int = 1,
+    /** Último día en que puede haber un cobro; null = sin límite (por defecto). Pasada esta fecha cuenta como cancelada. */
+    val endDate: LocalDate? = null,
 ) {
     init {
         require(priceHistory.isNotEmpty()) { "Debe haber al menos un precio" }
@@ -41,9 +43,13 @@ data class Subscription(
     fun priceOn(date: LocalDate): Long =
         (sortedPrices.lastOrNull { it.effectiveFrom <= date } ?: sortedPrices.first()).priceMinor
 
-    /** Estado en [date]; sin cambios registrados es ACTIVE. */
+    /** ¿Ya ha pasado la fecha de fin en [date]? */
+    fun hasEndedOn(date: LocalDate): Boolean = endDate != null && date > endDate
+
+    /** Estado en [date]; sin cambios registrados es ACTIVE. Tras la fecha de fin cuenta como CANCELED. */
     fun statusOn(date: LocalDate): SubscriptionStatus =
-        sortedStatuses.lastOrNull { it.effectiveFrom <= date }?.status ?: SubscriptionStatus.ACTIVE
+        if (hasEndedOn(date)) SubscriptionStatus.CANCELED
+        else sortedStatuses.lastOrNull { it.effectiveFrom <= date }?.status ?: SubscriptionStatus.ACTIVE
 
     /** Estado más reciente registrado (con independencia de la fecha de hoy). */
     val latestStatus: SubscriptionStatus

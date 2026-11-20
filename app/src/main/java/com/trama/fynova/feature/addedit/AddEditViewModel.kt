@@ -34,6 +34,8 @@ data class FormState(
     val priceText: String = "",
     val period: BillingPeriod = BillingPeriod.MONTHLY,
     val startDate: LocalDate = LocalDate.now(),
+    /** Fecha de fin opcional: null = sin límite (no es obligatoria ni se rellena sola). */
+    val endDate: LocalDate? = null,
     val paymentMethodId: Long? = null,
     val categoryId: Long? = null,
     val notes: String = "",
@@ -54,6 +56,7 @@ data class AddEditUiState(
 ) {
     val nameError: Boolean get() = form.showErrors && form.name.isBlank()
     val priceError: Boolean get() = form.showErrors && (MoneyParser.parse(form.priceText, currencyCode) ?: 0L) <= 0L
+    val endDateError: Boolean get() = form.endDate != null && form.endDate < form.startDate
 }
 
 class AddEditViewModel(
@@ -103,6 +106,7 @@ class AddEditViewModel(
                     notes = existing.notes,
                     reminderEnabled = existing.reminderEnabled,
                     reminderDaysBefore = existing.reminderDaysBefore,
+                    endDate = existing.endDate,
                 )
             } else {
                 // PayPal es el método predeterminado de una suscripción nueva (se crea si aún no existe).
@@ -126,6 +130,7 @@ class AddEditViewModel(
     fun onPriceChange(value: String) = form.update { it.copy(priceText = MoneyParser.sanitize(value, uiState.value.currencyCode)) }
     fun onPeriodChange(value: BillingPeriod) = form.update { it.copy(period = value) }
     fun onStartDateChange(value: LocalDate) = form.update { it.copy(startDate = value) }
+    fun onEndDateChange(value: LocalDate?) = form.update { it.copy(endDate = value) }
     fun onPaymentMethodChange(value: Long?) = form.update { it.copy(paymentMethodId = value) }
 
     /** Los métodos del catálogo se crean en la base de datos al elegirlos por primera vez. */
@@ -169,7 +174,7 @@ class AddEditViewModel(
         if (f.saving || !f.loaded) return
         val currency = uiState.value.currencyCode
         val price = MoneyParser.parse(f.priceText, currency) ?: 0L
-        if (f.name.isBlank() || price <= 0L) {
+        if (f.name.isBlank() || price <= 0L || uiState.value.endDateError) {
             form.update { it.copy(showErrors = true) }
             return
         }
@@ -189,6 +194,7 @@ class AddEditViewModel(
                 notes = f.notes,
                 reminderEnabled = f.reminderEnabled,
                 reminderDaysBefore = f.reminderDaysBefore,
+                endDate = f.endDate,
             )
             val subscription = original?.let { SubscriptionBuilder.update(it, draft, today) } ?: SubscriptionBuilder.create(draft)
             container.subscriptions.save(subscription)

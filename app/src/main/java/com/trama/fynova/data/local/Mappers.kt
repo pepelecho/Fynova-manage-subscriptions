@@ -24,6 +24,7 @@ fun SubscriptionWithHistory.toDomain(): Subscription = Subscription(
     notes = subscription.notes,
     reminderEnabled = subscription.reminderEnabled,
     reminderDaysBefore = subscription.reminderDaysBefore,
+    endDate = subscription.endEpochDay?.let(LocalDate::ofEpochDay),
 )
 
 fun Subscription.toEntity(): SubscriptionEntity = SubscriptionEntity(
@@ -39,6 +40,7 @@ fun Subscription.toEntity(): SubscriptionEntity = SubscriptionEntity(
     notes = notes,
     reminderEnabled = reminderEnabled,
     reminderDaysBefore = reminderDaysBefore,
+    endEpochDay = endDate?.toEpochDay(),
 )
 
 fun Subscription.toPriceEntities(): List<PriceChangeEntity> =

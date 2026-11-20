@@ -302,7 +302,7 @@
     <string name="answer_yes">Sim</string>
     <string name="answer_no">Não</string>
     <string-array name="csv_headers">
-        <item>Nome</item><item>Empresa</item><item>Preço</item><item>Periodicidade</item><item>Início</item><item>Estado</item>
+        <item>Nome</item><item>Empresa</item><item>Preço</item><item>Periodicidade</item><item>Início</item><item>Fim</item><item>Estado</item>
         <item>Categoria</item><item>Método de pagamento</item><item>Notas</item><item>Lembrete</item><item>Dias de aviso</item><item>Código da categoria</item>
     </string-array>
 
@@ -432,4 +432,10 @@
     <string name="pm_klarna">Klarna</string>
     <string name="pm_venmo">Venmo</string>
     <string name="pm_interac">Interac</string>
+    <string name="form_end_date">Data de fim</string>
+    <string name="form_end_date_hint">Opcional: sem débitos depois</string>
+    <string name="form_end_date_none">Sem limite</string>
+    <string name="form_error_end_date">A data de fim não pode ser anterior à data de início</string>
+    <string name="cd_clear_end_date">Remover data de fim</string>
+    <string name="detail_end_date">Termina</string>
 </resources>

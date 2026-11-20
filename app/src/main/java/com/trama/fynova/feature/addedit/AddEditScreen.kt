@@ -109,6 +109,7 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
         onPrice = vm::onPriceChange,
         onPeriod = vm::onPeriodChange,
         onStartDate = vm::onStartDateChange,
+        onEndDate = vm::onEndDateChange,
         onPaymentMethod = vm::onPaymentMethodChange,
         onCatalogPaymentMethod = vm::onCatalogPaymentMethodPicked,
         onRemoveLogo = vm::onLogoRemoved,
@@ -142,6 +143,7 @@ fun AddEditScreen(
     onPrice: (String) -> Unit,
     onPeriod: (BillingPeriod) -> Unit,
     onStartDate: (LocalDate) -> Unit,
+    onEndDate: (LocalDate?) -> Unit,
     onPaymentMethod: (Long?) -> Unit,
     onCatalogPaymentMethod: (CatalogPaymentMethod) -> Unit,
     onRemoveLogo: () -> Unit,
@@ -156,6 +158,7 @@ fun AddEditScreen(
     val form = state.form
     val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onLogoPicked) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showEndDatePicker by remember { mutableStateOf(false) }
     val currencySymbol = remember(state.currencyCode) {
         Currency.getInstance(state.currencyCode).getSymbol(Locale.getDefault())
     }
@@ -276,6 +279,27 @@ fun AddEditScreen(
                 }
             }
 
+            // Fecha de fin opcional: sin límite por defecto; si se pone, no habrá cobros después de ese día.
+            FynovaCard {
+                FormRow(FynovaIcons.Calendar, stringResource(R.string.form_end_date), subtitle = stringResource(R.string.form_end_date_hint)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        PillSelector(
+                            form.endDate?.let { DateFormats.short(it) } ?: stringResource(R.string.form_end_date_none),
+                            onClick = { showEndDatePicker = true },
+                            leadingIcon = FynovaIcons.Calendar,
+                            chevron = false,
+                            modifier = Modifier.testTag("end_date_button"),
+                        )
+                        if (form.endDate != null) {
+                            Box(Modifier.size(48.dp).clip(CircleShape).clickable { onEndDate(null) }.testTag("clear_end_date"), contentAlignment = Alignment.Center) {
+                                Icon(FynovaIcons.Trash, stringResource(R.string.cd_clear_end_date), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            if (state.endDateError) ErrorText(stringResource(R.string.form_error_end_date))
+
             FynovaCard {
                 FormRow(FynovaIcons.Card, stringResource(R.string.form_payment_method)) {
                     // Los 17 métodos del catálogo (PayPal el primero en elegirse por defecto), y detrás los que ya existían pero no son del catálogo.
@@ -370,6 +394,21 @@ fun AddEditScreen(
             onConfirm = { onPeriod(it); showCustomPeriod = false },
             onDismiss = { showCustomPeriod = false },
         )
+    }
+
+    if (showEndDatePicker) {
+        val base = form.endDate ?: maxOf(form.startDate, LocalDate.now())
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = base.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        DatePickerDialog(
+            onDismissRequest = { showEndDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { onEndDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                    showEndDatePicker = false
+                }) { Text(stringResource(R.string.date_picker_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.date_picker_cancel)) } },
+        ) { DatePicker(pickerState) }
     }
 
     if (showDatePicker) {

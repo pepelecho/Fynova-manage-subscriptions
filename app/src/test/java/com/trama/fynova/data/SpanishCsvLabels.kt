@@ -10,7 +10,7 @@ import com.trama.fynova.domain.model.SubscriptionStatus
 /** Etiquetas fijas en español para probar el exportador CSV sin depender de recursos de Android. */
 object SpanishCsvLabels : CsvLabels {
     override val headers = listOf(
-        "Nombre", "Empresa", "Precio", "Periodicidad", "Inicio", "Estado",
+        "Nombre", "Empresa", "Precio", "Periodicidad", "Inicio", "Fin", "Estado",
         "Categoría", "Método de pago", "Notas", "Recordatorio", "Días de aviso", "Código de categoría",
     )
     override val yes = "Sí"

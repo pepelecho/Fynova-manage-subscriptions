@@ -19,6 +19,7 @@ import com.trama.fynova.domain.model.SubscriptionStatus
 import com.trama.fynova.domain.model.ThemeMode
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -95,6 +96,20 @@ class BackupFormatTest {
         assertEquals(540, fromOld.settings.reminderMinutes)
     }
 
+    @Test fun endDateSurvivesBackupAndShowsInCsvAndOldBackupsHaveNone() {
+        val withEnd = sub().copy(endDate = d(2026, 12, 31), notes = "")
+        val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(withEnd, null))))
+        assertEquals(d(2026, 12, 31), restored.subscriptions.single().subscription.endDate)
+        val csv = CsvExporter.encode(listOf(withEnd), categories, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels).lines()
+        assertTrue(csv[0].contains(";Inicio;Fin;Estado;"))
+        assertTrue(csv[1], csv[1].contains(";2026-01-12;2026-12-31;"))
+        // Una copia anterior no trae la fecha de fin: sin límite
+        val old = org.json.JSONObject(BackupJson.encode(file(BackupSubscription(withEnd, null)))).also {
+            it.getJSONArray("subscriptions").getJSONObject(0).remove("endDate")
+        }.toString()
+        assertNull(BackupJson.decode(old).subscriptions.single().subscription.endDate)
+    }
+
     @Test fun customDayPeriodSurvivesBackupAndShowsInCsv() {
         val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
         val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))
@@ -150,7 +165,7 @@ class BackupFormatTest {
         assertTrue(csv.startsWith(CsvExporter.BOM + "Nombre;Empresa;Precio;"))
         val row = csv.lines()[1]
         // Precio vigente hoy (15,99 tras la subida), periodicidad, estado a fecha de hoy y campos con comillas escapadas.
-        assertTrue(row, row.startsWith("Netflix;\"Netflix; \"\"Inc.\"\"\";15,99;Trimestral;2026-01-12;Pausada;Entretenimiento;PayPal;"))
+        assertTrue(row, row.startsWith("Netflix;\"Netflix; \"\"Inc.\"\"\";15,99;Trimestral;2026-01-12;;Pausada;Entretenimiento;PayPal;"))
         assertTrue(csv.contains("\"Línea 1\nLínea 2\";No;3"))
     }
 

@@ -318,7 +318,7 @@
     <string name="answer_yes">Yes</string>
     <string name="answer_no">No</string>
     <string-array name="csv_headers">
-        <item>Name</item><item>Company</item><item>Price</item><item>Billing cycle</item><item>Start</item><item>Status</item>
+        <item>Name</item><item>Company</item><item>Price</item><item>Billing cycle</item><item>Start</item><item>End</item><item>Status</item>
         <item>Category</item><item>Payment method</item><item>Notes</item><item>Reminder</item><item>Reminder days</item><item>Category code</item>
     </string-array>
 
@@ -448,4 +448,10 @@
     <string name="pm_klarna">Klarna</string>
     <string name="pm_venmo">Venmo</string>
     <string name="pm_interac">Interac</string>
+    <string name="form_end_date">End date</string>
+    <string name="form_end_date_hint">Optional: no charges after it</string>
+    <string name="form_end_date_none">No limit</string>
+    <string name="form_error_end_date">The end date cannot be before the start date</string>
+    <string name="cd_clear_end_date">Remove end date</string>
+    <string name="detail_end_date">Ends</string>
 </resources>

@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CategoryEntity::class,
         PaymentMethodEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class FynovaDatabase : RoomDatabase() {
@@ -29,7 +29,7 @@ abstract class FynovaDatabase : RoomDatabase() {
         fun create(context: Context): FynovaDatabase =
             Room.databaseBuilder(context.applicationContext, FynovaDatabase::class.java, NAME)
                 .addCallback(SeedCallback)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
 
         /**
@@ -46,6 +46,13 @@ abstract class FynovaDatabase : RoomDatabase() {
                 db.execSQL("UPDATE payment_methods SET catalog_key = 'paypal' WHERE name = 'PayPal'")
                 db.execSQL("UPDATE payment_methods SET catalog_key = 'card' WHERE name IN ('Tarjeta', 'Card')")
                 db.execSQL("UPDATE payment_methods SET catalog_key = 'bank_transfer' WHERE name IN ('Transferencia', 'Bank transfer')")
+            }
+        }
+
+        /** Versión 3: fecha de fin opcional de una suscripción (null = sin límite); las existentes no cambian. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE subscriptions ADD COLUMN endEpochDay INTEGER")
             }
         }
 

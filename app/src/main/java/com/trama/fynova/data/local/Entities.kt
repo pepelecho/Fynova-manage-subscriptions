@@ -48,6 +48,8 @@ data class SubscriptionEntity(
     val notes: String,
     val reminderEnabled: Boolean,
     val reminderDaysBefore: Int,
+    /** Último día con cobros (epoch day); null = sin límite. */
+    val endEpochDay: Long? = null,
 )
 
 @Entity(

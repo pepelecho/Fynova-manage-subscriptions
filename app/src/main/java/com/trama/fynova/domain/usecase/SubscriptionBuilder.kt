@@ -20,6 +20,7 @@ data class SubscriptionDraft(
     val notes: String,
     val reminderEnabled: Boolean,
     val reminderDaysBefore: Int,
+    val endDate: LocalDate? = null,
 )
 
 /** Reglas de alta y edición de suscripciones (historial de precios incluido). */
@@ -38,6 +39,7 @@ object SubscriptionBuilder {
         notes = draft.notes.trim(),
         reminderEnabled = draft.reminderEnabled,
         reminderDaysBefore = draft.reminderDaysBefore,
+        endDate = draft.endDate,
     )
 
     /**
@@ -78,6 +80,7 @@ object SubscriptionBuilder {
             notes = draft.notes.trim(),
             reminderEnabled = draft.reminderEnabled,
             reminderDaysBefore = draft.reminderDaysBefore,
+            endDate = draft.endDate,
         )
     }
 }

@@ -47,6 +47,7 @@ object CsvExporter {
                 price,
                 labels.period(s.period),
                 s.startDate.toString(),
+                s.endDate?.toString().orEmpty(),
                 labels.status(s.statusOn(today)),
                 categories.firstOrNull { it.id == s.categoryId }?.let(labels::category).orEmpty(),
                 methods.firstOrNull { it.id == s.paymentMethodId }?.let(labels::method).orEmpty(),
