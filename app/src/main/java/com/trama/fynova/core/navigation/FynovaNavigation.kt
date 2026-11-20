@@ -50,7 +50,9 @@ fun FynovaRoot() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = MainTab.fromRoute(backStackEntry?.destination?.route)
+    val appContainer = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.trama.fynova.FynovaApp).container
     val goToTab: (MainTab) -> Unit = { tab ->
+        if (tab == currentTab) appContainer.tabReselected.tryEmit(tab.route)
         navController.navigate(tab.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true

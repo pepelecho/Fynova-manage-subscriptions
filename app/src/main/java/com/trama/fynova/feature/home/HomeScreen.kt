@@ -129,8 +129,11 @@ fun HomeScreen(
             },
         )
         if (!state.loaded) return@Column
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.trama.fynova.core.navigation.ScrollToTopOnTabReselect("home") { listState.animateScrollToItem(0) }
         LazyColumn(
             Modifier.fillMaxHeight().contentWidth().testTag("home_list"),
+            state = listState,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

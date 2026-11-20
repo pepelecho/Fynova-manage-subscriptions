@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -107,6 +108,15 @@ class CalendarFlowTest {
             tops += top()
         }
         org.junit.Assert.assertTrue("La tira se movió: $tops", tops.all { kotlin.math.abs(it - start) < 2f })
+    }
+
+    @Test fun seeAllOpensTheListFromTheTop() {
+        openCalendar()
+        rule.onNodeWithTag("calendar_list").performScrollToNode(hasText("Ver todos"))
+        rule.onNodeWithText("Ver todos").performClick()
+        rule.waitForIdle()
+        // La vista de lista empieza arriba: se ve el selector Calendario/Lista
+        try { rule.onNodeWithTag("mode_list").assertIsDisplayed() } catch (e: AssertionError) { throw AssertionError(e.message + " | " + rule.onNodeWithTag("calendar_list").printToString(3000)) }
     }
 
     @Test fun tappingADayWithoutChargesDoesNotOpenTheDialog() {

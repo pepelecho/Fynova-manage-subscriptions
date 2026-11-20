@@ -106,8 +106,11 @@ fun SubscriptionsScreen(
             },
         )
 
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.trama.fynova.core.navigation.ScrollToTopOnTabReselect("subscriptions") { listState.animateScrollToItem(0) }
         LazyColumn(
             Modifier.fillMaxHeight().contentWidth().testTag("subscription_list"),
+            state = listState,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

@@ -83,5 +83,8 @@ class AppContainer(context: Context) {
     /** Mensaje de un solo uso: Inicio pide al Calendario abrir en vista de lista ("Ver todos"). */
     val calendarListRequests = MutableStateFlow(false)
 
+    /** Se emite la ruta de una pestaña cuando se vuelve a pulsar estando ya en ella: la pantalla sube al principio. */
+    val tabReselected = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 1)
+
     val backup = BackupManager(context.applicationContext, BackupStore(database), subscriptions, categories, paymentMethods, settings, logos, clock)
 }

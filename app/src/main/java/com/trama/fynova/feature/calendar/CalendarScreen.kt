@@ -124,6 +124,9 @@ fun CalendarScreen(
         val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         var stripAnchor by remember { mutableStateOf<Int?>(null) }
         fun stripOffset() = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "strip" }?.offset
+        // Al cambiar entre calendario y lista (también con «Ver todos») la pantalla empieza desde arriba
+        LaunchedEffect(state.mode) { listState.scrollToItem(0) }
+        com.trama.fynova.core.navigation.ScrollToTopOnTabReselect("calendar") { listState.animateScrollToItem(0) }
         LaunchedEffect(state.month) {
             val before = stripAnchor ?: return@LaunchedEffect
             stripAnchor = null
@@ -458,7 +461,7 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
     ) {
         items(state.strip, key = { it.month.toString() }) { item ->
             Column(
-                Modifier.width(MonthBarWidth).clip(RoundedCornerShape(14.dp)).clickable { onMonth(item.month) }.testTag("strip_${item.month}"),
+                Modifier.width(MonthBarWidth).clip(RoundedCornerShape(14.dp)).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onMonth(item.month) }.testTag("strip_${item.month}"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {

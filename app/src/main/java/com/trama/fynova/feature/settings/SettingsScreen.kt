@@ -135,8 +135,10 @@ fun SettingsScreen(
                 leading = { HeaderLogo() },
             )
             if (settings == null) return@Column
+            val scroll = rememberScrollState()
+            com.trama.fynova.core.navigation.ScrollToTopOnTabReselect("settings") { scroll.animateScrollTo(0) }
             Column(
-                Modifier.weight(1f).contentWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.weight(1f).contentWidth().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 SectionTitle(R.string.settings_section_personalization)
