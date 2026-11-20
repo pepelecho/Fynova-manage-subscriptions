@@ -3,7 +3,6 @@ package com.trama.fynova.feature.calendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +42,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -152,7 +150,7 @@ fun CalendarScreen(
             }
             item { MonthSummary(state) }
             if (state.mode == CalendarMode.CALENDAR) {
-                item { MonthGrid(state, { date, hasCharges -> onSelectDay(date); if (hasCharges) dialogDate = date }, onPrevious, onNext) }
+                item { MonthGrid(state, { date, hasCharges -> onSelectDay(date); if (hasCharges) dialogDate = date }) }
                 item(key = "strip") { MonthStrip(state) { month -> stripAnchor = stripOffset(); onMonth(month) } }
                 item {
                     UpcomingCard(state, onOpenSubscription, onShowAll = { onToday(); onMode(CalendarMode.LIST) })
@@ -296,18 +294,10 @@ private fun MonthPickerDialog(current: YearMonth, onPick: (YearMonth) -> Unit, o
 // --- Cuadrícula del mes -----------------------------------------------------------------------
 
 @Composable
-private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate, Boolean) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit) {
+private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate, Boolean) -> Unit) {
     val narrow = stringArrayResource(R.array.weekdays_narrow)
     Column(
-        Modifier.testTag("month_grid").pointerInput(Unit) {
-            // Deslizar a la derecha = mes anterior; a la izquierda = mes siguiente.
-            var drag = 0f
-            detectHorizontalDragGestures(
-                onDragStart = { drag = 0f },
-                onDragEnd = { if (drag > SWIPE_THRESHOLD) onPrevious() else if (drag < -SWIPE_THRESHOLD) onNext() },
-                onHorizontalDrag = { _, amount -> drag += amount },
-            )
-        },
+        Modifier.testTag("month_grid"),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row {
@@ -591,4 +581,3 @@ private fun androidx.compose.foundation.lazy.LazyListScope.monthList(state: Cale
         }
     }
 }
-private const val SWIPE_THRESHOLD = 120f
