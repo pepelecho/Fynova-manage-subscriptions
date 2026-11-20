@@ -57,9 +57,8 @@ fun categoryNameRes(key: String?): Int? = CategoryCatalog.find(key)?.nameRes ?: 
 
 /** Nombre traducible de los métodos de pago iniciales ("PayPal" es una marca y no se traduce). */
 @StringRes
-fun paymentMethodNameRes(key: String?): Int? = when (key) {
-    "card" -> R.string.pm_card
-    "bank_transfer" -> R.string.pm_bank_transfer
+fun paymentMethodNameRes(key: String?): Int? = PaymentMethodCatalog.find(key)?.nameRes ?: when (key) {
+    "card" -> R.string.pm_card // «Tarjeta» de las primeras versiones, antes de separar crédito y débito
     else -> null
 }
 

@@ -7,6 +7,8 @@ import com.trama.fynova.core.util.MoneyParser
 import com.trama.fynova.di.AppContainer
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.core.designsystem.CatalogCategory
+import com.trama.fynova.core.designsystem.CatalogPaymentMethod
+import com.trama.fynova.core.designsystem.PaymentMethodCatalog
 import com.trama.fynova.core.designsystem.CategoryCatalog
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
@@ -103,13 +105,16 @@ class AddEditViewModel(
                     reminderDaysBefore = existing.reminderDaysBefore,
                 )
             } else {
-                val firstMethod = container.paymentMethods.observeAll().first().firstOrNull()
+                // PayPal es el método predeterminado de una suscripción nueva (se crea si aún no existe).
+                val defaultMethodId = with(PaymentMethodCatalog) {
+                    container.paymentMethods.findOrCreate(find(DEFAULT_KEY)!!.toPaymentMethod())
+                }
                 form.update {
                     it.copy(
                         loaded = true,
                         reminderEnabled = settings.remindersEnabled,
                         reminderDaysBefore = settings.defaultReminderDaysBefore,
-                        paymentMethodId = firstMethod?.id,
+                        paymentMethodId = defaultMethodId,
                     )
                 }
             }
@@ -122,6 +127,21 @@ class AddEditViewModel(
     fun onPeriodChange(value: BillingPeriod) = form.update { it.copy(period = value) }
     fun onStartDateChange(value: LocalDate) = form.update { it.copy(startDate = value) }
     fun onPaymentMethodChange(value: Long?) = form.update { it.copy(paymentMethodId = value) }
+
+    /** Los métodos del catálogo se crean en la base de datos al elegirlos por primera vez. */
+    fun onCatalogPaymentMethodPicked(entry: CatalogPaymentMethod) {
+        viewModelScope.launch {
+            val id = with(PaymentMethodCatalog) { container.paymentMethods.findOrCreate(entry.toPaymentMethod()) }
+            form.update { it.copy(paymentMethodId = id) }
+        }
+    }
+
+    /** Quita la foto elegida (la guardada se borra del disco al guardar la suscripción; una recién elegida y sin guardar, ya). */
+    fun onLogoRemoved() {
+        val previous = form.value.logoPath ?: return
+        form.update { it.copy(logoPath = null) }
+        if (previous != originalLogoPath) viewModelScope.launch { container.logos.delete(previous) }
+    }
     fun onCategoryChange(value: Long?) = form.update { it.copy(categoryId = value) }
 
     /** Las categorías del catálogo se crean en la base de datos al elegirlas por primera vez. */

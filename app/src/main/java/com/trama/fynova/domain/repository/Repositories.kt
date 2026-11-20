@@ -38,6 +38,9 @@ interface PaymentMethodRepository {
     fun observeAll(): Flow<List<PaymentMethod>>
     suspend fun save(method: PaymentMethod): Long
 
+    /** Devuelve el id del método con la misma clave que [template] y, si aún no existe, lo crea. */
+    suspend fun findOrCreate(template: PaymentMethod): Long
+
     /** Las suscripciones con ese método pasan a "sin método". */
     suspend fun delete(id: Long)
 }

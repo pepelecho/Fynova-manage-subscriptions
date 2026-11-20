@@ -57,8 +57,6 @@ abstract class FynovaDatabase : RoomDatabase() {
         object SeedCallback : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('PayPal', 'paypal')")
-                db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('Card', 'card')")
-                db.execSQL("INSERT INTO payment_methods (name, catalog_key) VALUES ('Bank transfer', 'bank_transfer')")
             }
         }
     }

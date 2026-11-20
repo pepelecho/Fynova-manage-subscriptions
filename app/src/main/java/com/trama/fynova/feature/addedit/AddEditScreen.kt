@@ -41,6 +41,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +68,8 @@ import com.trama.fynova.core.designsystem.components.LogoImage
 import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.components.PillSelector
 import com.trama.fynova.core.designsystem.CatalogCategory
+import com.trama.fynova.core.designsystem.CatalogPaymentMethod
+import com.trama.fynova.core.designsystem.PaymentMethodCatalog
 import com.trama.fynova.core.designsystem.components.PillDropdown
 import com.trama.fynova.core.designsystem.components.fynovaSwitchColors
 import com.trama.fynova.core.designsystem.label
@@ -105,6 +110,8 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
         onPeriod = vm::onPeriodChange,
         onStartDate = vm::onStartDateChange,
         onPaymentMethod = vm::onPaymentMethodChange,
+        onCatalogPaymentMethod = vm::onCatalogPaymentMethodPicked,
+        onRemoveLogo = vm::onLogoRemoved,
         onCategory = vm::onCategoryChange,
         onCatalogCategory = vm::onCatalogCategoryPicked,
         onNotes = vm::onNotesChange,
@@ -118,6 +125,13 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
     )
 }
 
+/** Opciones del desplegable de método de pago. */
+private sealed interface PaymentChoice {
+    data object None : PaymentChoice
+    data class Catalog(val entry: CatalogPaymentMethod) : PaymentChoice
+    data class Existing(val id: Long) : PaymentChoice
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditScreen(
@@ -129,6 +143,8 @@ fun AddEditScreen(
     onPeriod: (BillingPeriod) -> Unit,
     onStartDate: (LocalDate) -> Unit,
     onPaymentMethod: (Long?) -> Unit,
+    onCatalogPaymentMethod: (CatalogPaymentMethod) -> Unit,
+    onRemoveLogo: () -> Unit,
     onCategory: (Long?) -> Unit,
     onCatalogCategory: (CatalogCategory) -> Unit,
     onNotes: (String) -> Unit,
@@ -168,6 +184,7 @@ fun AddEditScreen(
         ) {
             // Logotipo + nombre
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box {
                 Box(
                     Modifier
                         .size(68.dp)
@@ -181,6 +198,21 @@ fun AddEditScreen(
                     } else {
                         Icon(FynovaIcons.Add, stringResource(R.string.cd_choose_logo), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
                     }
+                }
+                // Quitar la foto ya elegida: botón redondo en la esquina (zona táctil de 48 dp alrededor del círculo visible).
+                if (form.logoPath != null) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-14).dp).size(48.dp).clickable(onClick = onRemoveLogo).testTag("remove_logo_button"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier.size(26.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(FynovaIcons.Trash, stringResource(R.string.cd_remove_logo), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(15.dp))
+                        }
+                    }
+                }
                 }
                 FynovaTextField(
                     value = form.name,
@@ -246,10 +278,21 @@ fun AddEditScreen(
 
             FynovaCard {
                 FormRow(FynovaIcons.Card, stringResource(R.string.form_payment_method)) {
+                    // Los 17 métodos del catálogo (PayPal el primero en elegirse por defecto), y detrás los que ya existían pero no son del catálogo.
+                    val extras = state.paymentMethods.filter { PaymentMethodCatalog.find(it.key) == null }
                     PillDropdown(
                         selectedLabel = state.paymentMethods.firstOrNull { it.id == form.paymentMethodId }?.label() ?: noMethod,
-                        options = listOf(noMethod to null) + state.paymentMethods.map { it.label() to it.id },
-                        onSelect = onPaymentMethod,
+                        options = listOf<Pair<String, PaymentChoice>>(noMethod to PaymentChoice.None) +
+                            PaymentMethodCatalog.all.map { stringResource(it.nameRes) to PaymentChoice.Catalog(it) } +
+                            extras.map { it.label() to PaymentChoice.Existing(it.id) },
+                        onSelect = { choice ->
+                            when (choice) {
+                                PaymentChoice.None -> onPaymentMethod(null)
+                                is PaymentChoice.Catalog -> onCatalogPaymentMethod(choice.entry)
+                                is PaymentChoice.Existing -> onPaymentMethod(choice.id)
+                            }
+                        },
+                        modifier = Modifier.testTag("payment_method_dropdown"),
                     )
                 }
             }

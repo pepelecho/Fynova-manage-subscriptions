@@ -54,5 +54,8 @@ class RoomPaymentMethodRepository(private val dao: PaymentMethodDao) : PaymentMe
     override suspend fun save(method: PaymentMethod): Long =
         if (method.id == 0L) dao.insert(method.toEntity()) else method.id.also { dao.update(method.toEntity()) }
 
+    override suspend fun findOrCreate(template: PaymentMethod): Long =
+        template.key?.let { dao.findByKey(it)?.id } ?: dao.insert(template.copy(id = 0).toEntity())
+
     override suspend fun delete(id: Long) = dao.delete(id)
 }

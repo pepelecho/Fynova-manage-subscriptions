@@ -100,6 +100,9 @@ interface PaymentMethodDao {
     @Query("SELECT * FROM payment_methods ORDER BY id")
     fun observeAll(): Flow<List<PaymentMethodEntity>>
 
+    @Query("SELECT * FROM payment_methods WHERE catalog_key = :key LIMIT 1")
+    suspend fun findByKey(key: String): PaymentMethodEntity?
+
     @Insert
     suspend fun insert(entity: PaymentMethodEntity): Long
 

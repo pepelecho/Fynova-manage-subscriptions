@@ -285,6 +285,7 @@
     <string name="cd_edit">Modifier</string>
     <string name="cd_delete">Supprimer</string>
     <string name="cd_choose_logo">Choisir une image</string>
+    <string name="cd_remove_logo">Supprimer la photo</string>
     <string name="cd_back">Retour</string>
     <string name="cd_search">Rechercher</string>
     <string name="cd_filters">Filtres</string>
@@ -296,7 +297,6 @@
     <string name="cat_productivity">Productivité</string>
     <string name="cat_home">Maison</string>
     <string name="pm_card">Carte</string>
-    <string name="pm_bank_transfer">Virement</string>
 
     <!-- Export CSV -->
     <string name="answer_yes">Oui</string>
@@ -415,4 +415,21 @@
         <item quantity="one">%1$s : %2$d prélèvement</item>
         <item quantity="other">%1$s : %2$d prélèvements</item>
     </plurals>
+    <string name="pm_cash">Espèces</string>
+    <string name="pm_credit_card">Carte de crédit</string>
+    <string name="pm_debit_card">Carte de débit</string>
+    <string name="pm_paypal">PayPal</string>
+    <string name="pm_google_pay">Google Pay</string>
+    <string name="pm_apple_pay">Apple Pay</string>
+    <string name="pm_stripe">Stripe</string>
+    <string name="pm_bank_transfer">Virement bancaire</string>
+    <string name="pm_crypto">Crypto</string>
+    <string name="pm_mobile_payment">Paiement mobile</string>
+    <string name="pm_alipay">Alipay</string>
+    <string name="pm_wechat">WeChat</string>
+    <string name="pm_bizum">Bizum</string>
+    <string name="pm_sepa">SEPA</string>
+    <string name="pm_klarna">Klarna</string>
+    <string name="pm_venmo">Venmo</string>
+    <string name="pm_interac">Interac</string>
 </resources>

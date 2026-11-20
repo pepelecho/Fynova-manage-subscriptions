@@ -56,7 +56,7 @@ class DatabaseTest {
 
     @Test fun seedsPaymentMethodsAndLeavesCategoriesToTheCatalog() = runBlocking {
         assertTrue(cats.observeAll().first().isEmpty())
-        assertEquals(listOf("paypal", "card", "bank_transfer"), methods.observeAll().first().map { it.key })
+        assertEquals(listOf("paypal"), methods.observeAll().first().map { it.key }) // los demás se crean al elegirlos
     }
 
     private suspend fun catalogId(key: String) = with(CategoryCatalog) { cats.findOrCreate(CategoryCatalog.find(key)!!.toCategory()) }
@@ -69,6 +69,14 @@ class DatabaseTest {
         assertEquals("electricity", row.key)
         assertEquals("Electricity", row.name)
         assertEquals(2, cats.observeAll().first().size)
+    }
+
+    @Test fun paymentMethodsFromTheCatalogAreCreatedOnceAndFoundByKey() = runBlocking {
+        val bizum = with(com.trama.fynova.core.designsystem.PaymentMethodCatalog) { methods.findOrCreate(find("bizum")!!.toPaymentMethod()) }
+        assertEquals(bizum, with(com.trama.fynova.core.designsystem.PaymentMethodCatalog) { methods.findOrCreate(find("bizum")!!.toPaymentMethod()) })
+        val paypal = methods.observeAll().first().single { it.key == "paypal" }.id
+        assertEquals(paypal, with(com.trama.fynova.core.designsystem.PaymentMethodCatalog) { methods.findOrCreate(find("paypal")!!.toPaymentMethod()) })
+        assertEquals(listOf("paypal", "bizum"), methods.observeAll().first().map { it.key })
     }
 
     @Test fun savedSubscriptionIsReadBackWithHistory() = runBlocking {

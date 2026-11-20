@@ -301,6 +301,7 @@
     <string name="cd_edit">Edit</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_choose_logo">Choose image</string>
+    <string name="cd_remove_logo">Remove photo</string>
     <string name="cd_back">Back</string>
     <string name="cd_search">Search</string>
     <string name="cd_filters">Filters</string>
@@ -312,7 +313,6 @@
     <string name="cat_productivity">Productivity</string>
     <string name="cat_home">Home</string>
     <string name="pm_card">Card</string>
-    <string name="pm_bank_transfer">Bank transfer</string>
 
     <!-- CSV export -->
     <string name="answer_yes">Yes</string>
@@ -431,4 +431,21 @@
         <item quantity="one">%1$s: %2$d charge</item>
         <item quantity="other">%1$s: %2$d charges</item>
     </plurals>
+    <string name="pm_cash">Cash</string>
+    <string name="pm_credit_card">Credit card</string>
+    <string name="pm_debit_card">Debit card</string>
+    <string name="pm_paypal">PayPal</string>
+    <string name="pm_google_pay">Google Pay</string>
+    <string name="pm_apple_pay">Apple Pay</string>
+    <string name="pm_stripe">Stripe</string>
+    <string name="pm_bank_transfer">Bank transfer</string>
+    <string name="pm_crypto">Crypto</string>
+    <string name="pm_mobile_payment">Mobile payment</string>
+    <string name="pm_alipay">Alipay</string>
+    <string name="pm_wechat">WeChat</string>
+    <string name="pm_bizum">Bizum</string>
+    <string name="pm_sepa">SEPA</string>
+    <string name="pm_klarna">Klarna</string>
+    <string name="pm_venmo">Venmo</string>
+    <string name="pm_interac">Interac</string>
 </resources>
