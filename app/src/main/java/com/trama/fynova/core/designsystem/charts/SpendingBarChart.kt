@@ -39,7 +39,8 @@ import com.trama.fynova.core.designsystem.FynovaTheme
 import com.trama.fynova.core.util.MoneyFormatter
 import com.trama.fynova.domain.calc.AxisScale
 
-data class BarPoint(val label: String, val amountMinor: Long, val isCurrent: Boolean)
+/** [pendingMinor] es la parte de [amountMinor] que aún no se ha cobrado: se dibuja como franja superior de otro color. */
+data class BarPoint(val label: String, val amountMinor: Long, val isCurrent: Boolean, val pendingMinor: Long = 0)
 
 private val AxisWidth = 52.dp
 private val ChartHeight = 220.dp
@@ -66,6 +67,7 @@ fun SpendingBarChart(
     val grid = MaterialTheme.colorScheme.outline
     val textColor = FynovaTheme.colors.textSecondary
     val strongText = MaterialTheme.colorScheme.onSurface
+    val pendingColor = FynovaTheme.colors.pending
     val scale = remember(bars, currencyCode) {
         AxisScale.forMax(bars.maxOfOrNull { it.amountMinor } ?: 0L, MoneyFormatter.minorUnit(currencyCode))
     }
@@ -103,7 +105,7 @@ fun SpendingBarChart(
                 ) {
                     drawPlot(
                         measurer, bars, scale, currencyCode, selectedIndex,
-                        primary, barIdle, grid, textColor, labelStyle, axisStyle,
+                        primary, barIdle, grid, textColor, labelStyle, axisStyle, pendingColor,
                         ChartHeight.toPx(), TopPadding.toPx(), BottomLabelsHeight.toPx(),
                     )
                 }
@@ -125,7 +127,7 @@ private fun DrawScope.drawAxisLabels(
 
 private fun DrawScope.drawPlot(
     measurer: TextMeasurer, bars: List<BarPoint>, scale: AxisScale, currencyCode: String, selectedIndex: Int,
-    primary: Color, idle: Color, grid: Color, textColor: Color, labelStyle: TextStyle, axisStyle: TextStyle,
+    primary: Color, idle: Color, grid: Color, textColor: Color, labelStyle: TextStyle, axisStyle: TextStyle, pendingColor: Color,
     chartHeight: Float, topPad: Float, bottomLabels: Float,
 ) {
     val plotHeight = chartHeight - topPad
@@ -151,7 +153,23 @@ private fun DrawScope.drawPlot(
                     )
                 )
             }
-            drawPath(path, color)
+            if (bar.pendingMinor in 1 until bar.amountMinor) {
+                // Mes actual: franja superior (pendiente) sobre la parte ya cobrada, que va con la parte superior recta.
+                drawPath(path, pendingColor)
+                val paidH = plotHeight * (bar.amountMinor - bar.pendingMinor) / scale.topMinor
+                drawRect(color, Offset(cx - barWidth / 2, chartHeight - paidH), Size(barWidth, paidH))
+                val pendingH = h - paidH
+                if (pendingH >= 18.dp.toPx()) {
+                    val t = measurer.measure(MoneyFormatter.format(bar.pendingMinor, currencyCode), labelStyle.copy(fontSize = 10.sp, color = Color(0xFF1F2937)))
+                    if (t.size.width <= barWidth + 8.dp.toPx()) {
+                        drawText(t, topLeft = Offset(cx - t.size.width / 2f, chartHeight - h + (pendingH - t.size.height) / 2f))
+                    }
+                }
+            } else if (bar.pendingMinor > 0) {
+                drawPath(path, pendingColor) // todo el mes está pendiente
+            } else {
+                drawPath(path, color)
+            }
         }
         // Importe encima: siempre con pocas barras; con muchas, solo la destacada.
         if ((bars.size <= ALWAYS_LABEL_MAX_BARS || highlighted) && bar.amountMinor > 0) {

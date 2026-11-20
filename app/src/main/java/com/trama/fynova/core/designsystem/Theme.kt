@@ -22,6 +22,10 @@ data class FynovaColors(
     val textSecondary: Color,
     val positive: Color,
     val positiveContainer: Color,
+    /** Gastos pendientes de cobro (ámbar): etiquetas y franja de la barra del mes actual. */
+    val pending: Color,
+    val pendingContainer: Color,
+    val onPendingContainer: Color,
 )
 
 private val LightExtras = FynovaColors(
@@ -30,6 +34,9 @@ private val LightExtras = FynovaColors(
     textSecondary = P.TextSecondary,
     positive = P.Positive,
     positiveContainer = P.PositiveContainer,
+    pending = Color(0xFFF59E0B),
+    pendingContainer = Color(0xFFFEF0D0),
+    onPendingContainer = Color(0xFFB45309),
 )
 
 private val DarkExtras = FynovaColors(
@@ -38,6 +45,9 @@ private val DarkExtras = FynovaColors(
     textSecondary = P.DarkTextSecondary,
     positive = P.Positive,
     positiveContainer = Color(0xFF123524),
+    pending = Color(0xFFF59E0B),
+    pendingContainer = Color(0xFF3A2A0A),
+    onPendingContainer = Color(0xFFFBBF24),
 )
 
 /** Con el azul de Fynova se usan los valores exactos del diseño; con otro color se derivan de él. */

@@ -126,6 +126,12 @@
     <!-- Home -->
     <string name="home_vs_previous">%1$s vs. last month</string>
     <string name="home_annual_estimated">Estimated yearly spending</string>
+<string name="home_month_spend">Spending this month</string>
+    <string name="home_paid_amount">Paid: %1$s</string>
+    <string name="home_pending_amount">Pending: %1$s</string>
+    <string name="home_legend_paid">Paid</string>
+    <string name="home_legend_pending">Pending</string>
+    <string name="home_this_month">this month</string>
     <string name="home_active_subscriptions">Active subscriptions</string>
     <string name="home_tile_active">Active</string>
     <string name="home_tile_paused">Paused</string>

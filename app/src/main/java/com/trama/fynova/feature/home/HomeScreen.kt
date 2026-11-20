@@ -151,19 +151,18 @@ fun HomeScreen(
 private fun SummaryCard(state: HomeUiState) {
     FynovaCard {
         TwoColumn(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), secondWeight = 0.9f, first = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.subs_monthly_spend), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+                Text(stringResource(R.string.home_month_spend), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
                 Text(MoneyFormatter.format(state.monthlyMinor, state.currencyCode), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("monthly_total"))
-                state.deltaMinor?.let { delta ->
-                    val sign = if (delta > 0) "+" else if (delta < 0) "−" else ""
-                    val amount = MoneyFormatter.format(kotlin.math.abs(delta), state.currencyCode)
-                    Text(
-                        stringResource(R.string.home_vs_previous, "$sign$amount"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = FynovaTheme.colors.positive,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(FynovaTheme.colors.positiveContainer)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                // Lo ya cobrado (verde) y lo que falta por cobrar este mes (ámbar)
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusTag(
+                        stringResource(R.string.home_paid_amount, MoneyFormatter.format(state.paidMinor, state.currencyCode)),
+                        FynovaTheme.colors.positive, FynovaTheme.colors.positiveContainer, Modifier.testTag("paid_tag"),
+                    )
+                    StatusTag(
+                        stringResource(R.string.home_pending_amount, MoneyFormatter.format(state.pendingMinor, state.currencyCode)),
+                        FynovaTheme.colors.onPendingContainer, FynovaTheme.colors.pendingContainer, Modifier.testTag("pending_tag"),
                     )
                 }
             } }, second = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -183,6 +182,16 @@ private fun SummaryCard(state: HomeUiState) {
                 }
             } })
     }
+}
+
+@Composable
+private fun StatusTag(text: String, color: Color, container: Color, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = color,
+        modifier = modifier.clip(RoundedCornerShape(10.dp)).background(container).padding(horizontal = 10.dp, vertical = 5.dp),
+    )
 }
 
 @Composable
@@ -228,7 +237,7 @@ private fun Tile(
 @Composable
 private fun EvolutionCard(state: HomeUiState, onRange: (ChartRange) -> Unit) {
     val months = stringArrayResource(R.array.months_short)
-    val bars = state.bars.map { BarPoint(months[it.month.monthValue - 1], it.amountMinor, it.isCurrent) }
+    val bars = state.bars.map { BarPoint(months[it.month.monthValue - 1], it.amountMinor, it.isCurrent, it.pendingMinor) }
     var selected by remember(state.range, bars.size) { mutableIntStateOf(bars.indexOfFirst { it.isCurrent }.coerceAtLeast(0)) }
     FynovaCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -246,8 +255,23 @@ private fun EvolutionCard(state: HomeUiState, onRange: (ChartRange) -> Unit) {
                 )
             } else {
                 SpendingBarChart(bars, state.currencyCode, selected, { selected = it }, Modifier.testTag("evolution_chart"))
+                if (state.pendingMinor > 0) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        LegendDot(MaterialTheme.colorScheme.primary, stringResource(R.string.home_legend_paid))
+                        Spacer(Modifier.size(18.dp))
+                        LegendDot(FynovaTheme.colors.pending, stringResource(R.string.home_legend_pending))
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun LegendDot(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(12.dp).clip(RoundedCornerShape(4.dp)).background(color))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = FynovaTheme.colors.textSecondary)
     }
 }
 
@@ -286,7 +310,7 @@ private fun CategoriesCard(state: HomeUiState) {
                 CategoryDonut(
                     slices = state.categories.map { DonutSlice(Color(it.colorArgb), it.monthlyMinor) },
                     centerTitle = MoneyFormatter.format(state.monthlyMinor, state.currencyCode),
-                    centerSubtitle = stringResource(R.string.home_per_month),
+                    centerSubtitle = stringResource(R.string.home_this_month),
                 )
                 Column(Modifier.weight(1f)) {
                     state.categories.forEachIndexed { index, slice ->
@@ -304,7 +328,7 @@ private fun CategoriesCard(state: HomeUiState) {
                             Column(Modifier.weight(1f)) {
                                 Text(sliceName(slice), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                                 Text(
-                                    stringResource(R.string.home_amount_per_month, MoneyFormatter.format(slice.monthlyMinor, state.currencyCode)),
+                                    MoneyFormatter.format(slice.monthlyMinor, state.currencyCode),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = FynovaTheme.colors.textSecondary,
                                     maxLines = 1,

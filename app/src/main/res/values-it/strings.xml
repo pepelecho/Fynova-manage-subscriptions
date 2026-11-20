@@ -112,6 +112,12 @@
     <!-- Home -->
     <string name="home_vs_previous">%1$s rispetto al mese scorso</string>
     <string name="home_annual_estimated">Spesa annuale stimata</string>
+<string name="home_month_spend">Spesa del mese</string>
+    <string name="home_paid_amount">Pagato: %1$s</string>
+    <string name="home_pending_amount">In sospeso: %1$s</string>
+    <string name="home_legend_paid">Pagato</string>
+    <string name="home_legend_pending">In sospeso</string>
+    <string name="home_this_month">questo mese</string>
     <string name="home_active_subscriptions">Abbonamenti attivi</string>
     <string name="home_tile_active">Attivi</string>
     <string name="home_tile_paused">In pausa</string>

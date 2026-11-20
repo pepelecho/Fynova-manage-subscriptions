@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
-data class MonthBar(val month: YearMonth, val amountMinor: Long, val isCurrent: Boolean)
+data class MonthBar(val month: YearMonth, val amountMinor: Long, val isCurrent: Boolean, val pendingMinor: Long = 0)
 
 enum class SliceKind { CATEGORY, UNCATEGORIZED, OTHER }
 
@@ -41,8 +41,9 @@ data class HomeUiState(
     val hasAny: Boolean = false,
     val currencyCode: String = "EUR",
     val monthlyMinor: Long = 0,
-    /** Diferencia con el gasto mensual de hace un mes; null si no hay suscripciones. */
-    val deltaMinor: Long? = null,
+    /** Del [monthlyMinor] de este mes: lo ya cobrado y lo que falta por cobrar. */
+    val paidMinor: Long = 0,
+    val pendingMinor: Long = 0,
     val annualMinor: Long = 0,
     val activeCount: Int = 0,
     val pausedCount: Int = 0,
@@ -68,13 +69,13 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     ) { subs, categories, settings, selectedRange ->
         val today = LocalDate.now(container.clock)
         val current = YearMonth.from(today)
-        val monthly = SpendingCalculator.monthlyNormalized(subs, today)
-        val previous = SpendingCalculator.monthlyNormalized(subs, today.minusMonths(1))
+        val (paid, pending) = SpendingCalculator.paidAndPending(subs, current, today)
+        val monthly = paid + pending
 
         val months = ChartWindow.months(current, selectedRange, subs.minOfOrNull { YearMonth.from(it.startDate) })
-        val bars = months.map { MonthBar(it, SpendingCalculator.cashInMonth(subs, it), it == current) }
+        val bars = months.map { MonthBar(it, SpendingCalculator.cashInMonth(subs, it), it == current, if (it == current) pending else 0L) }
 
-        val breakdown = SpendingCalculator.categoryBreakdown(subs, today)
+        val breakdown = SpendingCalculator.categoryCash(subs, current)
         val raw = breakdown.map { entry ->
             val category = categories.firstOrNull { it.id == entry.categoryId }
             CategorySlice(
@@ -104,8 +105,9 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             hasAny = subs.isNotEmpty(),
             currencyCode = settings.currencyCode,
             monthlyMinor = monthly,
-            deltaMinor = if (subs.isEmpty()) null else monthly - previous,
-            annualMinor = SpendingCalculator.annualNormalized(subs, today),
+            paidMinor = paid,
+            pendingMinor = pending,
+            annualMinor = SpendingCalculator.cashInTwelveMonths(subs, current),
             activeCount = subs.count { it.statusOn(today) == SubscriptionStatus.ACTIVE },
             pausedCount = subs.count { it.statusOn(today) == SubscriptionStatus.PAUSED },
             range = selectedRange,

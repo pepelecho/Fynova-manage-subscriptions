@@ -38,6 +38,26 @@ object SpendingCalculator {
     fun cashInMonth(subs: List<Subscription>, month: YearMonth): Long =
         ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).sumOf { it.amountMinor }
 
+    /** Lo ya cobrado (hasta [today] incluido) y lo que queda por cobrar en [month], en céntimos. */
+    fun paidAndPending(subs: List<Subscription>, month: YearMonth, today: LocalDate): Pair<Long, Long> {
+        val charges = ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth())
+        val paid = charges.filter { it.date <= today }.sumOf { it.amountMinor }
+        return paid to (charges.sumOf { it.amountMinor } - paid)
+    }
+
+    /** Gasto de todo el [month] (cobrado y pendiente) por categoría, de mayor a menor. */
+    fun categoryCash(subs: List<Subscription>, month: YearMonth): List<CategoryAmount> {
+        val byId = subs.associateBy { it.id }
+        return ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth())
+            .groupBy { byId[it.subscriptionId]?.categoryId }
+            .map { (categoryId, group) -> CategoryAmount(categoryId, group.sumOf { it.amountMinor }) }
+            .sortedByDescending { it.monthlyMinor }
+    }
+
+    /** Todo lo que se cobra en los doce meses que empiezan en [from] (mensual, trimestral, anual…), en céntimos. */
+    fun cashInTwelveMonths(subs: List<Subscription>, from: YearMonth): Long =
+        ChargeScheduler.chargesBetween(subs, from.atDay(1), from.plusMonths(11).atEndOfMonth()).sumOf { it.amountMinor }
+
     fun cashByMonth(subs: List<Subscription>, months: List<YearMonth>): List<MonthlyTotal> =
         months.map { MonthlyTotal(it, cashInMonth(subs, it)) }
 
