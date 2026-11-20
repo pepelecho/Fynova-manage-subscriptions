@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,15 @@ ksp {
     // Esquemas de Room versionados en git: base para escribir migraciones.
     arg("room.schemaLocation", "$projectDir/schemas")
 }
+
+// Clave de firma: si existe `keystore.properties` en la raíz del proyecto (NO va a Git, ver .gitignore) se firman con ella
+// tanto la versión release como la de desarrollo. Así ambas llevan la misma firma y una se puede instalar sobre la otra.
+// Sin ese archivo, se usa la clave de depuración de Android Studio. Copia `keystore.properties.example` y rellénalo.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.trama.fynova"
@@ -27,8 +38,21 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("fynova") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        if (hasReleaseKey) debug { signingConfig = signingConfigs.getByName("fynova") }
         release {
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("fynova")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
