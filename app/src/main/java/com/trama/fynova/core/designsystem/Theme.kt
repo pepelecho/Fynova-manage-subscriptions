@@ -34,9 +34,9 @@ private val LightExtras = FynovaColors(
     textSecondary = P.TextSecondary,
     positive = P.Positive,
     positiveContainer = P.PositiveContainer,
-    pending = Color(0xFFF59E0B),
-    pendingContainer = Color(0xFFFEF0D0),
-    onPendingContainer = Color(0xFFB45309),
+    pending = Color(0xFF8B5CF6),
+    pendingContainer = Color(0xFFEDE5FD),
+    onPendingContainer = Color(0xFF6D28D9),
 )
 
 private val DarkExtras = FynovaColors(
@@ -45,9 +45,9 @@ private val DarkExtras = FynovaColors(
     textSecondary = P.DarkTextSecondary,
     positive = P.Positive,
     positiveContainer = Color(0xFF123524),
-    pending = Color(0xFFF59E0B),
-    pendingContainer = Color(0xFF3A2A0A),
-    onPendingContainer = Color(0xFFFBBF24),
+    pending = Color(0xFF8B5CF6),
+    pendingContainer = Color(0xFF2A1F4D),
+    onPendingContainer = Color(0xFFC4B5FD),
 )
 
 /** Con el azul de Fynova se usan los valores exactos del diseño; con otro color se derivan de él. */

@@ -32,6 +32,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -116,8 +119,21 @@ fun CalendarScreen(
             leading = { HeaderLogo() },
         )
         if (!state.loaded) return@Column
+        // Al pulsar una barra de la tira, el calendario cambia de mes y lo de encima puede crecer o encogerse (5 o 6 semanas, atajo
+        // «Hoy»): se corrige el desplazamiento para que la tira se quede donde está bajo el dedo.
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        var stripAnchor by remember { mutableStateOf<Int?>(null) }
+        fun stripOffset() = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "strip" }?.offset
+        LaunchedEffect(state.month) {
+            val before = stripAnchor ?: return@LaunchedEffect
+            stripAnchor = null
+            androidx.compose.runtime.withFrameNanos { }
+            val after = stripOffset() ?: return@LaunchedEffect
+            if (after != before) listState.scrollBy((after - before).toFloat())
+        }
         LazyColumn(
             Modifier.fillMaxHeight().contentWidth().testTag("calendar_list"),
+            state = listState,
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -134,7 +150,7 @@ fun CalendarScreen(
             item { MonthSummary(state) }
             if (state.mode == CalendarMode.CALENDAR) {
                 item { MonthGrid(state, { date, hasCharges -> onSelectDay(date); if (hasCharges) dialogDate = date }, onPrevious, onNext) }
-                item { MonthStrip(state, onMonth) }
+                item(key = "strip") { MonthStrip(state) { month -> stripAnchor = stripOffset(); onMonth(month) } }
                 item {
                     UpcomingCard(state, onOpenSubscription, onShowAll = { onToday(); onMode(CalendarMode.LIST) })
                 }
@@ -356,11 +372,10 @@ private fun MiniAvatars(charges: List<ChargeRow>, ringColor: androidx.compose.ui
             SubscriptionAvatar(row.name, row.logoPath, Modifier.border(1.5.dp, ringColor, CircleShape), size = size, circular = true)
         }
         if (charges.size > 2) {
-            Box(
-                Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant).border(1.5.dp, ringColor, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("+${charges.size - 2}", color = androidx.compose.ui.graphics.Color.White, style = centeredLabelStyle(8.sp, FontWeight.Bold), maxLines = 1)
+            // Gris claro uniforme y sin borde; algo separado del icono anterior para que no se mezclen
+            val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+            Box(Modifier.padding(start = 6.dp).size(size).clip(CircleShape).background(if (dark) Color(0xFF3B4663) else Color(0xFFE2E8F0)), contentAlignment = Alignment.Center) {
+                Text("+${charges.size - 2}", color = if (dark) Color(0xFFE2E8F0) else Color(0xFF475569), style = centeredLabelStyle(8.sp, FontWeight.Bold), maxLines = 1)
             }
         }
     }

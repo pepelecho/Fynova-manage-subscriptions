@@ -160,7 +160,7 @@ private fun DrawScope.drawPlot(
                 drawRect(color, Offset(cx - barWidth / 2, chartHeight - paidH), Size(barWidth, paidH))
                 val pendingH = h - paidH
                 if (pendingH >= 18.dp.toPx()) {
-                    val t = measurer.measure(MoneyFormatter.format(bar.pendingMinor, currencyCode), labelStyle.copy(fontSize = 10.sp, color = Color(0xFF1F2937)))
+                    val t = measurer.measure(MoneyFormatter.format(bar.pendingMinor, currencyCode), labelStyle.copy(fontSize = 10.sp, color = Color.White))
                     if (t.size.width <= barWidth + 8.dp.toPx()) {
                         drawText(t, topLeft = Offset(cx - t.size.width / 2f, chartHeight - h + (pendingH - t.size.height) / 2f))
                     }

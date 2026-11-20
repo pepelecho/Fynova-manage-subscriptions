@@ -92,6 +92,23 @@ class CalendarFlowTest {
         rule.onNode(hasTestTag("month_summary") and !hasText("Este mes", substring = true)).assertExists()
     }
 
+    @Test fun tappingAMonthBarDoesNotMoveTheStripOnScreen() {
+        openCalendar()
+        rule.onNodeWithTag("calendar_list").performScrollToNode(hasTestTag("month_strip"))
+        rule.waitForIdle()
+        fun top() = rule.onNodeWithTag("month_strip").fetchSemanticsNode().boundsInRoot.top
+        val start = top()
+        val tops = mutableListOf(start)
+        for (back in 1L..3L) {
+            rule.onNodeWithTag("strip_${java.time.YearMonth.now().minusMonths(back)}").performClick()
+            rule.waitForIdle()
+            Thread.sleep(300)
+            rule.waitForIdle()
+            tops += top()
+        }
+        org.junit.Assert.assertTrue("La tira se movió: $tops", tops.all { kotlin.math.abs(it - start) < 2f })
+    }
+
     @Test fun tappingADayWithoutChargesDoesNotOpenTheDialog() {
         openCalendar()
         // Un día del mes actual sin cobro (el cobro cae en el día de hoy).
