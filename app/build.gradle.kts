@@ -35,7 +35,7 @@ android {
         versionCode = 1
         versionName = "0.0.1"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.trama.fynova.SilentTestRunner"
     }
 
     signingConfigs {

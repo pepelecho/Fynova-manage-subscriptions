@@ -73,7 +73,9 @@ class AccessibilityTest {
             // de la hoja) se ve recortada en una franja de menos de 100 px y la comprobación no encuentra su texto, que está en la
             // parte oculta; esas filas sí tienen etiqueta.
             val box = Regex("""\[(\d+),(\d+)\]\[(\d+),(\d+)\]""").find(message)?.groupValues?.drop(1)?.map { it.toInt() }
-            val clippedSliver = message.contains("SpeakableTextPresentCheck") && box != null && box[3] - box[1] < 100
+            val screenHeight = rule.activity.window.decorView.height
+            // Franja recortada, o elemento de una lista que queda medio oculto bajo la barra inferior (último 15 % de la pantalla)
+            val clippedSliver = message.contains("SpeakableTextPresentCheck") && box != null && (box[3] - box[1] < 100 || box[3] > screenHeight * 0.85)
             if (!clippedSliver) findings += "[$screen] ${e::class.simpleName}: $text" + if (near.isNotEmpty()) " ↳ cerca: ${near.joinToString(" ; ")}" else ""
             // Las comprobaciones se hacen antes de la acción: si falla, la acción no llega a ejecutarse. Se repite sin ellas para seguir recorriendo la app.
             rule.disableAccessibilityChecks()

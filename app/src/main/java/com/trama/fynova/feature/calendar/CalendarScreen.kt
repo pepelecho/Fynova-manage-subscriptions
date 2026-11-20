@@ -35,6 +35,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
@@ -103,6 +107,8 @@ fun CalendarScreen(
     onOpenSubscription: (Long) -> Unit,
 ) {
     var pickerOpen by remember { mutableStateOf(false) }
+    // Día cuyo detalle se muestra en un diálogo flotante (solo se abre en días con cobros).
+    var dialogDate by remember { mutableStateOf<LocalDate?>(null) }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         FynovaHeader(
             title = stringResource(R.string.nav_calendar),
@@ -126,8 +132,7 @@ fun CalendarScreen(
             }
             item { MonthSummary(state) }
             if (state.mode == CalendarMode.CALENDAR) {
-                item { MonthGrid(state, onSelectDay, onPrevious, onNext) }
-                state.selectedDate?.let { date -> item { DayDetail(date, state, onOpenSubscription) } }
+                item { MonthGrid(state, { date, hasCharges -> onSelectDay(date); if (hasCharges) dialogDate = date }, onPrevious, onNext) }
                 item { MonthStrip(state, onMonth) }
                 item {
                     UpcomingCard(state, onOpenSubscription, onShowAll = { onToday(); onMode(CalendarMode.LIST) })
@@ -136,6 +141,15 @@ fun CalendarScreen(
                 monthList(state, onOpenSubscription)
             }
         }
+    }
+    dialogDate?.let { date ->
+        DayDialog(
+            date = date,
+            charges = state.monthCharges.filter { it.date == date },
+            currencyCode = state.currencyCode,
+            onOpenSubscription = { id -> dialogDate = null; onOpenSubscription(id) },
+            onDismiss = { dialogDate = null },
+        )
     }
     if (pickerOpen) MonthPickerDialog(state.month, onPick = { onMonth(it); pickerOpen = false }, onDismiss = { pickerOpen = false })
 }
@@ -262,7 +276,7 @@ private fun MonthPickerDialog(current: YearMonth, onPick: (YearMonth) -> Unit, o
 // --- Cuadrícula del mes -----------------------------------------------------------------------
 
 @Composable
-private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit) {
+private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate, Boolean) -> Unit, onPrevious: () -> Unit, onNext: () -> Unit) {
     val narrow = stringArrayResource(R.array.weekdays_narrow)
     Column(
         Modifier.testTag("month_grid").pointerInput(Unit) {
@@ -290,7 +304,7 @@ private fun MonthGrid(state: CalendarUiState, onSelectDay: (LocalDate) -> Unit, 
         state.weeks.forEach { week ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 week.forEach { cell ->
-                    if (cell == null) Spacer(Modifier.weight(1f)) else DayCellView(cell, cell.date == state.selectedDate, Modifier.weight(1f)) { onSelectDay(cell.date) }
+                    if (cell == null) Spacer(Modifier.weight(1f)) else DayCellView(cell, cell.date == state.selectedDate, Modifier.weight(1f)) { onSelectDay(cell.date, cell.chargeCount > 0) }
                 }
             }
         }
@@ -307,7 +321,7 @@ private fun DayCellView(cell: DayCell, selected: Boolean, modifier: Modifier, on
     val textColor = if (cell.isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     Box(
         modifier
-            .aspectRatio(0.9f)
+            .aspectRatio(0.8f)
             .clip(shape)
             .background(background)
             .then(if (selected && !cell.isToday) Modifier.border(BorderStroke(2.dp, primary), shape) else Modifier)
@@ -317,35 +331,71 @@ private fun DayCellView(cell: DayCell, selected: Boolean, modifier: Modifier, on
                 this.selected = selected
             }
             .testTag("day_${cell.date}"),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Text("${cell.date.dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = textColor, modifier = Modifier.align(Alignment.Center))
-        if (cell.chargeCount > 0) {
-            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                repeat(minOf(cell.chargeCount, 3)) {
-                    Box(Modifier.size(5.dp).background(if (cell.isToday) textColor else primary, CircleShape))
-                }
-            }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 7.dp)) {
+            Text("${cell.date.dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = textColor)
+            Spacer(Modifier.height(5.dp))
+            MiniAvatars(cell.charges, ringColor = background)
         }
     }
 }
 
 // --- Detalle del día --------------------------------------------------------------------------
 
+/**
+ * Iconos en miniatura (redondos) de las suscripciones que cobran ese día, bajo el número. Con una o dos se ven todas;
+ * con tres o más, las dos primeras y un círculo «+N» con las que faltan. Se solapan un poco para caber en la celda.
+ */
 @Composable
-private fun DayDetail(date: LocalDate, state: CalendarUiState, onOpenSubscription: (Long) -> Unit) {
-    FynovaCard(Modifier.testTag("day_detail")) {
-        Column(Modifier.padding(vertical = 14.dp)) {
-            Text(dayTitle(date), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            if (state.dayCharges.isEmpty()) {
+private fun MiniAvatars(charges: List<ChargeRow>, ringColor: androidx.compose.ui.graphics.Color) {
+    val size = 18.dp
+    Row(Modifier.height(size), horizontalArrangement = Arrangement.spacedBy((-5).dp), verticalAlignment = Alignment.CenterVertically) {
+        charges.take(2).forEach { row ->
+            SubscriptionAvatar(row.name, row.logoPath, Modifier.border(1.5.dp, ringColor, CircleShape), size = size, circular = true)
+        }
+        if (charges.size > 2) {
+            Box(
+                Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant).border(1.5.dp, ringColor, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("+${charges.size - 2}", color = androidx.compose.ui.graphics.Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
+    }
+}
+
+// --- Diálogo flotante del día -----------------------------------------------------------------
+
+/** Detalle de un día: fondo oscuro translúcido y un cuadro blanco flotante con todas las suscripciones (con desplazamiento). */
+@Composable
+private fun DayDialog(
+    date: LocalDate,
+    charges: List<ChargeRow>,
+    currencyCode: String,
+    onOpenSubscription: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().testTag("day_dialog")) {
+            Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
                 Text(
-                    stringResource(R.string.calendar_day_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FynovaTheme.colors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    dayTitle(date),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
                 )
-            } else {
-                state.dayCharges.forEach { ChargeLine(it, state.currencyCode) { onOpenSubscription(it.subscriptionId) } }
+                Text(
+                    MoneyFormatter.format(charges.sumOf { it.amountMinor }, currencyCode),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                )
+                LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 6.dp).testTag("day_dialog_list")) {
+                    items(charges, key = { "${it.subscriptionId}:${it.date}" }) { row -> ChargeLine(row, currencyCode) { onOpenSubscription(row.subscriptionId) } }
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 8.dp).testTag("day_dialog_close")) {
+                    Text(stringResource(R.string.calendar_pick_close))
+                }
             }
         }
     }
@@ -380,10 +430,19 @@ private fun ChargeLine(row: ChargeRow, currencyCode: String, onClick: () -> Unit
 private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
     val months = stringArrayResource(R.array.months_short)
     val maxAmount = state.strip.maxOfOrNull { it.amountMinor }?.coerceAtLeast(1L) ?: 1L
-    Row(Modifier.fillMaxWidth().testTag("month_strip"), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-        state.strip.forEach { item ->
+    // Se desliza por su cuenta (no sigue al calendario); solo al pulsar un mes, el calendario se mueve a él.
+    // Empieza con el mes de hoy hacia la mitad.
+    val todayIndex = remember(state.strip.size) { state.strip.indexOfFirst { it.month == YearMonth.now() }.coerceAtLeast(0) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (todayIndex - 3).coerceAtLeast(0))
+    androidx.compose.foundation.lazy.LazyRow(
+        Modifier.fillMaxWidth().testTag("month_strip"),
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        items(state.strip, key = { it.month.toString() }) { item ->
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { onMonth(item.month) },
+                Modifier.width(MonthBarWidth).clip(RoundedCornerShape(14.dp)).clickable { onMonth(item.month) }.testTag("strip_${item.month}"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -411,15 +470,20 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                         modifier = Modifier.padding(bottom = 14.dp),
                     )
                 }
+                // Con el año si no es el actual, para no perderse al deslizar por varios años
+                val label = months[item.month.monthValue - 1] + if (item.month.year != YearMonth.now().year) " ${item.month.year % 100}" else ""
                 Text(
-                    months[item.month.monthValue - 1],
+                    label,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (item.isSelected) MaterialTheme.colorScheme.primary else FynovaTheme.colors.textSecondary,
+                    maxLines = 1,
                 )
             }
         }
     }
 }
+
+private val MonthBarWidth = 54.dp
 
 private fun deltaText(delta: Long, currencyCode: String): String = when {
     delta > 0 -> "+" + MoneyFormatter.formatWhole(delta, currencyCode)

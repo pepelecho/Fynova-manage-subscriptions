@@ -20,7 +20,9 @@ import java.time.YearMonth
 
 enum class CalendarMode { CALENDAR, LIST }
 
-data class DayCell(val date: LocalDate, val chargeCount: Int, val isToday: Boolean)
+data class DayCell(val date: LocalDate, val charges: List<ChargeRow>, val isToday: Boolean) {
+    val chargeCount: Int get() = charges.size
+}
 
 data class ChargeRow(
     val date: LocalDate,
@@ -31,7 +33,7 @@ data class ChargeRow(
     val amountMinor: Long,
 )
 
-/** Un mes de la tira inferior, con su variación respecto al mes anterior. */
+/** Un mes de la tira inferior, con su variación respecto al mes anterior ([isSelected] = el que muestra el calendario). */
 data class StripMonth(val month: YearMonth, val amountMinor: Long, val deltaMinor: Long, val isSelected: Boolean)
 
 data class CalendarUiState(
@@ -71,11 +73,12 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
         }
 
         val monthCharges = ChargeScheduler.chargesBetween(subs, shownMonth.atDay(1), shownMonth.atEndOfMonth()).mapNotNull(::rowOf)
-        val perDay = monthCharges.groupingBy { it.date }.eachCount()
+        val perDay = monthCharges.groupBy { it.date }
         val weeks = CalendarGrid.weeks(shownMonth, settings.firstDayOfWeek).map { week ->
-            week.map { date -> date?.let { DayCell(it, perDay[it] ?: 0, it == now) } }
+            week.map { date -> date?.let { DayCell(it, perDay[it].orEmpty(), it == now) } }
         }
-        val strip = (-3L..3L).map { shownMonth.plusMonths(it) }.map { m ->
+        // La tira de barras cubre 2 años a cada lado de hoy y se desliza por su cuenta: no depende del mes que se vea en el calendario.
+        val strip = (-24L..24L).map { YearMonth.from(now).plusMonths(it) }.map { m ->
             val amount = SpendingCalculator.cashInMonth(subs, m)
             StripMonth(m, amount, amount - SpendingCalculator.cashInMonth(subs, m.minusMonths(1)), m == shownMonth)
         }

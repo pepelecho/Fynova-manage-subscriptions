@@ -3,6 +3,7 @@ package com.trama.fynova
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -56,18 +57,47 @@ class CalendarFlowTest {
         rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
         rule.onNodeWithTag("month_summary").assertTextContains("1 suscripción", substring = true)
         rule.onNodeWithTag("month_summary").assertTextContains("13,99", substring = true)
-        rule.onNodeWithTag("calendar_list").performScrollToNode(hasTestTag("day_detail"))
-        rule.onNodeWithTag("day_detail").assertIsDisplayed()
-        rule.onNodeWithText("Netflix").assertIsDisplayed()
+        // Al pulsar un día con cobros se abre un cuadro flotante con sus suscripciones
+        rule.onNodeWithTag("day_$today").performClick()
+        rule.onNodeWithTag("day_dialog").assertIsDisplayed()
+        rule.onNode(hasText("Netflix") and hasAnyAncestor(hasTestTag("day_dialog"))).assertIsDisplayed()
+        rule.onNodeWithTag("day_dialog_close").performClick()
+        rule.onAllNodesWithTag("day_dialog").assertCountEquals(0)
     }
 
-    @Test fun tappingADayWithoutChargesShowsEmptyMessage() {
+    @Test fun cellsShowMiniIconsAndAPlusCircleWithThreeOrMore() {
+        runBlocking {
+            val start = today.minusMonths(2)
+            container.subscriptions.save(Subscription(0, "Spotify", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 1099))))
+            container.subscriptions.save(Subscription(0, "Disney", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 899))))
+            container.subscriptions.save(Subscription(0, "Gimnasio", null, start, BillingPeriod.MONTHLY, listOf(PricePoint(start, 3000))))
+        }
+        openCalendar()
+        // 4 cobros hoy: se ven dos iconos y un círculo «+2»
+        rule.onNode(hasText("+2") and hasAnyAncestor(hasTestTag("day_$today")), useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("day_$today").performClick()
+        rule.onNodeWithTag("day_dialog").assertIsDisplayed()
+        rule.onAllNodesWithTag("charge_line").assertCountEquals(4) // todas, también las que no caben en la celda
+    }
+
+    @Test fun monthBarsScrollOnTheirOwnAndOnlyTappingOneMovesTheCalendar() {
+        openCalendar()
+        rule.onNodeWithTag("calendar_list").performScrollToNode(hasTestTag("month_strip"))
+        // Deslizar las barras hasta un mes lejano no cambia el mes del calendario
+        val far = java.time.YearMonth.from(today).plusMonths(20)
+        rule.onNodeWithTag("month_strip").performScrollToNode(hasTestTag("strip_$far"))
+        rule.onNodeWithTag("month_summary").assertTextContains("Este mes", substring = true)
+        // Pulsar una barra sí mueve el calendario a ese mes
+        rule.onNodeWithTag("strip_$far").performClick()
+        rule.onNode(hasTestTag("month_summary") and !hasText("Este mes", substring = true)).assertExists()
+    }
+
+    @Test fun tappingADayWithoutChargesDoesNotOpenTheDialog() {
         openCalendar()
         // Un día del mes actual sin cobro (el cobro cae en el día de hoy).
         val empty = if (today.dayOfMonth == 1) today.plusDays(1) else today.withDayOfMonth(1)
         rule.onNodeWithTag("day_$empty").performClick()
-        rule.onNodeWithTag("calendar_list").performScrollToNode(hasText("Sin cobros este día"))
-        rule.onNodeWithText("Sin cobros este día").assertIsDisplayed()
+        rule.onAllNodesWithTag("day_dialog").assertCountEquals(0)
     }
 
     @Test fun monthNavigationAndListMode() {

@@ -3,6 +3,7 @@ package com.trama.fynova.core.designsystem.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +24,11 @@ private val AvatarColors = listOf(
 
 /** Imagen propia de la suscripción o, si no hay, su inicial sobre un color estable según el nombre. */
 @Composable
-fun SubscriptionAvatar(name: String, logoPath: String?, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+fun SubscriptionAvatar(name: String, logoPath: String?, modifier: Modifier = Modifier, size: Dp = 48.dp, circular: Boolean = false) {
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.28f))
+            .clip(if (circular) CircleShape else RoundedCornerShape(size * 0.28f))
             .background(AvatarColors[abs(name.trim().lowercase().hashCode()) % AvatarColors.size]),
         contentAlignment = Alignment.Center,
     ) {

@@ -32,6 +32,15 @@ class ReminderNotifier(private val context: Context) {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        if (silentForTests) {
+            // El canal silencioso solo existe mientras corren las pruebas automáticas; el usuario nunca lo ve.
+            manager.createNotificationChannel(
+                NotificationChannel(SILENT_CHANNEL_ID, "tests", NotificationManager.IMPORTANCE_MIN).apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                },
+            )
+        }
         reminders.forEach { reminder ->
             val days = ChronoUnit.DAYS.between(today, reminder.chargeDate).toInt()
             val title = when (days) {
@@ -44,7 +53,7 @@ class ReminderNotifier(private val context: Context) {
                 MoneyFormatter.format(reminder.amountMinor, currencyCode, locale),
                 DateFormats.short(reminder.chargeDate, locale),
             )
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            val notification = NotificationCompat.Builder(context, if (silentForTests) SILENT_CHANNEL_ID else CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_fynova)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -59,6 +68,13 @@ class ReminderNotifier(private val context: Context) {
     }
 
     companion object {
+        /**
+         * Solo para las pruebas automáticas en el móvil: los avisos se publican en un canal sin sonido ni vibración ni aviso
+         * emergente, para que las pruebas no suenen en el teléfono del desarrollador. En la app normal siempre es false.
+         */
+        @Volatile var silentForTests: Boolean = false
+        const val SILENT_CHANNEL_ID = "reminders_silent_tests"
+
         /** El sonido de un canal no se puede cambiar una vez creado: al quitar el tono propio se creó un canal nuevo con el sonido por defecto. */
         const val CHANNEL_ID = "reminders_v7"
         private val OLD_CHANNEL_IDS = listOf("reminders", "reminders_v2", "reminders_v3", "reminders_v4", "reminders_v5", "reminders_v6")
