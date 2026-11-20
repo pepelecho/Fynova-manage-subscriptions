@@ -71,7 +71,7 @@
     <string name="status_canceled">Gekündigt</string>
 
     <!-- Meine Abos -->
-    <string name="subs_monthly_spend">Monatliche Ausgaben</string>
+    <string name="subs_monthly_spend">Diesen Monat ausgegeben</string>
     <string name="subs_annual_spend">Jährliche Ausgaben</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d Abo</item>
@@ -112,7 +112,7 @@
     <!-- Start -->
     <string name="home_vs_previous">%1$s ggü. Vormonat</string>
     <string name="home_annual_estimated">Geschätzte Jahresausgaben</string>
-<string name="home_month_spend">Ausgaben im Monat</string>
+<string name="home_month_spend">Monatliche Gesamtausgaben</string>
     <string name="home_paid_amount">Bezahlt: %1$s</string>
     <string name="home_pending_amount">Offen: %1$s</string>
     <string name="home_legend_paid">Bezahlt</string>

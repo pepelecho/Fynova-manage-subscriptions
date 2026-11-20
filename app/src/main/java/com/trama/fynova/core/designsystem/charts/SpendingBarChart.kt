@@ -159,10 +159,14 @@ private fun DrawScope.drawPlot(
                 val paidH = plotHeight * (bar.amountMinor - bar.pendingMinor) / scale.topMinor
                 drawRect(color, Offset(cx - barWidth / 2, chartHeight - paidH), Size(barWidth, paidH))
                 val pendingH = h - paidH
-                if (pendingH >= 18.dp.toPx()) {
-                    val t = measurer.measure(MoneyFormatter.format(bar.pendingMinor, currencyCode), labelStyle.copy(fontSize = 10.sp, color = Color.White))
-                    if (t.size.width <= barWidth + 8.dp.toPx()) {
+                // Importe pendiente dentro de la franja: solo si cabe entera (en ancho y alto); si no, se reduce la letra y, si sigue sin
+                // caber, no se dibuja (el importe ya está en la etiqueta «Pendiente» de arriba). Así nunca queda cortado por los bordes.
+                val pendingText = MoneyFormatter.format(bar.pendingMinor, currencyCode)
+                for (size in listOf(10.sp, 9.sp, 8.sp)) {
+                    val t = measurer.measure(pendingText, labelStyle.copy(fontSize = size, color = Color.White))
+                    if (t.size.width <= barWidth - 4.dp.toPx() && t.size.height + 4.dp.toPx() <= pendingH) {
                         drawText(t, topLeft = Offset(cx - t.size.width / 2f, chartHeight - h + (pendingH - t.size.height) / 2f))
+                        break
                     }
                 }
             } else if (bar.pendingMinor > 0) {

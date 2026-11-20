@@ -85,7 +85,7 @@
     <string name="status_canceled">Canceled</string>
 
     <!-- My subscriptions -->
-    <string name="subs_monthly_spend">Monthly spending</string>
+    <string name="subs_monthly_spend">Spent this month</string>
     <string name="subs_annual_spend">Yearly spending</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d subscription</item>
@@ -126,7 +126,7 @@
     <!-- Home -->
     <string name="home_vs_previous">%1$s vs. last month</string>
     <string name="home_annual_estimated">Estimated yearly spending</string>
-<string name="home_month_spend">Spending this month</string>
+<string name="home_month_spend">Total monthly spending</string>
     <string name="home_paid_amount">Paid: %1$s</string>
     <string name="home_pending_amount">Pending: %1$s</string>
     <string name="home_legend_paid">Paid</string>

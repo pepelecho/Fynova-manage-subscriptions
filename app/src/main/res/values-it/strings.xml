@@ -71,7 +71,7 @@
     <string name="status_canceled">Annullato</string>
 
     <!-- I miei abbonamenti -->
-    <string name="subs_monthly_spend">Spesa mensile</string>
+    <string name="subs_monthly_spend">Speso questo mese</string>
     <string name="subs_annual_spend">Spesa annuale</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d abbonamento</item>
@@ -112,7 +112,7 @@
     <!-- Home -->
     <string name="home_vs_previous">%1$s rispetto al mese scorso</string>
     <string name="home_annual_estimated">Spesa annuale stimata</string>
-<string name="home_month_spend">Spesa del mese</string>
+<string name="home_month_spend">Spesa mensile totale</string>
     <string name="home_paid_amount">Pagato: %1$s</string>
     <string name="home_pending_amount">In sospeso: %1$s</string>
     <string name="home_legend_paid">Pagato</string>

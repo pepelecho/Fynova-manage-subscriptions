@@ -167,7 +167,7 @@ private fun SummaryCard(state: SubscriptionsUiState) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(FynovaIcons.Calendar, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Column {
-                        Text(stringResource(R.string.subs_annual_spend), style = MaterialTheme.typography.labelMedium, color = FynovaTheme.colors.textSecondary)
+                        Text(stringResource(R.string.home_annual_estimated), style = MaterialTheme.typography.labelMedium, color = FynovaTheme.colors.textSecondary)
                         Text(
                             MoneyFormatter.format(state.annualMinor, state.currencyCode),
                             style = MaterialTheme.typography.titleMedium,

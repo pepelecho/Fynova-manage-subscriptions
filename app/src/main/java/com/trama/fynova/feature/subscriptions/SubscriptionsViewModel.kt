@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 
 enum class SubscriptionSort { NEXT_CHARGE, NAME_ASC, NAME_DESC, PRICE_ASC, PRICE_DESC }
 
@@ -76,8 +77,9 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
             filter = f,
             query = q,
             sort = s,
-            monthlyMinor = SpendingCalculator.monthlyNormalized(subs, today),
-            annualMinor = SpendingCalculator.annualNormalized(subs, today),
+            // Lo ya pagado este mes y el total estimado de los próximos doce meses (igual que en Inicio)
+            monthlyMinor = SpendingCalculator.paidAndPending(subs, YearMonth.from(today), today).first,
+            annualMinor = SpendingCalculator.cashInTwelveMonths(subs, YearMonth.from(today)),
             activeCount = counts.getValue(StatusFilter.ACTIVE),
             currencyCode = settings.currencyCode,
             hasAny = all.isNotEmpty(),

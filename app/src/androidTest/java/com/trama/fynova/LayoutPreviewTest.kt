@@ -55,6 +55,9 @@ class LayoutPreviewTest {
         container.subscriptions.save(sub("Netflix", 1399, BillingPeriod.MONTHLY))
         container.subscriptions.save(sub("Spotify", 1099, BillingPeriod.MONTHLY))
         container.subscriptions.save(sub("Google One", 2999, BillingPeriod.YEARLY))
+        // Un cobro que aún no ha llegado este mes (aparece como «pendiente» en Inicio)
+        val later = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()).minusMonths(2)
+        container.subscriptions.save(Subscription(0, "Gimnasio", null, later, BillingPeriod.MONTHLY, listOf(PricePoint(later, 3500))))
         container.subscriptions.save(sub("Disney+", 899, BillingPeriod.MONTHLY, listOf(StatusChange(LocalDate.now().minusDays(10), SubscriptionStatus.PAUSED))))
         Unit
     }
