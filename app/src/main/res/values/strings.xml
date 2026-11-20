@@ -86,7 +86,6 @@
 
     <!-- My subscriptions -->
     <string name="subs_monthly_spend">Spent this month</string>
-    <string name="subs_annual_spend">Yearly spending</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d subscription</item>
         <item quantity="other">%1$d subscriptions</item>
@@ -124,8 +123,26 @@
     <string name="detail_delete_dismiss">Cancel</string>
 
     <!-- Home -->
-    <string name="home_vs_previous">%1$s vs. last month</string>
     <string name="home_annual_estimated">Estimated yearly spending</string>
+<string name="tag_paid">Paid</string>
+<string name="detail_mark_paid">Mark as paid</string>
+<string name="prepay_title">Mark as paid</string>
+<string name="prepay_question">How many months of %1$s have you already paid?</string>
+<string name="prepay_less">One month less</string>
+<string name="prepay_more">One month more</string>
+<string name="prepay_total">Total: %1$s</string>
+<string name="prepay_none">There are no upcoming charges to mark.</string>
+<string name="prepay_confirm">Mark as paid</string>
+<string name="prepay_paid_through">Paid through</string>
+<string name="prepay_clear">Remove paid mark</string>
+<plurals name="prepay_months">
+    <item quantity="one">%1$d month</item>
+    <item quantity="other">%1$d months</item>
+</plurals>
+<plurals name="prepay_charges">
+    <item quantity="one">%1$d charge</item>
+    <item quantity="other">%1$d charges</item>
+</plurals>
 <string name="price_scope_title">Which charges get the new price?</string>
 <string name="price_scope_body">This subscription already has past charges.</string>
 <string name="price_scope_upcoming">Upcoming charges</string>
@@ -150,8 +167,6 @@
     <string name="home_range_all">All</string>
     <string name="home_chart_empty">No charges to show yet</string>
     <string name="home_categories">Spending by category</string>
-    <string name="home_per_month">/ month</string>
-    <string name="home_amount_per_month">%1$s / month</string>
     <string name="home_other_categories">Other</string>
     <string name="home_upcoming">Upcoming charges</string>
     <string name="home_see_all">See all</string>
@@ -194,13 +209,19 @@
     <string name="import_body">Adds the subscriptions from a Fynova backup without deleting the ones you already have. Duplicates are skipped.</string>
     <string name="import_button">Choose file</string>
     <string name="import_confirm_title">Import subscriptions?</string>
-    <string name="import_confirm_body">%1$d new subscriptions will be added. %2$d already exist and will be skipped.</string>
+    <plurals name="import_confirm_body">
+        <item quantity="one">%1$d new subscription will be added. Already in the app and skipped: %2$d.</item>
+        <item quantity="other">%1$d new subscriptions will be added. Already in the app and skipped: %2$d.</item>
+    </plurals>
     <string name="import_nothing">Nothing new to import: all the subscriptions in the backup already exist.</string>
     <string name="import_confirm_button">Import</string>
     <string name="msg_backup_created">Backup created</string>
     <string name="msg_csv_exported">File exported</string>
     <string name="msg_restore_done">Data restored</string>
-    <string name="msg_import_done">%1$d subscriptions imported (%2$d skipped)</string>
+    <plurals name="msg_import_done">
+        <item quantity="one">%1$d subscription imported (%2$d skipped)</item>
+        <item quantity="other">%1$d subscriptions imported (%2$d skipped)</item>
+    </plurals>
     <string name="msg_reset_done">Subscriptions deleted</string>
     <string name="msg_error">The operation could not be completed</string>
     <string name="reset_title">Reset data?</string>
@@ -286,7 +307,6 @@
     <string name="calendar_view_list">List view</string>
     <string name="calendar_this_month">This month</string>
     <string name="calendar_today_chip">Today</string>
-    <string name="calendar_day_empty">No charges on this day</string>
     <string name="calendar_month_empty">No charges this month</string>
     <string name="calendar_day_title">%1$s, %3$s %2$d</string>
     <string name="calendar_pick_month">Choose month</string>

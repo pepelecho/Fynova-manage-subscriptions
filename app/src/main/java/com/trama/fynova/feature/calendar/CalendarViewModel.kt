@@ -31,6 +31,8 @@ data class ChargeRow(
     val logoPath: String?,
     val period: BillingPeriod,
     val amountMinor: Long,
+    /** Marcado como pagado por adelantado por el usuario. */
+    val prepaid: Boolean = false,
 )
 
 /** Un mes de la tira inferior, con su variación respecto al mes anterior ([isSelected] = el que muestra el calendario). */
@@ -62,14 +64,14 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
     private val selected = MutableStateFlow<LocalDate?>(LocalDate.now(container.clock))
 
     val uiState: StateFlow<CalendarUiState> = combine(
-        container.subscriptions.observeAll(),
+        container.subscriptionsToday,
         container.settings.settings,
         month, mode, selected,
     ) { subs, settings, shownMonth, shownMode, selectedDate ->
         val now = today
         val byId = subs.associateBy { it.id }
         fun rowOf(charge: com.trama.fynova.domain.model.Charge): ChargeRow? = byId[charge.subscriptionId]?.let {
-            ChargeRow(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor)
+            ChargeRow(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor, it.isPrepaid(charge.date))
         }
 
         val monthCharges = ChargeScheduler.chargesBetween(subs, shownMonth.atDay(1), shownMonth.atEndOfMonth()).mapNotNull(::rowOf)

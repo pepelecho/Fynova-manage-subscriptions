@@ -63,7 +63,7 @@ private fun messageText(message: DataMessage): String = when (message) {
     DataMessage.BackupCreated -> stringResource(R.string.msg_backup_created)
     DataMessage.CsvExported -> stringResource(R.string.msg_csv_exported)
     DataMessage.RestoreDone -> stringResource(R.string.msg_restore_done)
-    is DataMessage.ImportDone -> stringResource(R.string.msg_import_done, message.result.added, message.result.skipped)
+    is DataMessage.ImportDone -> androidx.compose.ui.res.pluralStringResource(R.plurals.msg_import_done, message.result.added, message.result.added, message.result.skipped)
     DataMessage.Nothing -> stringResource(R.string.import_nothing)
     DataMessage.Failed -> stringResource(R.string.msg_error)
     is DataMessage.InvalidFile -> stringResource(backupErrorText(message.reason))
@@ -119,7 +119,7 @@ private fun DataScaffold(title: String, state: DataUiState, vm: DataViewModel, o
         AlertDialog(
             onDismissRequest = vm::cancelPending,
             title = { Text(stringResource(R.string.import_confirm_title)) },
-            text = { Text(stringResource(R.string.import_confirm_body, pending.result.added, pending.result.skipped)) },
+            text = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.import_confirm_body, pending.result.added, pending.result.added, pending.result.skipped)) },
             confirmButton = {
                 TextButton(onClick = vm::confirmImport, modifier = Modifier.testTag("confirm_import")) { Text(stringResource(R.string.import_confirm_button)) }
             },

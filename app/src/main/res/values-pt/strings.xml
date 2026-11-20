@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Idioma: português (Portugal). Os textos que não se traduzem estão em values/strings.xml. -->
 
     <!-- Navegação inferior -->
@@ -41,19 +41,19 @@
     <string name="period_semiannual">Semestral</string>
     <string name="period_yearly">Anual</string>
     <string name="period_custom_option">Personalizado</string>
-    <plurals name="period_every_day">
+    <plurals name="period_every_day" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todos os dias</item>
         <item quantity="other">A cada %1$d dias</item>
     </plurals>
-    <plurals name="period_every_week">
+    <plurals name="period_every_week" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todas as semanas</item>
         <item quantity="other">A cada %1$d semanas</item>
     </plurals>
-    <plurals name="period_every_month">
+    <plurals name="period_every_month" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todos os meses</item>
         <item quantity="other">A cada %1$d meses</item>
     </plurals>
-    <plurals name="period_every_year">
+    <plurals name="period_every_year" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todos os anos</item>
         <item quantity="other">A cada %1$d anos</item>
     </plurals>
@@ -72,7 +72,6 @@
 
     <!-- As minhas subscrições -->
     <string name="subs_monthly_spend">Gasto este mês</string>
-    <string name="subs_annual_spend">Gasto anual</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d subscrição</item>
         <item quantity="other">%1$d subscrições</item>
@@ -110,8 +109,26 @@
     <string name="detail_delete_dismiss">Cancelar</string>
 
     <!-- Início -->
-    <string name="home_vs_previous">%1$s face ao mês anterior</string>
     <string name="home_annual_estimated">Gasto anual estimado</string>
+<string name="tag_paid">Pago</string>
+<string name="detail_mark_paid">Marcar como pago</string>
+<string name="prepay_title">Marcar como pago</string>
+<string name="prepay_question">Quantos meses de %1$s já pagou?</string>
+<string name="prepay_less">Menos um mês</string>
+<string name="prepay_more">Mais um mês</string>
+<string name="prepay_total">Total: %1$s</string>
+<string name="prepay_none">Não há próximos pagamentos para marcar.</string>
+<string name="prepay_confirm">Marcar como pago</string>
+<string name="prepay_paid_through">Pago até</string>
+<string name="prepay_clear">Remover marca de pago</string>
+<plurals name="prepay_months">
+    <item quantity="one">%1$d mês</item>
+    <item quantity="other">%1$d meses</item>
+</plurals>
+<plurals name="prepay_charges">
+    <item quantity="one">%1$d pagamento</item>
+    <item quantity="other">%1$d pagamentos</item>
+</plurals>
 <string name="price_scope_title">A que pagamentos se aplica o novo preço?</string>
 <string name="price_scope_body">Esta subscrição já tem pagamentos passados.</string>
 <string name="price_scope_upcoming">Pagamentos seguintes</string>
@@ -136,8 +153,6 @@
     <string name="home_range_all">Tudo</string>
     <string name="home_chart_empty">Ainda não há cobranças para mostrar</string>
     <string name="home_categories">Gasto por categoria</string>
-    <string name="home_per_month">/ mês</string>
-    <string name="home_amount_per_month">%1$s / mês</string>
     <string name="home_other_categories">Outras</string>
     <string name="home_upcoming">Próximas cobranças</string>
     <string name="home_see_all">Ver todas</string>
@@ -180,13 +195,19 @@
     <string name="import_body">Adiciona as subscrições de uma cópia do Fynova sem apagar as que já tem. As repetidas são ignoradas.</string>
     <string name="import_button">Escolher ficheiro</string>
     <string name="import_confirm_title">Importar subscrições?</string>
-    <string name="import_confirm_body">Serão adicionadas %1$d novas subscrições. %2$d já existiam e serão ignoradas.</string>
+    <plurals name="import_confirm_body">
+        <item quantity="one">Será adicionada %1$d nova subscrição. Já existentes (ignoradas): %2$d.</item>
+        <item quantity="other">Serão adicionadas %1$d novas subscrições. Já existentes (ignoradas): %2$d.</item>
+    </plurals>
     <string name="import_nothing">Não há nada de novo para importar: todas as subscrições da cópia já existem.</string>
     <string name="import_confirm_button">Importar</string>
     <string name="msg_backup_created">Cópia criada</string>
     <string name="msg_csv_exported">Ficheiro exportado</string>
     <string name="msg_restore_done">Dados restaurados</string>
-    <string name="msg_import_done">%1$d subscrições importadas (%2$d ignoradas)</string>
+    <plurals name="msg_import_done">
+        <item quantity="one">%1$d subscrição importada (%2$d ignoradas)</item>
+        <item quantity="other">%1$d subscrições importadas (%2$d ignoradas)</item>
+    </plurals>
     <string name="msg_reset_done">Subscrições eliminadas</string>
     <string name="msg_error">Não foi possível concluir a operação</string>
     <string name="reset_title">Repor os dados?</string>
@@ -270,7 +291,6 @@
     <string name="calendar_view_list">Vista de lista</string>
     <string name="calendar_this_month">Este mês</string>
     <string name="calendar_today_chip">Hoje</string>
-    <string name="calendar_day_empty">Sem cobranças neste dia</string>
     <string name="calendar_month_empty">Sem cobranças neste mês</string>
     <string name="calendar_day_title">%1$s, %2$d de %3$s</string>
     <string name="calendar_pick_month">Escolher mês</string>

@@ -85,11 +85,14 @@ class SubscriptionsFlowTest {
         assertEquals(4, namesInOrder().size)
     }
 
-    @Test fun summaryCountsOnlyActiveSubscriptionsWithNormalizedYearly() {
+    @Test fun summaryShowsPaidThisMonthAndRealYearlyTotal() {
         openList()
         rows().assertCountEquals(4)
-        // 13,99 + 10,99 + 29,99/12 (= 2,50); la pausada no cuenta.
-        rule.onNodeWithText("27,48", substring = true).assertIsDisplayed()
+        // «Gastado este mes»: lo cobrado hasta hoy (13,99 + 10,99); la pausada no cuenta ni la anual, que no cae este mes.
+        rule.onNodeWithText("Gastado este mes").assertIsDisplayed()
+        rule.onNodeWithText("24,98", substring = true).assertIsDisplayed()
+        // Gasto anual estimado: todos los cobros de los próximos 12 meses (12 x 13,99 + 12 x 10,99 + 29,99)
+        rule.onNodeWithText("329,75", substring = true).assertIsDisplayed()
         rule.onNodeWithText("3 suscripciones").assertIsDisplayed()
         rule.onNodeWithText("Todas (4)").assertIsDisplayed()
         rule.onNodeWithText("Activas (3)").assertIsDisplayed()

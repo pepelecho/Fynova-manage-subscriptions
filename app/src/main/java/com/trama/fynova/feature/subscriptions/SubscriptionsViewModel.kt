@@ -55,7 +55,7 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
     private val sort = MutableStateFlow(SubscriptionSort.NEXT_CHARGE)
 
     val uiState: StateFlow<SubscriptionsUiState> = combine(
-        container.subscriptions.observeAll(),
+        container.subscriptionsToday,
         container.settings.settings,
         filter, query, sort,
     ) { subs, settings, f, q, s ->

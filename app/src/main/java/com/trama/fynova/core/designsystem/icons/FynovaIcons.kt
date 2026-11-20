@@ -53,6 +53,10 @@ object FynovaIcons {
         moveTo(5f, 12f); horizontalLineTo(19f)
     }
 
+    val Minus = icon("Minus") {
+        moveTo(5f, 12f); horizontalLineTo(19f)
+    }
+
     val Calendar = icon("Calendar") {
         moveTo(5f, 6f); horizontalLineTo(19f); verticalLineTo(20f); horizontalLineTo(5f); close()
         moveTo(5f, 10f); horizontalLineTo(19f)

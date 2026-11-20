@@ -40,8 +40,10 @@ object SpendingCalculator {
 
     /** Lo ya cobrado (hasta [today] incluido) y lo que queda por cobrar en [month], en céntimos. */
     fun paidAndPending(subs: List<Subscription>, month: YearMonth, today: LocalDate): Pair<Long, Long> {
+        val byId = subs.associateBy { it.id }
         val charges = ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth())
-        val paid = charges.filter { it.date <= today }.sumOf { it.amountMinor }
+        // Pagado: lo ya cobrado (hasta hoy) y lo que el usuario marcó como pagado por adelantado
+        val paid = charges.filter { it.date <= today || byId[it.subscriptionId]?.isPrepaid(it.date) == true }.sumOf { it.amountMinor }
         return paid to (charges.sumOf { it.amountMinor } - paid)
     }
 

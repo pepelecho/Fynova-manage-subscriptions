@@ -374,6 +374,7 @@ private fun UpcomingCard(state: HomeUiState, onOpenSubscription: (Long) -> Unit,
                     periodLabel = item.period.label(),
                     amountText = MoneyFormatter.format(item.amountMinor, state.currencyCode),
                     modifier = Modifier.testTag("upcoming_row"),
+                    paid = item.prepaid,
                     onClick = { onOpenSubscription(item.subscriptionId) },
                 )
             }

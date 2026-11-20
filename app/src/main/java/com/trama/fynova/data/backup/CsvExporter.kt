@@ -27,7 +27,7 @@ interface CsvLabels {
  * la clave estable de la categoría (p. ej. `streaming`), igual en todos los idiomas, para reconocerla al reutilizar el archivo.
  */
 object CsvExporter {
-    const val BOM = "﻿"
+    const val BOM = "\uFEFF"
 
     fun encode(
         subs: List<Subscription>,

@@ -30,6 +30,7 @@ fun UpcomingChargeRow(
     periodLabel: String,
     amountText: String,
     modifier: Modifier = Modifier,
+    paid: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     Row(
@@ -46,7 +47,10 @@ fun UpcomingChargeRow(
             Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(periodLabel, style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
         }
-        Text(amountText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(amountText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            if (paid) PaidTag()
+        }
     }
 }
 

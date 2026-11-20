@@ -110,6 +110,16 @@ class BackupFormatTest {
         assertNull(BackupJson.decode(old).subscriptions.single().subscription.endDate)
     }
 
+    @Test fun paidThroughSurvivesBackupAndOldBackupsHaveNone() {
+        val prepaid = sub().copy(paidThrough = d(2027, 1, 25), notes = "")
+        val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(prepaid, null))))
+        assertEquals(d(2027, 1, 25), restored.subscriptions.single().subscription.paidThrough)
+        val old = org.json.JSONObject(BackupJson.encode(file(BackupSubscription(prepaid, null)))).also {
+            it.getJSONArray("subscriptions").getJSONObject(0).remove("paidThrough")
+        }.toString()
+        assertNull(BackupJson.decode(old).subscriptions.single().subscription.paidThrough)
+    }
+
     @Test fun customDayPeriodSurvivesBackupAndShowsInCsv() {
         val custom = sub().copy(period = BillingPeriod(PeriodUnit.DAY, 10))
         val restored = BackupJson.decode(BackupJson.encode(file(BackupSubscription(custom, null))))
@@ -162,6 +172,7 @@ class BackupFormatTest {
 
     @Test fun csvUsesSemicolonsQuotesAndSpanishDecimals() {
         val csv = CsvExporter.encode(listOf(sub()), categories, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels)
+        assertEquals(0xFEFF, csv[0].code) // BOM real de UTF-8 para que Excel abra bien los acentos
         assertTrue(csv.startsWith(CsvExporter.BOM + "Nombre;Empresa;Precio;"))
         val row = csv.lines()[1]
         // Precio vigente hoy (15,99 tras la subida), periodicidad, estado a fecha de hoy y campos con comillas escapadas.

@@ -31,6 +31,8 @@ data class Subscription(
     val reminderDaysBefore: Int = 1,
     /** Último día en que puede haber un cobro; null = sin límite (por defecto). Pasada esta fecha cuenta como cancelada. */
     val endDate: LocalDate? = null,
+    /** Último cobro que el usuario ya ha pagado por adelantado; null = ninguno. Los cobros hasta esa fecha cuentan como pagados. */
+    val paidThrough: LocalDate? = null,
 ) {
     init {
         require(priceHistory.isNotEmpty()) { "Debe haber al menos un precio" }
@@ -42,6 +44,9 @@ data class Subscription(
     /** Precio aplicable en [date]; antes del primer cambio se usa el primer precio. */
     fun priceOn(date: LocalDate): Long =
         (sortedPrices.lastOrNull { it.effectiveFrom <= date } ?: sortedPrices.first()).priceMinor
+
+    /** ¿Está pagado por adelantado el cobro de [date]? */
+    fun isPrepaid(date: LocalDate): Boolean = paidThrough != null && date <= paidThrough
 
     /** ¿Ya ha pasado la fecha de fin en [date]? */
     fun hasEndedOn(date: LocalDate): Boolean = endDate != null && date > endDate

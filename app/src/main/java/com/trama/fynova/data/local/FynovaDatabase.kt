@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CategoryEntity::class,
         PaymentMethodEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class FynovaDatabase : RoomDatabase() {
@@ -29,7 +29,7 @@ abstract class FynovaDatabase : RoomDatabase() {
         fun create(context: Context): FynovaDatabase =
             Room.databaseBuilder(context.applicationContext, FynovaDatabase::class.java, NAME)
                 .addCallback(SeedCallback)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
 
         /**
@@ -53,6 +53,13 @@ abstract class FynovaDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE subscriptions ADD COLUMN endEpochDay INTEGER")
+            }
+        }
+
+        /** Versión 4: pagado por adelantado hasta una fecha (null = ninguno); las existentes no cambian. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE subscriptions ADD COLUMN paidThroughEpochDay INTEGER")
             }
         }
 

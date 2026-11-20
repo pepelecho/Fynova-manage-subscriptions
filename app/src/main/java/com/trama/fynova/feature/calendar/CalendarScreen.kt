@@ -429,7 +429,10 @@ private fun ChargeLine(row: ChargeRow, currencyCode: String, onClick: () -> Unit
             Text(row.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(row.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
         }
-        Text(MoneyFormatter.format(row.amountMinor, currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(MoneyFormatter.format(row.amountMinor, currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            if (row.prepaid) com.trama.fynova.core.designsystem.components.PaidTag()
+        }
     }
 }
 
@@ -540,6 +543,7 @@ private fun UpcomingCard(state: CalendarUiState, onOpenSubscription: (Long) -> U
                     periodLabel = item.period.label(),
                     amountText = MoneyFormatter.format(item.amountMinor, state.currencyCode),
                     modifier = Modifier.testTag("calendar_upcoming_row"),
+                    paid = item.prepaid,
                     onClick = { onOpenSubscription(item.subscriptionId) },
                 )
             }

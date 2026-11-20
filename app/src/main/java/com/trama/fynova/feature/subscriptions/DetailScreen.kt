@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +62,7 @@ fun DetailRoute(id: Long, onBack: () -> Unit, onEdit: (Long) -> Unit) {
     val state by vm.uiState.collectAsState()
     // Si la suscripción desaparece (se acaba de borrar) volvemos a la lista.
     LaunchedEffect(state.loaded, state.subscription == null) { if (state.loaded && state.subscription == null) onBack() }
-    DetailScreen(state, onBack, { onEdit(id) }, vm::setStatus, vm::delete)
+    DetailScreen(state, onBack, { onEdit(id) }, vm::setStatus, vm::delete, vm::markPaid, vm::clearPaid)
 }
 
 @Composable
@@ -68,8 +72,11 @@ fun DetailScreen(
     onEdit: () -> Unit,
     onStatus: (SubscriptionStatus) -> Unit,
     onDelete: () -> Unit,
+    onMarkPaid: (Int) -> Unit = {},
+    onClearPaid: () -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    var showPrepay by remember { mutableStateOf(false) }
     val sub = state.subscription
 
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -89,9 +96,14 @@ fun DetailScreen(
                 Hero(sub, state)
                 InfoCard(sub, state)
                 if (sub.priceHistory.size > 1) PriceHistoryCard(sub, state.currencyCode)
+                if (state.status == SubscriptionStatus.ACTIVE && state.nextCharge != null) PrepaymentActions(state, onClear = onClearPaid) { showPrepay = true }
                 StatusActions(state.status, onStatus)
             }
         }
+    }
+
+    if (showPrepay && sub != null) {
+        PrepaymentDialog(sub, state.today, state.currencyCode, onConfirm = { showPrepay = false; onMarkPaid(it) }, onDismiss = { showPrepay = false })
     }
 
     if (confirmDelete && sub != null) {
@@ -127,6 +139,7 @@ private fun InfoCard(sub: Subscription, state: DetailUiState) {
     FynovaCard {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             InfoRow(stringResource(R.string.detail_next_charge), state.nextCharge?.let { DateFormats.short(it) } ?: stringResource(R.string.detail_no_next_charge))
+            sub.paidThrough?.takeIf { it >= state.today }?.let { InfoRow(stringResource(R.string.prepay_paid_through), DateFormats.short(it)) }
             InfoRow(stringResource(R.string.form_start_date), DateFormats.short(sub.startDate))
             sub.endDate?.let { InfoRow(stringResource(R.string.detail_end_date), DateFormats.short(it)) }
             InfoRow(stringResource(R.string.detail_monthly_equivalent), MoneyFormatter.format(state.monthlyMinor, state.currencyCode))
@@ -156,6 +169,21 @@ private fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End, modifier = Modifier.weight(1.2f))
+    }
+}
+
+/** «Marcar como pagado» (abre el diálogo) y, si ya hay cobros pagados por adelantado, quitar esa marca. */
+@Composable
+private fun PrepaymentActions(state: DetailUiState, onClear: () -> Unit, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    val active = state.subscription?.paidThrough?.takeIf { it >= state.today } != null
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Button(onOpen, Modifier.fillMaxWidth().height(52.dp).testTag("mark_paid_button"), shape = shape) {
+            Icon(FynovaIcons.Check, null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.detail_mark_paid))
+        }
+        if (active) TextButton(onClear, Modifier.fillMaxWidth().testTag("clear_paid_button")) { Text(stringResource(R.string.prepay_clear)) }
     }
 }
 

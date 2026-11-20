@@ -9,6 +9,7 @@ import com.trama.fynova.domain.model.PaymentMethod
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import com.trama.fynova.domain.model.toMinorRounded
+import com.trama.fynova.domain.usecase.PrepaymentPlanner
 import com.trama.fynova.domain.usecase.SubscriptionBuilder
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,12 +30,13 @@ data class DetailUiState(
     val category: Category? = null,
     val paymentMethod: PaymentMethod? = null,
     val currencyCode: String = "EUR",
+    val today: LocalDate = LocalDate.now(),
 )
 
 class DetailViewModel(private val container: AppContainer, private val id: Long) : ViewModel() {
 
     val uiState: StateFlow<DetailUiState> = combine(
-        container.subscriptions.observe(id),
+        container.subscriptionToday(id),
         container.settings.settings,
         container.categories.observeAll(),
         container.paymentMethods.observeAll(),
@@ -53,6 +55,7 @@ class DetailViewModel(private val container: AppContainer, private val id: Long)
             category = categories.firstOrNull { it.id == sub.categoryId },
             paymentMethod = methods.firstOrNull { it.id == sub.paymentMethodId },
             currencyCode = settings.currencyCode,
+            today = today,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
@@ -61,6 +64,20 @@ class DetailViewModel(private val container: AppContainer, private val id: Long)
         viewModelScope.launch {
             container.subscriptions.save(SubscriptionBuilder.withStatus(sub, status, LocalDate.now(container.clock)))
         }
+    }
+
+    /** Marca como pagados los próximos [months] meses (ver [PrepaymentPlanner]). */
+    fun markPaid(months: Int) {
+        val s = uiState.value
+        val sub = s.subscription ?: return
+        val plan = PrepaymentPlanner.plan(sub, s.today, months) ?: return
+        viewModelScope.launch { container.subscriptions.save(sub.copy(paidThrough = plan.paidThrough)) }
+    }
+
+    /** Quita la marca de pagado por adelantado. */
+    fun clearPaid() {
+        val sub = uiState.value.subscription ?: return
+        viewModelScope.launch { container.subscriptions.save(sub.copy(paidThrough = null)) }
     }
 
     fun delete() {

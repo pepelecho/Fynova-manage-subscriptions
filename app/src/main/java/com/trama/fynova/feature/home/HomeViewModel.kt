@@ -34,6 +34,7 @@ data class UpcomingItem(
     val logoPath: String?,
     val period: BillingPeriod,
     val amountMinor: Long,
+    val prepaid: Boolean = false,
 )
 
 data class HomeUiState(
@@ -62,7 +63,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val range = MutableStateFlow(ChartRange.SIX)
 
     val uiState: StateFlow<HomeUiState> = combine(
-        container.subscriptions.observeAll(),
+        container.subscriptionsToday,
         container.categories.observeAll(),
         container.settings.settings,
         range,
@@ -96,7 +97,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         val windowEnd = today.plusDays(settings.upcomingDays.toLong())
         val upcoming = ChargeScheduler.upcoming(subs, today).filter { it.date <= windowEnd }.take(3).mapNotNull { charge ->
             subs.firstOrNull { it.id == charge.subscriptionId }?.let {
-                UpcomingItem(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor)
+                UpcomingItem(charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor, it.isPrepaid(charge.date))
             }
         }
 

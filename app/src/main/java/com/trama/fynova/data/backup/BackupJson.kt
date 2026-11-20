@@ -68,6 +68,7 @@ object BackupJson {
             .put("reminderEnabled", s.reminderEnabled)
             .put("reminderDaysBefore", s.reminderDaysBefore)
             .put("endDate", s.endDate?.toString() ?: JSONObject.NULL)
+            .put("paidThrough", s.paidThrough?.toString() ?: JSONObject.NULL)
             .put("prices", JSONArray(s.priceHistory.map { JSONObject().put("from", it.effectiveFrom.toString()).put("priceMinor", it.priceMinor) }))
             .put("statuses", JSONArray(s.statusHistory.map { JSONObject().put("from", it.effectiveFrom.toString()).put("status", it.status.name) }))
             .put("logoPng", item.logoPng?.let { Base64.getEncoder().encodeToString(it) } ?: JSONObject.NULL)
@@ -146,6 +147,7 @@ object BackupJson {
             reminderDaysBefore = o.optInt("reminderDaysBefore", 1),
             // Opcional: las copias anteriores no la traen (sin límite)
             endDate = if (o.isNull("endDate")) null else LocalDate.parse(o.getString("endDate")),
+            paidThrough = if (o.isNull("paidThrough")) null else LocalDate.parse(o.getString("paidThrough")),
         )
         val logo = if (o.isNull("logoPng")) null else Base64.getDecoder().decode(o.getString("logoPng"))
         return BackupSubscription(subscription, logo)

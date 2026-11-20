@@ -36,7 +36,8 @@ object ReminderPlanner {
                 ChargeScheduler.chargesBetween(sub, today, today.plusDays(lead)).mapNotNull { charge ->
                     val reminderDay = charge.date.minusDays(lead)
                     val due = reminderDay.isBefore(today) || (reminderDay == today && timeReached)
-                    if (due) Reminder(sub.id, sub.name, charge.date, charge.amountMinor, sub.reminderDaysBefore) else null
+                    // Un cobro que el usuario ya marcó como pagado no necesita aviso
+                    if (due && !sub.isPrepaid(charge.date)) Reminder(sub.id, sub.name, charge.date, charge.amountMinor, sub.reminderDaysBefore) else null
                 }
             }
             .filter { it.key !in delivered }

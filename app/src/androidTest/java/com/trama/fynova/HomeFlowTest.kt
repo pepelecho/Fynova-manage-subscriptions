@@ -75,14 +75,17 @@ class HomeFlowTest {
         rule.onNodeWithTag("name_field").assertIsDisplayed()
     }
 
-    @Test fun summaryAndChartsReflectRealData() {
+    @Test fun summaryAndChartsReflectRealCharges() {
         seed()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("monthly_total").fetchSemanticsNodes().isNotEmpty() }
-        // 13,99 + 10,99 + 29,99/12; la pausada no cuenta.
+        // Gasto mensual total = cobros reales de este mes: 13,99 + 10,99 (la anual no cae este mes; la pausada no cuenta).
         rule.onNodeWithTag("monthly_total").assertIsDisplayed()
-        rule.onNodeWithTag("monthly_total").assertTextContains("27,48", substring = true)
-        // Hace un mes Disney+ aún estaba activa (8,99 €): el gasto ha bajado.
-        rule.onNodeWithText("8,99", substring = true).assertIsDisplayed()
+        rule.onNodeWithTag("monthly_total").assertTextContains("24,98", substring = true)
+        // Los dos cobros de hoy ya cuentan como pagados y no queda nada pendiente
+        rule.onNodeWithTag("paid_tag").assertTextContains("24,98", substring = true)
+        rule.onNodeWithTag("pending_tag").assertTextContains("0,00", substring = true)
+        // Gasto anual estimado: todos los cobros de los próximos 12 meses
+        rule.onNodeWithText("329,75", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Evolución del gasto").assertIsDisplayed()
 
         rule.onNodeWithTag("home_list").performScrollToNode(hasText(categoryNames[0]))

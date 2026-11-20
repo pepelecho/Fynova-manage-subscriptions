@@ -47,6 +47,18 @@ class AppContainer(context: Context) {
     /** Reloj único de la app: permite fijar "hoy" en las pruebas. */
     val clock: Clock = Clock.systemDefaultZone()
 
+    private val todayState = MutableStateFlow(java.time.LocalDate.now(clock))
+
+    /** Vuelve a leer «hoy» (al volver a la app o pasada la medianoche): las pantallas que dependen de la fecha se recalculan solas. */
+    fun refreshToday() { todayState.value = java.time.LocalDate.now(clock) }
+
+    /** Las suscripciones, re-emitidas cuando cambia el día para que «pagado/pendiente», próximos cobros, etc. no queden desfasados. */
+    val subscriptionsToday: kotlinx.coroutines.flow.Flow<List<com.trama.fynova.domain.model.Subscription>>
+        get() = combine(subscriptions.observeAll(), todayState) { subs, _ -> subs }
+
+    fun subscriptionToday(id: Long): kotlinx.coroutines.flow.Flow<com.trama.fynova.domain.model.Subscription?> =
+        combine(subscriptions.observe(id), todayState) { sub, _ -> sub }
+
     /** Revisa y muestra los avisos de cobro pendientes (a la hora elegida, al abrir la app y al cambiar suscripciones). */
     val reminderChecker = ReminderChecker(settings, subscriptions, clock) { reminders, s, today ->
         // Android 13 y superiores aplican el idioma de la app a todo el proceso; en versiones anteriores se usa la copia guardada.
@@ -60,6 +72,8 @@ class AppContainer(context: Context) {
     /** Mantiene la revisión diaria de avisos sincronizada con el interruptor y la hora de Recordatorios. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     fun startReminderSync() {
+        // Comprueba cada medio minuto si ha cambiado el día (si no cambia, no se emite nada)
+        appScope.launch { while (true) { kotlinx.coroutines.delay(30_000); refreshToday() } }
         appScope.launch {
             var first = true
             settings.settings.map { it.remindersEnabled to it.reminderMinutes }.distinctUntilChanged().collect { (enabled, minutes) ->

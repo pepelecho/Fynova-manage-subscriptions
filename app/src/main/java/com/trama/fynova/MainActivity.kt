@@ -34,6 +34,11 @@ class MainActivity : AppCompatActivity() {
         if (notificationPermissionMissing(this)) notificationPermission.launch(NOTIFICATION_PERMISSION)
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as FynovaApp).container.refreshToday()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Las cabeceras son siempre azules oscuras: iconos de la barra de estado claros en ambos temas.

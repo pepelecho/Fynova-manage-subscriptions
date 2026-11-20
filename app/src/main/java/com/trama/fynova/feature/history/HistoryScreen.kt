@@ -56,7 +56,7 @@ data class HistoryUiState(val loaded: Boolean = false, val events: List<HistoryE
 
 class HistoryViewModel(container: AppContainer) : ViewModel() {
     val uiState: StateFlow<HistoryUiState> = combine(
-        container.subscriptions.observeAll(),
+        container.subscriptionsToday,
         container.settings.settings,
     ) { subs, settings ->
         HistoryUiState(true, HistoryBuilder.build(subs, LocalDate.now(container.clock)), settings.currencyCode)

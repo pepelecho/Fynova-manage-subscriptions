@@ -164,9 +164,16 @@ class BackupManager(
     private suspend fun read(uri: Uri): String = withContext(Dispatchers.IO) {
         val stream = context.contentResolver.openInputStream(uri) ?: throw BackupFormatException(BackupError.CANNOT_OPEN)
         stream.use { input ->
-            val bytes = input.readNBytes(MAX_BYTES + 1)
-            if (bytes.size > MAX_BYTES) throw BackupFormatException(BackupError.TOO_LARGE)
-            String(bytes, Charsets.UTF_8)
+            // Lectura con tope (readNBytes solo existe desde Android 13): un archivo enorme se rechaza sin cargarlo entero
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                out.write(buffer, 0, n)
+                if (out.size() > MAX_BYTES) throw BackupFormatException(BackupError.TOO_LARGE)
+            }
+            String(out.toByteArray(), Charsets.UTF_8)
         }
     }
 

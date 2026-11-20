@@ -73,7 +73,6 @@
 
     <!-- Mis suscripciones -->
     <string name="subs_monthly_spend">Gastado este mes</string>
-    <string name="subs_annual_spend">Gasto anual</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d suscripción</item>
         <item quantity="other">%1$d suscripciones</item>
@@ -111,8 +110,26 @@
     <string name="detail_delete_dismiss">Cancelar</string>
 
     <!-- Inicio -->
-    <string name="home_vs_previous">%1$s vs. mes anterior</string>
     <string name="home_annual_estimated">Gasto anual estimado</string>
+<string name="tag_paid">Pagado</string>
+<string name="detail_mark_paid">Marcar como pagado</string>
+<string name="prepay_title">Marcar como pagado</string>
+<string name="prepay_question">¿Cuántos meses de %1$s has pagado ya?</string>
+<string name="prepay_less">Un mes menos</string>
+<string name="prepay_more">Un mes más</string>
+<string name="prepay_total">Total: %1$s</string>
+<string name="prepay_none">No hay próximos cobros que marcar.</string>
+<string name="prepay_confirm">Marcar como pagado</string>
+<string name="prepay_paid_through">Pagado hasta</string>
+<string name="prepay_clear">Quitar marca de pagado</string>
+<plurals name="prepay_months">
+    <item quantity="one">%1$d mes</item>
+    <item quantity="other">%1$d meses</item>
+</plurals>
+<plurals name="prepay_charges">
+    <item quantity="one">%1$d cobro</item>
+    <item quantity="other">%1$d cobros</item>
+</plurals>
 <string name="price_scope_title">¿A qué pagos se aplica el nuevo precio?</string>
 <string name="price_scope_body">Esta suscripción ya tiene pagos pasados.</string>
 <string name="price_scope_upcoming">Pagos siguientes</string>
@@ -137,8 +154,6 @@
     <string name="home_range_all">Todo</string>
     <string name="home_chart_empty">Aún no hay cobros que mostrar</string>
     <string name="home_categories">Gasto por categoría</string>
-    <string name="home_per_month">/ mes</string>
-    <string name="home_amount_per_month">%1$s / mes</string>
     <string name="home_other_categories">Otras</string>
     <string name="home_upcoming">Próximos cobros</string>
     <string name="home_see_all">Ver todos</string>
@@ -181,13 +196,19 @@
     <string name="import_body">Añade las suscripciones de una copia de Fynova sin borrar las que ya tienes. Las repetidas se omiten.</string>
     <string name="import_button">Elegir archivo</string>
     <string name="import_confirm_title">¿Importar suscripciones?</string>
-    <string name="import_confirm_body">Se añadirán %1$d suscripciones nuevas. %2$d ya existían y se omitirán.</string>
+    <plurals name="import_confirm_body">
+        <item quantity="one">Se añadirá %1$d suscripción nueva. Ya existentes (se omiten): %2$d.</item>
+        <item quantity="other">Se añadirán %1$d suscripciones nuevas. Ya existentes (se omiten): %2$d.</item>
+    </plurals>
     <string name="import_nothing">No hay nada nuevo que importar: todas las suscripciones de la copia ya existen.</string>
     <string name="import_confirm_button">Importar</string>
     <string name="msg_backup_created">Copia creada</string>
     <string name="msg_csv_exported">Archivo exportado</string>
     <string name="msg_restore_done">Datos restaurados</string>
-    <string name="msg_import_done">Importadas %1$d suscripciones (%2$d omitidas)</string>
+    <plurals name="msg_import_done">
+        <item quantity="one">Importada %1$d suscripción (%2$d omitidas)</item>
+        <item quantity="other">Importadas %1$d suscripciones (%2$d omitidas)</item>
+    </plurals>
     <string name="msg_reset_done">Suscripciones eliminadas</string>
     <string name="msg_error">No se pudo completar la operación</string>
     <string name="reset_title">¿Restablecer datos?</string>
@@ -271,7 +292,6 @@
     <string name="calendar_view_list">Vista de lista</string>
     <string name="calendar_this_month">Este mes</string>
     <string name="calendar_today_chip">Hoy</string>
-    <string name="calendar_day_empty">Sin cobros este día</string>
     <string name="calendar_month_empty">Sin cobros este mes</string>
     <string name="calendar_day_title">%1$s, %2$d de %3$s</string>
     <string name="calendar_pick_month">Elegir mes</string>

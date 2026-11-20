@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Langue : français. Les textes qui ne se traduisent pas se trouvent dans values/strings.xml. -->
 
     <!-- Navigation du bas -->
@@ -41,19 +41,19 @@
     <string name="period_semiannual">Semestriel</string>
     <string name="period_yearly">Annuel</string>
     <string name="period_custom_option">Personnalisé</string>
-    <plurals name="period_every_day">
+    <plurals name="period_every_day" tools:ignore="ImpliedQuantity">
         <item quantity="one">Tous les jours</item>
         <item quantity="other">Tous les %1$d jours</item>
     </plurals>
-    <plurals name="period_every_week">
+    <plurals name="period_every_week" tools:ignore="ImpliedQuantity">
         <item quantity="one">Toutes les semaines</item>
         <item quantity="other">Toutes les %1$d semaines</item>
     </plurals>
-    <plurals name="period_every_month">
+    <plurals name="period_every_month" tools:ignore="ImpliedQuantity">
         <item quantity="one">Tous les mois</item>
         <item quantity="other">Tous les %1$d mois</item>
     </plurals>
-    <plurals name="period_every_year">
+    <plurals name="period_every_year" tools:ignore="ImpliedQuantity">
         <item quantity="one">Tous les ans</item>
         <item quantity="other">Tous les %1$d ans</item>
     </plurals>
@@ -72,7 +72,6 @@
 
     <!-- Mes abonnements -->
     <string name="subs_monthly_spend">Dépensé ce mois-ci</string>
-    <string name="subs_annual_spend">Dépense annuelle</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d abonnement</item>
         <item quantity="other">%1$d abonnements</item>
@@ -110,8 +109,26 @@
     <string name="detail_delete_dismiss">Annuler</string>
 
     <!-- Accueil -->
-    <string name="home_vs_previous">%1$s par rapport au mois dernier</string>
     <string name="home_annual_estimated">Dépense annuelle estimée</string>
+<string name="tag_paid">Payé</string>
+<string name="detail_mark_paid">Marquer comme payé</string>
+<string name="prepay_title">Marquer comme payé</string>
+<string name="prepay_question">Combien de mois de %1$s avez-vous déjà payés ?</string>
+<string name="prepay_less">Un mois de moins</string>
+<string name="prepay_more">Un mois de plus</string>
+<string name="prepay_total">Total : %1$s</string>
+<string name="prepay_none">Aucun prochain paiement à marquer.</string>
+<string name="prepay_confirm">Marquer comme payé</string>
+<string name="prepay_paid_through">Payé jusqu’au</string>
+<string name="prepay_clear">Retirer la marque payé</string>
+<plurals name="prepay_months">
+    <item quantity="one">%1$d mois</item>
+    <item quantity="other">%1$d mois</item>
+</plurals>
+<plurals name="prepay_charges">
+    <item quantity="one">%1$d paiement</item>
+    <item quantity="other">%1$d paiements</item>
+</plurals>
 <string name="price_scope_title">À quels paiements appliquer le nouveau prix ?</string>
 <string name="price_scope_body">Cet abonnement a déjà des paiements passés.</string>
 <string name="price_scope_upcoming">Paiements à venir</string>
@@ -136,8 +153,6 @@
     <string name="home_range_all">Tout</string>
     <string name="home_chart_empty">Aucun prélèvement à afficher pour l\'instant</string>
     <string name="home_categories">Dépenses par catégorie</string>
-    <string name="home_per_month">/ mois</string>
-    <string name="home_amount_per_month">%1$s / mois</string>
     <string name="home_other_categories">Autres</string>
     <string name="home_upcoming">Prochains prélèvements</string>
     <string name="home_see_all">Tout voir</string>
@@ -180,13 +195,19 @@
     <string name="import_body">Ajoute les abonnements d\'une sauvegarde Fynova sans supprimer ceux que vous avez déjà. Les doublons sont ignorés.</string>
     <string name="import_button">Choisir un fichier</string>
     <string name="import_confirm_title">Importer des abonnements ?</string>
-    <string name="import_confirm_body">%1$d nouveaux abonnements seront ajoutés. %2$d existent déjà et seront ignorés.</string>
+    <plurals name="import_confirm_body">
+        <item quantity="one">%1$d nouvel abonnement sera ajouté. Déjà présents (ignorés) : %2$d.</item>
+        <item quantity="other">%1$d nouveaux abonnements seront ajoutés. Déjà présents (ignorés) : %2$d.</item>
+    </plurals>
     <string name="import_nothing">Rien de nouveau à importer : tous les abonnements de la sauvegarde existent déjà.</string>
     <string name="import_confirm_button">Importer</string>
     <string name="msg_backup_created">Sauvegarde créée</string>
     <string name="msg_csv_exported">Fichier exporté</string>
     <string name="msg_restore_done">Données restaurées</string>
-    <string name="msg_import_done">%1$d abonnements importés (%2$d ignorés)</string>
+    <plurals name="msg_import_done">
+        <item quantity="one">%1$d abonnement importé (%2$d ignorés)</item>
+        <item quantity="other">%1$d abonnements importés (%2$d ignorés)</item>
+    </plurals>
     <string name="msg_reset_done">Abonnements supprimés</string>
     <string name="msg_error">L\'opération n\'a pas pu aboutir</string>
     <string name="reset_title">Réinitialiser les données ?</string>
@@ -270,7 +291,6 @@
     <string name="calendar_view_list">Vue liste</string>
     <string name="calendar_this_month">Ce mois-ci</string>
     <string name="calendar_today_chip">Aujourd’hui</string>
-    <string name="calendar_day_empty">Aucun prélèvement ce jour-là</string>
     <string name="calendar_month_empty">Aucun prélèvement ce mois-ci</string>
     <string name="calendar_day_title">%1$s %2$d %3$s</string>
     <string name="calendar_pick_month">Choisir un mois</string>

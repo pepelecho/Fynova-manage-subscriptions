@@ -72,7 +72,6 @@
 
     <!-- I miei abbonamenti -->
     <string name="subs_monthly_spend">Speso questo mese</string>
-    <string name="subs_annual_spend">Spesa annuale</string>
     <plurals name="subs_count">
         <item quantity="one">%1$d abbonamento</item>
         <item quantity="other">%1$d abbonamenti</item>
@@ -110,8 +109,26 @@
     <string name="detail_delete_dismiss">Annulla</string>
 
     <!-- Home -->
-    <string name="home_vs_previous">%1$s rispetto al mese scorso</string>
     <string name="home_annual_estimated">Spesa annuale stimata</string>
+<string name="tag_paid">Pagato</string>
+<string name="detail_mark_paid">Segna come pagato</string>
+<string name="prepay_title">Segna come pagato</string>
+<string name="prepay_question">Quanti mesi di %1$s hai già pagato?</string>
+<string name="prepay_less">Un mese in meno</string>
+<string name="prepay_more">Un mese in più</string>
+<string name="prepay_total">Totale: %1$s</string>
+<string name="prepay_none">Non ci sono prossimi pagamenti da segnare.</string>
+<string name="prepay_confirm">Segna come pagato</string>
+<string name="prepay_paid_through">Pagato fino al</string>
+<string name="prepay_clear">Rimuovi segno di pagato</string>
+<plurals name="prepay_months">
+    <item quantity="one">%1$d mese</item>
+    <item quantity="other">%1$d mesi</item>
+</plurals>
+<plurals name="prepay_charges">
+    <item quantity="one">%1$d pagamento</item>
+    <item quantity="other">%1$d pagamenti</item>
+</plurals>
 <string name="price_scope_title">A quali pagamenti si applica il nuovo prezzo?</string>
 <string name="price_scope_body">Questo abbonamento ha già pagamenti passati.</string>
 <string name="price_scope_upcoming">Pagamenti futuri</string>
@@ -136,8 +153,6 @@
     <string name="home_range_all">Tutto</string>
     <string name="home_chart_empty">Nessun addebito da mostrare per ora</string>
     <string name="home_categories">Spesa per categoria</string>
-    <string name="home_per_month">/ mese</string>
-    <string name="home_amount_per_month">%1$s / mese</string>
     <string name="home_other_categories">Altre</string>
     <string name="home_upcoming">Prossimi addebiti</string>
     <string name="home_see_all">Vedi tutti</string>
@@ -180,13 +195,19 @@
     <string name="import_body">Aggiunge gli abbonamenti di un backup di Fynova senza eliminare quelli che hai già. I duplicati vengono ignorati.</string>
     <string name="import_button">Scegli file</string>
     <string name="import_confirm_title">Importare gli abbonamenti?</string>
-    <string name="import_confirm_body">Verranno aggiunti %1$d nuovi abbonamenti. %2$d esistono già e verranno ignorati.</string>
+    <plurals name="import_confirm_body">
+        <item quantity="one">Verrà aggiunto %1$d nuovo abbonamento. Già presenti (ignorati): %2$d.</item>
+        <item quantity="other">Verranno aggiunti %1$d nuovi abbonamenti. Già presenti (ignorati): %2$d.</item>
+    </plurals>
     <string name="import_nothing">Niente di nuovo da importare: tutti gli abbonamenti del backup esistono già.</string>
     <string name="import_confirm_button">Importa</string>
     <string name="msg_backup_created">Backup creato</string>
     <string name="msg_csv_exported">File esportato</string>
     <string name="msg_restore_done">Dati ripristinati</string>
-    <string name="msg_import_done">%1$d abbonamenti importati (%2$d ignorati)</string>
+    <plurals name="msg_import_done">
+        <item quantity="one">%1$d abbonamento importato (%2$d ignorati)</item>
+        <item quantity="other">%1$d abbonamenti importati (%2$d ignorati)</item>
+    </plurals>
     <string name="msg_reset_done">Abbonamenti eliminati</string>
     <string name="msg_error">Impossibile completare l\'operazione</string>
     <string name="reset_title">Reimpostare i dati?</string>
@@ -270,7 +291,6 @@
     <string name="calendar_view_list">Vista elenco</string>
     <string name="calendar_this_month">Questo mese</string>
     <string name="calendar_today_chip">Oggi</string>
-    <string name="calendar_day_empty">Nessun addebito in questo giorno</string>
     <string name="calendar_month_empty">Nessun addebito questo mese</string>
     <string name="calendar_day_title">%1$s %2$d %3$s</string>
     <string name="calendar_pick_month">Scegli il mese</string>
