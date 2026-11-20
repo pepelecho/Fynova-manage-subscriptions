@@ -112,6 +112,14 @@
     <!-- Start -->
     <string name="home_vs_previous">%1$s ggü. Vormonat</string>
     <string name="home_annual_estimated">Geschätzte Jahresausgaben</string>
+<string name="price_scope_title">Für welche Zahlungen gilt der neue Preis?</string>
+<string name="price_scope_body">Dieses Abo hat bereits vergangene Zahlungen.</string>
+<string name="price_scope_upcoming">Kommende Zahlungen</string>
+<string name="price_scope_upcoming_hint">Ab heute; vergangene Zahlungen behalten ihren Preis</string>
+<string name="price_scope_past">Nur vergangene Zahlungen</string>
+<string name="price_scope_past_hint">Kommende Zahlungen behalten den alten Preis</string>
+<string name="price_scope_all">Alle Zahlungen</string>
+<string name="price_scope_all_hint">Vergangene und kommende</string>
 <string name="home_month_spend">Monatliche Gesamtausgaben</string>
     <string name="home_paid_amount">Bezahlt: %1$s</string>
     <string name="home_pending_amount">Offen: %1$s</string>

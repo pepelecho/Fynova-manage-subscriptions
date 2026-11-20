@@ -14,6 +14,7 @@ import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.usecase.SubscriptionBuilder
+import com.trama.fynova.domain.usecase.PriceScope
 import com.trama.fynova.domain.usecase.SubscriptionDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,6 +45,8 @@ data class FormState(
     val showErrors: Boolean = false,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    /** Se está preguntando a qué cobros afecta el nuevo precio. */
+    val askPriceScope: Boolean = false,
 )
 
 data class AddEditUiState(
@@ -169,7 +172,10 @@ class AddEditViewModel(
         }
     }
 
-    fun onSave() {
+    fun onDismissPriceScope() = form.update { it.copy(askPriceScope = false) }
+
+    /** [scope] es la elección del usuario cuando se cambia el precio de una suscripción que ya tiene cobros pasados. */
+    fun onSave(scope: PriceScope? = null) {
         val f = form.value
         if (f.saving || !f.loaded) return
         val currency = uiState.value.currencyCode
@@ -178,10 +184,16 @@ class AddEditViewModel(
             form.update { it.copy(showErrors = true) }
             return
         }
-        form.update { it.copy(saving = true) }
+        val todayNow = LocalDate.now(container.clock)
+        val before = original
+        if (scope == null && before != null && f.startDate < todayNow && price != before.priceOn(todayNow)) {
+            form.update { it.copy(askPriceScope = true) }
+            return
+        }
+        form.update { it.copy(saving = true, askPriceScope = false) }
         viewModelScope.launch {
             val settings = container.settings.settings.first()
-            val today = LocalDate.now(container.clock)
+            val today = todayNow
             val draft = SubscriptionDraft(
                 name = f.name,
                 provider = f.provider,
@@ -196,7 +208,7 @@ class AddEditViewModel(
                 reminderDaysBefore = f.reminderDaysBefore,
                 endDate = f.endDate,
             )
-            val subscription = original?.let { SubscriptionBuilder.update(it, draft, today) } ?: SubscriptionBuilder.create(draft)
+            val subscription = original?.let { SubscriptionBuilder.update(it, draft, today, scope ?: PriceScope.UPCOMING) } ?: SubscriptionBuilder.create(draft)
             container.subscriptions.save(subscription)
             if (originalLogoPath != null && originalLogoPath != f.logoPath) container.logos.delete(originalLogoPath)
             form.update { it.copy(saving = false, saved = true) }

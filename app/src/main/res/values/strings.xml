@@ -126,6 +126,14 @@
     <!-- Home -->
     <string name="home_vs_previous">%1$s vs. last month</string>
     <string name="home_annual_estimated">Estimated yearly spending</string>
+<string name="price_scope_title">Which charges get the new price?</string>
+<string name="price_scope_body">This subscription already has past charges.</string>
+<string name="price_scope_upcoming">Upcoming charges</string>
+<string name="price_scope_upcoming_hint">From today on; past charges keep their price</string>
+<string name="price_scope_past">Past charges only</string>
+<string name="price_scope_past_hint">Upcoming charges keep the old price</string>
+<string name="price_scope_all">All charges</string>
+<string name="price_scope_all_hint">Past and upcoming charges</string>
 <string name="home_month_spend">Total monthly spending</string>
     <string name="home_paid_amount">Paid: %1$s</string>
     <string name="home_pending_amount">Pending: %1$s</string>

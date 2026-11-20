@@ -112,6 +112,14 @@
     <!-- Início -->
     <string name="home_vs_previous">%1$s face ao mês anterior</string>
     <string name="home_annual_estimated">Gasto anual estimado</string>
+<string name="price_scope_title">A que pagamentos se aplica o novo preço?</string>
+<string name="price_scope_body">Esta subscrição já tem pagamentos passados.</string>
+<string name="price_scope_upcoming">Pagamentos seguintes</string>
+<string name="price_scope_upcoming_hint">A partir de hoje; os pagamentos passados mantêm o preço</string>
+<string name="price_scope_past">Apenas pagamentos passados</string>
+<string name="price_scope_past_hint">Os pagamentos seguintes mantêm o preço anterior</string>
+<string name="price_scope_all">Todos os pagamentos</string>
+<string name="price_scope_all_hint">Passados e seguintes</string>
 <string name="home_month_spend">Gasto mensal total</string>
     <string name="home_paid_amount">Pago: %1$s</string>
     <string name="home_pending_amount">Pendente: %1$s</string>

@@ -24,6 +24,9 @@ data class SubscriptionDraft(
 )
 
 /** Reglas de alta y edición de suscripciones (historial de precios incluido). */
+/** A qué cobros afecta un cambio de precio al editar. */
+enum class PriceScope { UPCOMING, PAST, ALL }
+
 object SubscriptionBuilder {
 
     fun create(draft: SubscriptionDraft): Subscription = Subscription(
@@ -58,7 +61,7 @@ object SubscriptionBuilder {
      *  - si cambia la fecha de inicio, el primer precio se mueve con ella;
      *  - el historial de estados no se toca aquí.
      */
-    fun update(existing: Subscription, draft: SubscriptionDraft, today: LocalDate): Subscription {
+    fun update(existing: Subscription, draft: SubscriptionDraft, today: LocalDate, scope: PriceScope = PriceScope.UPCOMING): Subscription {
         var prices = existing.priceHistory.map {
             if (it.effectiveFrom == existing.startDate) it.copy(effectiveFrom = draft.startDate) else it
         }
@@ -66,7 +69,15 @@ object SubscriptionBuilder {
         val currentPrice = if (today >= draft.startDate) existing.priceOn(today) else prices.minBy { it.effectiveFrom }.priceMinor
         if (draft.priceMinor != currentPrice) {
             val effective = maxOf(today, draft.startDate)
-            prices = prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+            prices = when {
+                // Sin cobros pasados no hay nada que distinguir: rige desde el principio
+                draft.startDate >= today -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+                scope == PriceScope.UPCOMING -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+                // Todos los cobros (pasados y futuros) al precio nuevo; se descarta el historial de precios
+                scope == PriceScope.ALL -> listOf(PricePoint(draft.startDate, draft.priceMinor))
+                // Solo los cobros ya pasados cambian; los próximos siguen al precio que tenía
+                else -> listOf(PricePoint(draft.startDate, draft.priceMinor), PricePoint(today, currentPrice))
+            }
         }
         return existing.copy(
             name = draft.name.trim(),

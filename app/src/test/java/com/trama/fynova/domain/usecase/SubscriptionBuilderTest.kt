@@ -81,4 +81,28 @@ class SubscriptionBuilderTest {
         assertEquals(listOf(PricePoint(future, 1500)), edited.priceHistory)
         assertEquals(1500L, edited.priceOn(future))
     }
+
+    @Test fun priceScopePastOnlyChangesPastChargesAndKeepsTheOldPriceAhead() {
+        val original = SubscriptionBuilder.create(draft()).copy(id = 5)
+        val edited = SubscriptionBuilder.update(original, draft(price = 1200), today = d(2026, 11, 18), scope = PriceScope.PAST)
+        assertEquals(1200L, edited.priceOn(d(2026, 11, 10)))
+        assertEquals(1000L, edited.priceOn(d(2026, 11, 18)))
+        assertEquals(1000L, edited.priceOn(d(2026, 12, 10)))
+    }
+
+    @Test fun priceScopeAllReplacesThePriceEverywhere() {
+        val original = SubscriptionBuilder.create(draft()).copy(id = 5)
+        val raised = SubscriptionBuilder.update(original, draft(price = 1200), today = d(2026, 6, 1)) // ya tiene una subida registrada
+        val edited = SubscriptionBuilder.update(raised, draft(price = 1500), today = d(2026, 11, 18), scope = PriceScope.ALL)
+        assertEquals(listOf(PricePoint(d(2026, 1, 10), 1500)), edited.priceHistory)
+        assertEquals(1500L, edited.priceOn(d(2026, 2, 10)))
+        assertEquals(1500L, edited.priceOn(d(2027, 2, 10)))
+    }
+
+    @Test fun priceScopeUpcomingIsTheDefaultAndMatchesAPriceRise() {
+        val original = SubscriptionBuilder.create(draft()).copy(id = 5)
+        val a = SubscriptionBuilder.update(original, draft(price = 1200), today = d(2026, 11, 18))
+        val b = SubscriptionBuilder.update(original, draft(price = 1200), today = d(2026, 11, 18), scope = PriceScope.UPCOMING)
+        assertEquals(a, b)
+    }
 }
