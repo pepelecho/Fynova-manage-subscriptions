@@ -71,6 +71,7 @@ import com.trama.fynova.core.designsystem.components.HeaderIconButton
 import com.trama.fynova.core.designsystem.components.PillButton
 import com.trama.fynova.core.designsystem.components.HeaderLogo
 import com.trama.fynova.core.designsystem.components.SubscriptionAvatar
+import com.trama.fynova.core.designsystem.components.centeredLabelStyle
 import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.label
@@ -359,7 +360,7 @@ private fun MiniAvatars(charges: List<ChargeRow>, ringColor: androidx.compose.ui
                 Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant).border(1.5.dp, ringColor, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("+${charges.size - 2}", color = androidx.compose.ui.graphics.Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("+${charges.size - 2}", color = androidx.compose.ui.graphics.Color.White, style = centeredLabelStyle(8.sp, FontWeight.Bold), maxLines = 1)
             }
         }
     }
@@ -446,21 +447,25 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    deltaText(item.deltaMinor, state.currencyCode),
+                // Área de ALTO FIJO: la barra crece dentro de ella según el gasto (el mayor llena el área, los demás son proporcionales)
+                // y la variación va justo encima. Así un mes con mucho gasto nunca agranda la tira ni empuja lo de debajo.
+                Box(Modifier.fillMaxWidth().height(BarAreaHeight), contentAlignment = Alignment.BottomCenter) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            deltaText(item.deltaMinor, state.currencyCode),
                     fontSize = 11.sp,
                     fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.Normal,
                     color = if (item.isSelected) MaterialTheme.colorScheme.onSurface else FynovaTheme.colors.textSecondary,
-                    maxLines = 1,
-                )
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height((36f + 96f * item.amountMinor / maxAmount).dp)
+                            maxLines = 1,
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(BarMinHeight + (BarMaxHeight - BarMinHeight) * (item.amountMinor.toFloat() / maxAmount).coerceIn(0f, 1f))
                         .clip(RoundedCornerShape(14.dp))
                         .background(if (item.isSelected) MaterialTheme.colorScheme.primary else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
+                            contentAlignment = Alignment.BottomCenter,
+                        ) {
                     Text(
                         stripAmount(item.amountMinor, state.currencyCode),
                         fontSize = 11.sp,
@@ -468,7 +473,9 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                         color = if (item.isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 14.dp),
-                    )
+                            )
+                        }
+                    }
                 }
                 // Con el año si no es el actual, para no perderse al deslizar por varios años
                 val label = months[item.month.monthValue - 1] + if (item.month.year != YearMonth.now().year) " ${item.month.year % 100}" else ""
@@ -484,6 +491,11 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
 }
 
 private val MonthBarWidth = 54.dp
+private val BarMinHeight = 36.dp
+private val BarMaxHeight = 132.dp
+
+/** Alto fijo del área de una barra: barra más alta + hueco + línea de variación. */
+private val BarAreaHeight = BarMaxHeight + 6.dp + 16.dp
 
 private fun deltaText(delta: Long, currencyCode: String): String = when {
     delta > 0 -> "+" + MoneyFormatter.formatWhole(delta, currencyCode)
