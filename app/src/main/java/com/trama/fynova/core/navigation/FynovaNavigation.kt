@@ -1,5 +1,9 @@
 package com.trama.fynova.core.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +45,9 @@ object Routes {
     fun detail(id: Long) = "subscription/$id"
 }
 
+private fun AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.betweenTabs() =
+    MainTab.fromRoute(initialState.destination.route) != null && MainTab.fromRoute(targetState.destination.route) != null
+
 /**
  * Raíz de la interfaz: barra inferior compartida por las cuatro secciones principales.
  * El formulario de añadir se abre a pantalla completa, sin barra, como en el diseño.
@@ -77,6 +84,11 @@ fun FynovaRoot() {
             navController = navController,
             startDestination = MainTab.Home.route,
             modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
+            // Entre pestañas el cambio es instantáneo; las subpantallas (detalle, añadir, historial…) entran deslizando desde la derecha.
+            enterTransition = { if (betweenTabs()) EnterTransition.None else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(280)) },
+            exitTransition = { if (betweenTabs()) ExitTransition.None else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(280), targetOffset = { it / 4 }) },
+            popEnterTransition = { if (betweenTabs()) EnterTransition.None else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(280), initialOffset = { it / 4 }) },
+            popExitTransition = { if (betweenTabs()) ExitTransition.None else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(280)) },
         ) {
             composable(MainTab.Home.route) {
                 HomeRoute(
