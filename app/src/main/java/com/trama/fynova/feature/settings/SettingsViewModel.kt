@@ -32,7 +32,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
     fun setFirstDay(day: DayOfWeek) = viewModelScope.launch { repo.setFirstDayOfWeek(day) }
     fun setRemindersEnabled(enabled: Boolean) = viewModelScope.launch { repo.setRemindersEnabled(enabled) }
-    fun setDefaultReminderDays(days: Int) = viewModelScope.launch { repo.setDefaultReminderDays(days) }
+    fun setReminderDaysBefore(days: Int) = viewModelScope.launch { repo.setReminderDaysBefore(days) }
     fun resetData() = viewModelScope.launch { container.backup.resetSubscriptions() }
     fun setLanguageTag(tag: String?) = viewModelScope.launch { repo.setLanguageTag(tag) }
     fun setUpcomingDays(days: Int) = viewModelScope.launch { repo.setUpcomingDays(days) }

@@ -45,7 +45,7 @@ class EndDateTest {
     }
 
     @Test fun builderCarriesTheEndDateOnCreateAndUpdate() {
-        val draft = SubscriptionDraft("Gimnasio", null, null, 3000, BillingPeriod.MONTHLY, d(2026, 1, 10), null, null, "", true, 1, d(2026, 6, 10))
+        val draft = SubscriptionDraft("Gimnasio", null, null, 3000, BillingPeriod.MONTHLY, d(2026, 1, 10), null, null, "", true, d(2026, 6, 10))
         val created = SubscriptionBuilder.create(draft)
         assertEquals(d(2026, 6, 10), created.endDate)
         // Editar y quitar la fecha de fin la vuelve a dejar sin límite

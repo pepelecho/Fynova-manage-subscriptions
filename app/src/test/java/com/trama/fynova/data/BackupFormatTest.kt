@@ -45,7 +45,6 @@ class BackupFormatTest {
         paymentMethodId = 3,
         notes = "Línea 1\nLínea 2",
         reminderEnabled = false,
-        reminderDaysBefore = 3,
     )
 
     private fun file(vararg subs: BackupSubscription) = BackupFile(
@@ -76,8 +75,8 @@ class BackupFormatTest {
         assertEquals(original, restored)
         val csv = CsvExporter.encode(original.subscriptions.map { it.subscription.copy(notes = "") }, catalog, methods, "EUR", d(2026, 11, 18), SpanishCsvLabels).lines()
         assertTrue(csv[0].endsWith(";Código de categoría"))
-        assertTrue(csv[1], csv[1].endsWith(";3;streaming"))
-        assertTrue(csv[2], csv[2].endsWith(";3;")) // Smart-Fit usa una categoría propia: clave vacía
+        assertTrue(csv[1], csv[1].endsWith(";No;streaming"))
+        assertTrue(csv[2], csv[2].endsWith(";No;")) // Smart-Fit usa una categoría propia: clave vacía
     }
 
     @Test fun newSettingsSurviveBackupAndOldBackupsGetDefaults() {
@@ -177,7 +176,7 @@ class BackupFormatTest {
         val row = csv.lines()[1]
         // Precio vigente hoy (15,99 tras la subida), periodicidad, estado a fecha de hoy y campos con comillas escapadas.
         assertTrue(row, row.startsWith("Netflix;\"Netflix; \"\"Inc.\"\"\";15,99;Trimestral;2026-01-12;;Pausada;Entretenimiento;PayPal;"))
-        assertTrue(csv.contains("\"Línea 1\nLínea 2\";No;3"))
+        assertTrue(csv.contains("\"Línea 1\nLínea 2\";No;"))
     }
 
     @Test fun mergePlanSkipsDuplicatesAgainstExistingAndWithinTheFile() {

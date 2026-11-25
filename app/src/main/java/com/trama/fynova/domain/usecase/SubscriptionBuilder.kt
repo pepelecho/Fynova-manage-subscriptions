@@ -19,7 +19,6 @@ data class SubscriptionDraft(
     val categoryId: Long?,
     val notes: String,
     val reminderEnabled: Boolean,
-    val reminderDaysBefore: Int,
     val endDate: LocalDate? = null,
 )
 
@@ -41,7 +40,6 @@ object SubscriptionBuilder {
         paymentMethodId = draft.paymentMethodId,
         notes = draft.notes.trim(),
         reminderEnabled = draft.reminderEnabled,
-        reminderDaysBefore = draft.reminderDaysBefore,
         endDate = draft.endDate,
     )
 
@@ -90,7 +88,6 @@ object SubscriptionBuilder {
             paymentMethodId = draft.paymentMethodId,
             notes = draft.notes.trim(),
             reminderEnabled = draft.reminderEnabled,
-            reminderDaysBefore = draft.reminderDaysBefore,
             endDate = draft.endDate,
         )
     }

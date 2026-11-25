@@ -76,7 +76,6 @@ import com.trama.fynova.core.designsystem.label
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.domain.model.BillingPeriod
-import com.trama.fynova.feature.settings.ReminderDaysOptions
 import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
 import com.trama.fynova.notifications.notificationPermissionMissing
 import java.time.Instant
@@ -120,7 +119,6 @@ fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
             if (enabled && notificationPermissionMissing(context)) notificationPermission.launch(NOTIFICATION_PERMISSION)
             vm.onReminderChange(enabled)
         },
-        onReminderDays = vm::onReminderDaysChange,
         onLogoPicked = vm::onLogoPicked,
         onSave = { vm.onSave() },
         onPriceScope = { vm.onSave(it) },
@@ -153,7 +151,6 @@ fun AddEditScreen(
     onCatalogCategory: (CatalogCategory) -> Unit,
     onNotes: (String) -> Unit,
     onReminder: (Boolean) -> Unit,
-    onReminderDays: (Int) -> Unit,
     onLogoPicked: (android.net.Uri) -> Unit,
     onSave: () -> Unit,
     onPriceScope: (com.trama.fynova.domain.usecase.PriceScope) -> Unit = {},
@@ -365,16 +362,6 @@ fun AddEditScreen(
             FynovaCard {
                 FormRow(FynovaIcons.Bell, stringResource(R.string.form_reminder), subtitle = stringResource(R.string.form_reminder_subtitle)) {
                     Switch(checked = form.reminderEnabled, onCheckedChange = onReminder, modifier = Modifier.testTag("reminder_switch"), colors = fynovaSwitchColors())
-                }
-                if (form.reminderEnabled) {
-                    FormRow(FynovaIcons.History, stringResource(R.string.reminder_lead_label), Modifier.testTag("reminder_days_row")) {
-                        PillDropdown(
-                            selectedLabel = ReminderDaysOptions.firstOrNull { it.first == form.reminderDaysBefore }?.let { stringResource(it.second) }
-                                ?: stringResource(R.string.reminder_days_1),
-                            options = ReminderDaysOptions.map { stringResource(it.second) to it.first },
-                            onSelect = onReminderDays,
-                        )
-                    }
                 }
             }
         }

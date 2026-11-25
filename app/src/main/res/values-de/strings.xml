@@ -27,7 +27,7 @@
     <string name="form_notes">Notizen (optional)</string>
     <string name="form_notes_hint">Notiz hinzufügen…</string>
     <string name="form_reminder">Erinnerung</string>
-    <string name="form_reminder_subtitle">Benachrichtigung vor der Abbuchung erhalten</string>
+    <string name="form_reminder_subtitle">Vor der Abbuchung benachrichtigen. Vorlauf und Uhrzeit stellen Sie in den Einstellungen ein.</string>
     <string name="form_save">Abo speichern</string>
     <string name="form_error_name">Gib einen Namen ein</string>
     <string name="form_error_price">Gib einen Preis größer als 0 ein</string>
@@ -229,8 +229,6 @@
     <string name="reminder_blocked_title">Benachrichtigungen deaktiviert</string>
     <string name="reminder_blocked_body">Android erlaubt Fynova nicht, dich zu benachrichtigen. Aktiviere sie, um Erinnerungen zu erhalten.</string>
     <string name="reminder_blocked_button">Aktivieren</string>
-<string name="reminder_exact_title">Genaue Erinnerungszeit</string>
-<string name="reminder_exact_body">Erlauben Sie „Wecker &amp; Erinnerungen“, damit Benachrichtigungen zur gewählten Uhrzeit eintreffen, auch bei geschlossener App.</string>
 
     <!-- Einstellungen -->
     <string name="settings_section_personalization">Personalisierung</string>
@@ -339,7 +337,7 @@
     <string name="answer_no">Nein</string>
     <string-array name="csv_headers">
         <item>Name</item><item>Unternehmen</item><item>Preis</item><item>Abrechnungszeitraum</item><item>Start</item><item>Ende</item><item>Status</item>
-        <item>Kategorie</item><item>Zahlungsmethode</item><item>Notizen</item><item>Erinnerung</item><item>Erinnerungstage</item><item>Kategoriecode</item>
+        <item>Kategorie</item><item>Zahlungsmethode</item><item>Notizen</item><item>Erinnerung</item><item>Kategoriecode</item>
     </string-array>
 
     <!-- Fehler beim Lesen einer Sicherung -->

@@ -13,7 +13,7 @@ class SubscriptionBuilderTest {
 
     private fun draft(price: Long = 1000, start: LocalDate = d(2026, 1, 10), name: String = "  Netflix ") = SubscriptionDraft(
         name = name, provider = "  ", logoUri = null, priceMinor = price, period = BillingPeriod.MONTHLY,
-        startDate = start, paymentMethodId = null, categoryId = null, notes = " nota ", reminderEnabled = true, reminderDaysBefore = 1,
+        startDate = start, paymentMethodId = null, categoryId = null, notes = " nota ", reminderEnabled = true,
     )
 
     @Test fun createTrimsAndStartsPriceHistoryAtStartDate() {

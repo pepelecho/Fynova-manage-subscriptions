@@ -47,7 +47,8 @@ data class SubscriptionEntity(
     val paymentMethodId: Long?,
     val notes: String,
     val reminderEnabled: Boolean,
-    val reminderDaysBefore: Int,
+    /** Sin uso desde que la antelación es global (Ajustes); se conserva la columna para no tocar la base de datos. */
+    val reminderDaysBefore: Int = 1,
     /** Último día con cobros (epoch day); null = sin límite. */
     val endEpochDay: Long? = null,
     /** Último cobro pagado por adelantado (epoch day); null = ninguno. */

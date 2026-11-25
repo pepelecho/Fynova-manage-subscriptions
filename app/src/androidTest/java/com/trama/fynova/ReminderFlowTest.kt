@@ -2,6 +2,8 @@ package com.trama.fynova
 
 import android.app.NotificationManager
 import android.content.Context
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,7 +53,7 @@ class ReminderFlowTest {
     @Before fun setUp() = runBlocking {
         container.subscriptions.deleteAll()
         container.settings.setRemindersEnabled(true)
-        container.settings.setDefaultReminderDays(1)
+        container.settings.setReminderDaysBefore(1)
         container.settings.setReminderMinutes(0) // 00:00: el momento del aviso de hoy ya ha llegado a cualquier hora del día
         container.settings.replaceDeliveredReminders(emptySet())
         notifications.cancelAll()
@@ -60,7 +62,7 @@ class ReminderFlowTest {
     @After fun tearDown() = runBlocking {
         container.subscriptions.deleteAll()
         container.settings.setRemindersEnabled(true)
-        container.settings.setDefaultReminderDays(1)
+        container.settings.setReminderDaysBefore(1)
         notifications.cancelAll()
     }
 
@@ -68,7 +70,7 @@ class ReminderFlowTest {
     private fun seedChargeTomorrow(reminderEnabled: Boolean = true) = runBlocking {
         val tomorrow = LocalDate.now().plusDays(1)
         container.subscriptions.save(
-            Subscription(0, "Netflix", null, tomorrow, BillingPeriod.MONTHLY, listOf(PricePoint(tomorrow, 1399)), reminderEnabled = reminderEnabled, reminderDaysBefore = 1)
+            Subscription(0, "Netflix", null, tomorrow, BillingPeriod.MONTHLY, listOf(PricePoint(tomorrow, 1399)), reminderEnabled = reminderEnabled)
         )
     }
 
@@ -106,7 +108,8 @@ class ReminderFlowTest {
         val later = LocalDate.now().plusDays(2)
         val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
         runBlocking {
-            container.subscriptions.save(saved.copy(startDate = later, priceHistory = listOf(PricePoint(later, 1399)), reminderDaysBefore = 3))
+            container.settings.setReminderDaysBefore(3)
+            container.subscriptions.save(saved.copy(startDate = later, priceHistory = listOf(PricePoint(later, 1399))))
             container.reminderChecker.check()
         }
         rule.waitUntil(5_000) { titles() == listOf("Netflix se cobra en 2 días") }
@@ -117,11 +120,11 @@ class ReminderFlowTest {
     /** Copia con una suscripción cuyo cobro cae dentro de [days] días y que avisa con [lead] días de antelación (la hora de aviso es 00:00). */
     private fun backupWithNetflix(days: Long, lead: Int): com.trama.fynova.data.backup.BackupFile {
         val charge = LocalDate.now().plusDays(days)
-        val sub = Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399)), reminderEnabled = true, reminderDaysBefore = lead)
+        val sub = Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399)), reminderEnabled = true)
         return com.trama.fynova.data.backup.BackupFile(
             version = com.trama.fynova.data.backup.BackupJson.CURRENT_VERSION,
             exportedAt = java.time.LocalDateTime.now(),
-            settings = com.trama.fynova.domain.model.AppSettings().copy(remindersEnabled = true, reminderMinutes = 0),
+            settings = com.trama.fynova.domain.model.AppSettings().copy(remindersEnabled = true, reminderMinutes = 0, reminderDaysBefore = lead),
             categories = emptyList(),
             paymentMethods = emptyList(),
             subscriptions = listOf(com.trama.fynova.data.backup.BackupSubscription(sub, null)),
@@ -137,24 +140,25 @@ class ReminderFlowTest {
     }
 
     @Test fun aSubscriptionImportedFromABackupRemindsLikeANewOne() {
+        // La importación solo añade suscripciones: la antelación es la de la app, que aquí son 5 días
+        runBlocking { container.settings.setReminderDaysBefore(5) }
         val file = backupWithNetflix(days = 5, lead = 5)
         runBlocking { container.backup.mergeImport(file) }
         runBlocking { container.runReminderCycle() }
         rule.waitUntil(10_000) { titles().contains("Netflix se cobra en 5 días") }
     }
 
-    @Test fun changingTheLeadTimeAfterTheOldReminderRangMakesTheNewOneRing() {
+    @Test fun changingTheGlobalLeadTimeMakesTheNewReminderRingForRestoredSubscriptions() {
         // Cobra dentro de 5 días con 1 de antelación: aún no toca. Se restaura así y no suena nada.
         runBlocking { container.backup.restore(backupWithNetflix(days = 5, lead = 1)) }
         runBlocking { container.runReminderCycle() }
         assertEquals(0, notifications.activeNotifications.size)
-        // El usuario la cambia a «5 días antes»: ahora el aviso toca hoy y debe sonar
-        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
-        runBlocking { container.subscriptions.save(saved.copy(reminderDaysBefore = 5)) }
+        // El usuario cambia la antelación en Ajustes a «5 días antes»: ahora el aviso toca hoy y debe sonar
+        runBlocking { container.settings.setReminderDaysBefore(5) }
         runBlocking { container.runReminderCycle() }
         rule.waitUntil(10_000) { titles().contains("Netflix se cobra en 5 días") }
         // Y si luego vuelve a cambiar la antelación, el aviso antiguo se retira y no queda residual
-        runBlocking { container.subscriptions.save(saved.copy(reminderDaysBefore = 1)) }
+        runBlocking { container.settings.setReminderDaysBefore(1) }
         runBlocking { container.runReminderCycle() }
         assertEquals(0, notifications.activeNotifications.size)
     }
@@ -183,26 +187,41 @@ class ReminderFlowTest {
         rule.waitUntil(10_000) { states().any { it == WorkInfo.State.ENQUEUED } }
     }
 
-    @Test fun leadTimeChoiceInTheFormIsStoredOnTheSubscription() {
+    @Test fun theFormOnlyHasTheOnOffSwitchAndNoPerSubscriptionLeadTime() {
         rule.onNodeWithText("Añadir").performClick()
         rule.onNodeWithTag("name_field").performTextInput("Spotify")
-        rule.onNodeWithTag("price_field").performTextInput("10,99")
-        rule.onNodeWithTag("reminder_days_row").performScrollTo()
-        rule.onNodeWithText("1 día antes").performClick()
-        rule.onNodeWithText("3 días antes").performClick()
-        rule.onNodeWithTag("save_button").performClick()
-
-        rule.waitUntil(5_000) { runBlocking { container.subscriptions.observeAll().first().isNotEmpty() } }
-        assertEquals(3, runBlocking { container.subscriptions.observeAll().first() }.single().reminderDaysBefore)
+        rule.onNodeWithTag("reminder_switch").performScrollTo()
+        rule.onNodeWithTag("reminder_switch").assertIsDisplayed()
+        rule.onAllNodesWithTag("reminder_days_row").assertCountEquals(0)
     }
 
-    @Test fun defaultLeadTimeInSettingsIsSaved() {
+    @Test fun globalLeadTimeAppliesToAllSubscriptionsWhenChanged() {
+        // Dos suscripciones: cobran dentro de 2 y de 4 días. Con 1 día de antelación no toca ninguna; con 4 tocan las dos.
+        runBlocking {
+            listOf("Netflix" to 2L, "Spotify" to 4L).forEach { (name, days) ->
+                val charge = LocalDate.now().plusDays(days)
+                container.subscriptions.save(Subscription(0, name, null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1000))))
+            }
+        }
+        cycle()
+        assertEquals(0, notifications.activeNotifications.size)
+        runBlocking { container.settings.setReminderDaysBefore(4) }
+        cycle()
+        assertEquals(setOf("Netflix se cobra en 2 días", "Spotify se cobra en 4 días"), titles().filterNotNull().toSet())
+        // Y al volver a 1 día se retiran los dos avisos (ya no corresponden)
+        runBlocking { container.settings.setReminderDaysBefore(1) }
+        cycle()
+        // (El sistema puede dejar un instante su resumen automático «Aggregate_SilentSection», que no es de la app)
+        assertEquals(0, notifications.activeNotifications.count { it.tag?.startsWith("reminder:") == true })
+    }
+
+    @Test fun leadTimeInSettingsIsSaved() {
         rule.onNodeWithText("Configuración").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("setting_reminder_days").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("setting_reminder_days").performScrollTo()
         rule.onNodeWithText("1 día antes").performClick()
         rule.onNodeWithText("2 días antes").performClick()
-        rule.waitUntil(5_000) { runBlocking { container.settings.settings.first() }.defaultReminderDaysBefore == 2 }
+        rule.waitUntil(5_000) { runBlocking { container.settings.settings.first() }.reminderDaysBefore == 2 }
     }
 
     // --- Sin residuos, reintentos y alarma exacta ---
@@ -232,11 +251,11 @@ class ReminderFlowTest {
         // Solo tiene sentido si queda margen hasta las 23:59
         if (java.time.LocalTime.now().isAfter(java.time.LocalTime.of(23, 55))) return
         seedChargeTomorrow()
-        runBlocking { container.settings.setDefaultReminderDays(1) }
+        runBlocking { container.settings.setReminderDaysBefore(0) }
         val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
         // Antelación 0 y cobro hoy: el aviso toca hoy a la hora elegida
         val today = LocalDate.now()
-        runBlocking { container.subscriptions.save(saved.copy(startDate = today, priceHistory = listOf(PricePoint(today, 1399)), reminderDaysBefore = 0)) }
+        runBlocking { container.subscriptions.save(saved.copy(startDate = today, priceHistory = listOf(PricePoint(today, 1399)))) }
         cycle()
         assertEquals(1, notifications.activeNotifications.size)
         // El usuario retrasa la hora a las 23:59: el aviso de las 00:00 ya no corresponde y se retira
@@ -275,26 +294,21 @@ class ReminderFlowTest {
         android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE,
     )
 
-    @Test fun anAlarmIsScheduledForTheNextPendingReminderAndRemovedWhenThereIsNone() {
-        // Cobro dentro de 10 días con 1 de antelación: queda un aviso futuro
-        runBlocking {
-            val later = LocalDate.now().plusDays(10)
-            container.subscriptions.save(Subscription(0, "Netflix", null, later, BillingPeriod.MONTHLY, listOf(PricePoint(later, 1399)), reminderDaysBefore = 1))
-        }
+    @Test fun theDailyAlarmIsScheduledWhileRemindersAreOnAndRemovedWhenTheyAreOff() {
         runBlocking { container.reminderAlarms.reschedule() }
         assertTrue("debería haber una alarma programada", alarmPendingIntent() != null)
-        // Sin suscripciones no hay nada que avisar: la alarma se cancela
-        runBlocking { container.subscriptions.deleteAll() }
-        runBlocking { container.reminderAlarms.reschedule() }
-        assertEquals(null, alarmPendingIntent())
-        // Recordatorios desactivados: tampoco
+        // Recordatorios desactivados: la alarma se cancela del todo
         runBlocking {
-            val later = LocalDate.now().plusDays(10)
-            container.subscriptions.save(Subscription(0, "Netflix", null, later, BillingPeriod.MONTHLY, listOf(PricePoint(later, 1399)), reminderDaysBefore = 1))
             container.settings.setRemindersEnabled(false)
             container.reminderAlarms.reschedule()
         }
         assertEquals(null, alarmPendingIntent())
+        // Y al volver a activarlos se programa de nuevo
+        runBlocking {
+            container.settings.setRemindersEnabled(true)
+            container.reminderAlarms.reschedule()
+        }
+        assertTrue(alarmPendingIntent() != null)
     }
 
     @Test fun theReceiverRunsTheCycleAndShowsWhatIsDue() {
@@ -313,13 +327,14 @@ class ReminderFlowTest {
         runBlocking {
             // Cobro dentro de 3 días con 3 de antelación: el aviso toca hoy, al minuto elegido
             val charge = LocalDate.now().plusDays(3)
-            container.subscriptions.save(Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399)), reminderDaysBefore = 3))
+            container.subscriptions.save(Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399))))
+            container.settings.setReminderDaysBefore(3)
             container.settings.setReminderMinutes(target.hour * 60 + target.minute)
         }
         rule.runOnUiThread { rule.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
         cycle() // programa la alarma del minuto elegido; aún no toca
         assertEquals(0, notifications.activeNotifications.size)
-        // Se deja que la alarma exacta haga sonar el aviso sin ninguna otra revisión
-        rule.waitUntil(100_000) { titles().contains("Netflix se cobra en 3 días") }
+        // Se deja que la alarma (inexacta, sin permiso especial) haga sonar el aviso sin ninguna otra revisión
+        rule.waitUntil(240_000) { titles().contains("Netflix se cobra en 3 días") }
     }
 }

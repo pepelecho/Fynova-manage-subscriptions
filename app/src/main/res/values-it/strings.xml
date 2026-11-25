@@ -27,7 +27,7 @@
     <string name="form_notes">Note (facoltative)</string>
     <string name="form_notes_hint">Aggiungi una nota…</string>
     <string name="form_reminder">Promemoria</string>
-    <string name="form_reminder_subtitle">Ricevi una notifica prima dell\'addebito</string>
+    <string name="form_reminder_subtitle">Avvisa prima dell\'addebito. Anticipo e orario si cambiano in Impostazioni.</string>
     <string name="form_save">Salva abbonamento</string>
     <string name="form_error_name">Inserisci un nome</string>
     <string name="form_error_price">Inserisci un prezzo maggiore di 0</string>
@@ -229,8 +229,6 @@
     <string name="reminder_blocked_title">Notifiche disattivate</string>
     <string name="reminder_blocked_body">Android non permette a Fynova di avvisarti. Attivale per ricevere i promemoria.</string>
     <string name="reminder_blocked_button">Attiva</string>
-<string name="reminder_exact_title">Orario esatto dei promemoria</string>
-<string name="reminder_exact_body">Consenti «Sveglie e promemoria» affinché le notifiche arrivino all’orario scelto, anche con l’app chiusa.</string>
 
     <!-- Impostazioni -->
     <string name="settings_section_personalization">Personalizzazione</string>
@@ -339,7 +337,7 @@
     <string name="answer_no">No</string>
     <string-array name="csv_headers">
         <item>Nome</item><item>Azienda</item><item>Prezzo</item><item>Periodicità</item><item>Inizio</item><item>Fine</item><item>Stato</item>
-        <item>Categoria</item><item>Metodo di pagamento</item><item>Note</item><item>Promemoria</item><item>Giorni di anticipo</item><item>Codice categoria</item>
+        <item>Categoria</item><item>Metodo di pagamento</item><item>Note</item><item>Promemoria</item><item>Codice categoria</item>
     </string-array>
 
     <!-- Errori nella lettura di un backup -->

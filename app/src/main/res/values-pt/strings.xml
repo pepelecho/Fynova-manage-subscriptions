@@ -27,7 +27,7 @@
     <string name="form_notes">Notas (opcional)</string>
     <string name="form_notes_hint">Adicione uma nota…</string>
     <string name="form_reminder">Lembrete</string>
-    <string name="form_reminder_subtitle">Receber uma notificação antes da cobrança</string>
+    <string name="form_reminder_subtitle">Avisar antes da cobrança. A antecedência e a hora mudam-se em Definições.</string>
     <string name="form_save">Guardar subscrição</string>
     <string name="form_error_name">Escreva um nome</string>
     <string name="form_error_price">Introduza um preço superior a 0</string>
@@ -229,8 +229,6 @@
     <string name="reminder_blocked_title">Notificações desativadas</string>
     <string name="reminder_blocked_body">O Android não permite que o Fynova o avise. Ative-as para receber os lembretes.</string>
     <string name="reminder_blocked_button">Ativar</string>
-<string name="reminder_exact_title">Hora exata dos avisos</string>
-<string name="reminder_exact_body">Permita «Alarmes e lembretes» para que as notificações cheguem à hora exata escolhida, mesmo com a app fechada.</string>
 
     <!-- Definições -->
     <string name="settings_section_personalization">Personalização</string>
@@ -339,7 +337,7 @@
     <string name="answer_no">Não</string>
     <string-array name="csv_headers">
         <item>Nome</item><item>Empresa</item><item>Preço</item><item>Periodicidade</item><item>Início</item><item>Fim</item><item>Estado</item>
-        <item>Categoria</item><item>Método de pagamento</item><item>Notas</item><item>Lembrete</item><item>Dias de aviso</item><item>Código da categoria</item>
+        <item>Categoria</item><item>Método de pagamento</item><item>Notas</item><item>Lembrete</item><item>Código da categoria</item>
     </string-array>
 
     <!-- Erros ao ler uma cópia de segurança -->

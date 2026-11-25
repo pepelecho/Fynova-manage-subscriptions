@@ -41,7 +41,7 @@
     <string name="form_notes">Notes (optional)</string>
     <string name="form_notes_hint">Add a note…</string>
     <string name="form_reminder">Reminder</string>
-    <string name="form_reminder_subtitle">Get a notification before the charge</string>
+    <string name="form_reminder_subtitle">Notify before the charge. Lead time and time of day are set in Settings.</string>
     <string name="form_save">Save subscription</string>
     <string name="form_error_name">Enter a name</string>
     <string name="form_error_price">Enter a price greater than 0</string>
@@ -243,8 +243,6 @@
     <string name="reminder_blocked_title">Notifications turned off</string>
     <string name="reminder_blocked_body">Android doesn\'t let Fynova notify you. Turn them on to receive reminders.</string>
     <string name="reminder_blocked_button">Turn on</string>
-<string name="reminder_exact_title">Exact reminder time</string>
-<string name="reminder_exact_body">Allow “Alarms &amp; reminders” so notifications arrive at the exact time you chose, even with the app closed.</string>
 
     <!-- Settings -->
     <string name="settings_section_personalization">Personalization</string>
@@ -355,7 +353,7 @@
     <string name="answer_no">No</string>
     <string-array name="csv_headers">
         <item>Name</item><item>Company</item><item>Price</item><item>Billing cycle</item><item>Start</item><item>End</item><item>Status</item>
-        <item>Category</item><item>Payment method</item><item>Notes</item><item>Reminder</item><item>Reminder days</item><item>Category code</item>
+        <item>Category</item><item>Payment method</item><item>Notes</item><item>Reminder</item><item>Category code</item>
     </string-array>
 
     <!-- Errors when reading a backup -->

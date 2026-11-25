@@ -39,7 +39,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             currencyCode = p[Keys.currency] ?: defaults.currencyCode,
             firstDayOfWeek = p[Keys.firstDayOfWeek]?.let { runCatching { DayOfWeek.of(it) }.getOrNull() } ?: defaults.firstDayOfWeek,
             remindersEnabled = p[Keys.remindersEnabled] ?: defaults.remindersEnabled,
-            defaultReminderDaysBefore = p[Keys.defaultReminderDays] ?: defaults.defaultReminderDaysBefore,
+            reminderDaysBefore = p[Keys.defaultReminderDays] ?: defaults.reminderDaysBefore,
             languageTag = p[Keys.languageTag],
             upcomingDays = p[Keys.upcomingDays] ?: defaults.upcomingDays,
             reminderMinutes = (p[Keys.reminderMinutes] ?: defaults.reminderMinutes).coerceIn(0, 1439),
@@ -58,7 +58,7 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
 
     override suspend fun setRemindersEnabled(enabled: Boolean) { store.edit { it[Keys.remindersEnabled] = enabled } }
 
-    override suspend fun setDefaultReminderDays(days: Int) { store.edit { it[Keys.defaultReminderDays] = days } }
+    override suspend fun setReminderDaysBefore(days: Int) { store.edit { it[Keys.defaultReminderDays] = days } }
 
     override suspend fun setUpcomingDays(days: Int) { store.edit { it[Keys.upcomingDays] = days } }
 

@@ -71,7 +71,7 @@ class AppContainer(context: Context) {
     }
 
     /** Alarma exacta del próximo aviso (ver ReminderAlarms). */
-    val reminderAlarms = ReminderAlarms(context.applicationContext, settings, subscriptions, clock)
+    val reminderAlarms = ReminderAlarms(context.applicationContext, settings, clock)
 
     /** Un ciclo completo: muestra lo que toca, retira lo residual y deja programada la alarma del siguiente aviso. */
     suspend fun runReminderCycle() {
@@ -98,7 +98,7 @@ class AppContainer(context: Context) {
         // Revisión inmediata al abrir la app y cada vez que cambian las suscripciones o la hora del aviso: si el momento de un
         // aviso ya pasó (suscripción nueva, fecha cambiada, móvil apagado) sale enseguida; ReminderChecker evita las repeticiones.
         appScope.launch {
-            combine(subscriptions.observeAll(), settings.settings.map { it.reminderMinutes to it.remindersEnabled }.distinctUntilChanged()) { _, _ -> Unit }
+            combine(subscriptions.observeAll(), settings.settings.map { Triple(it.reminderMinutes, it.remindersEnabled, it.reminderDaysBefore) }.distinctUntilChanged()) { _, _ -> Unit }
                 .debounce(800)
                 .collect { runReminderCycle() }
         }

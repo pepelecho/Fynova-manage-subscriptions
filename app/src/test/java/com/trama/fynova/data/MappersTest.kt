@@ -29,7 +29,6 @@ class MappersTest {
             paymentMethodId = 3,
             notes = "Plan familiar",
             reminderEnabled = false,
-            reminderDaysBefore = 3,
         )
         val restored = SubscriptionWithHistory(
             original.toEntity(),

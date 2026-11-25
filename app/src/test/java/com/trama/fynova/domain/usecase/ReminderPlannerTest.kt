@@ -17,11 +17,10 @@ class ReminderPlannerTest {
     private fun sub(
         name: String = "Netflix",
         period: BillingPeriod = BillingPeriod.MONTHLY,
-        daysBefore: Int = 1,
         enabled: Boolean = true,
         statuses: List<StatusChange> = emptyList(),
         start: LocalDate = d(2026, 1, 10),
-    ) = Subscription(1, name, null, start, period, listOf(PricePoint(start, 1399)), statuses, reminderEnabled = enabled, reminderDaysBefore = daysBefore)
+    ) = Subscription(1, name, null, start, period, listOf(PricePoint(start, 1399)), statuses, reminderEnabled = enabled)
 
     private val nineAm = 9 * 60
 
@@ -33,7 +32,8 @@ class ReminderPlannerTest {
         minute: Int = 0,
         delivered: Set<String> = emptySet(),
         reminderMinutes: Int = nineAm,
-    ) = ReminderPlanner.pending(subs, day.atTime(hour, minute), reminderMinutes, delivered)
+        leadDays: Int = 1,
+    ) = ReminderPlanner.pending(subs, day.atTime(hour, minute), reminderMinutes, leadDays, delivered)
 
     @Test fun remindsTheDayBeforeTheChargeOnceTheTimeIsReached() {
         // El cobro es el 10/11 y avisa 1 día antes: el aviso toca el 9/11 a las 9:00
@@ -75,20 +75,20 @@ class ReminderPlannerTest {
     }
 
     @Test fun zeroDaysMeansTheSameDayAtTheChosenTime() {
-        assertEquals(emptyList<Reminder>(), pending(listOf(sub(daysBefore = 0)), d(2026, 11, 10), hour = 8))
-        assertEquals(1, pending(listOf(sub(daysBefore = 0)), d(2026, 11, 10), hour = 9).size)
+        assertEquals(emptyList<Reminder>(), pending(listOf(sub()), d(2026, 11, 10), hour = 8, leadDays = 0))
+        assertEquals(1, pending(listOf(sub()), d(2026, 11, 10), hour = 9, leadDays = 0).size)
         // Con otra hora (21:30)
-        assertEquals(emptyList<Reminder>(), pending(listOf(sub(daysBefore = 0)), d(2026, 11, 10), hour = 21, minute = 29, reminderMinutes = 21 * 60 + 30))
-        assertEquals(1, pending(listOf(sub(daysBefore = 0)), d(2026, 11, 10), hour = 21, minute = 30, reminderMinutes = 21 * 60 + 30).size)
+        assertEquals(emptyList<Reminder>(), pending(listOf(sub()), d(2026, 11, 10), hour = 21, minute = 29, reminderMinutes = 21 * 60 + 30, leadDays = 0))
+        assertEquals(1, pending(listOf(sub()), d(2026, 11, 10), hour = 21, minute = 30, reminderMinutes = 21 * 60 + 30, leadDays = 0).size)
     }
 
     @Test fun weeklyWithAWeekOfNoticeRemindsEachChargeOnce() {
-        val weekly = sub(period = BillingPeriod.WEEKLY, daysBefore = 7, start = d(2026, 11, 2))
+        val weekly = sub(period = BillingPeriod.WEEKLY, start = d(2026, 11, 2))
         // Cobra cada lunes (2, 9, 16...): el 9 de noviembre toca avisar del cobro del 16 y también del del 9 (hoy, aún sin avisar)
-        val reminders = pending(listOf(weekly), d(2026, 11, 9))
+        val reminders = pending(listOf(weekly), d(2026, 11, 9), leadDays = 7)
         assertEquals(listOf(d(2026, 11, 9), d(2026, 11, 16)), reminders.map { it.chargeDate })
         // Con los dos ya entregados no queda nada
-        assertEquals(emptyList<Reminder>(), pending(listOf(weekly), d(2026, 11, 9), delivered = reminders.map { it.key }.toSet()))
+        assertEquals(emptyList<Reminder>(), pending(listOf(weekly), d(2026, 11, 9), delivered = reminders.map { it.key }.toSet(), leadDays = 7))
     }
 
     @Test fun disabledPausedAndCanceledProduceNothing() {
@@ -117,43 +117,32 @@ class ReminderPlannerTest {
         assertEquals(Duration.ofMinutes(23 * 60 + 59), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 0, 1), 0))
     }
 
-    // --- Alarma exacta y avisos vigentes ---
+    // --- Antelación global y avisos vigentes ---
 
-    @Test fun nextMomentIsTheChargeDateMinusLeadAtTheChosenTime() {
-        // Cobro el 10/11 con 3 días de antelación a las 9:00: el aviso toca el 7/11 a las 9:00
-        val s = sub(daysBefore = 3)
-        assertEquals(LocalDateTime.of(2026, 11, 7, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 1, 12, 0), nineAm, emptySet()))
-        // Una vez pasado ese momento, el siguiente es el del cobro del mes siguiente
-        assertEquals(LocalDateTime.of(2026, 12, 7, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 7, 9, 1), nineAm, emptySet()))
+    @Test fun theGlobalLeadAppliesToEverySubscription() {
+        val a = sub("Alfa").copy(id = 1)
+        val b = sub("Beta", start = d(2026, 1, 12)).copy(id = 2) // cobra el 12/11
+        // Con 1 día de antelación y el día 9: solo toca el aviso de «Alfa» (cobra el 10)
+        assertEquals(listOf("Alfa"), pending(listOf(a, b), d(2026, 11, 9), leadDays = 1).map { it.name })
+        // Cambiar la antelación a 3 días cambia el aviso de TODAS a la vez: toca el de las dos
+        assertEquals(listOf("Alfa", "Beta"), pending(listOf(a, b), d(2026, 11, 9), leadDays = 3).map { it.name })
     }
 
-    @Test fun nextMomentSkipsDeliveredDisabledPausedAndPrepaid() {
-        val s = sub(daysBefore = 1)
-        val key = Reminder.keyOf(s.id, d(2026, 11, 10), 1)
-        // Con el del 10/11 ya entregado, el siguiente es el del 10/12 (aviso el 9/12)
-        assertEquals(LocalDateTime.of(2026, 12, 9, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, setOf(key)))
-        assertEquals(null, ReminderPlanner.nextMoment(listOf(sub(enabled = false)), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, emptySet()))
-        val paused = sub(statuses = listOf(StatusChange(d(2026, 11, 1), SubscriptionStatus.PAUSED)))
-        assertEquals(null, ReminderPlanner.nextMoment(listOf(paused), LocalDateTime.of(2026, 11, 2, 8, 0), nineAm, emptySet()))
-        // Pagado por adelantado hasta el 10/12: el primer aviso es el del 10/01 (el 9/01)
-        val prepaid = s.copy(paidThrough = d(2026, 12, 10))
-        assertEquals(LocalDateTime.of(2027, 1, 9, 9, 0), ReminderPlanner.nextMoment(listOf(prepaid), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, emptySet()))
-    }
-
-    @Test fun nextMomentFollowsTheTimeChosenAndTheFirstOfSeveralSubscriptions() {
-        val early = sub("Primero", daysBefore = 1).copy(id = 1)
-        val late = sub("Segundo", daysBefore = 5).copy(id = 2)
-        // A las 21:30 el aviso de «Segundo» (5 días antes del 10/11 = 5/11) llega antes que el de «Primero» (9/11)
-        assertEquals(LocalDateTime.of(2026, 11, 5, 21, 30), ReminderPlanner.nextMoment(listOf(early, late), LocalDateTime.of(2026, 11, 1, 8, 0), 21 * 60 + 30, emptySet()))
+    @Test fun changingTheGlobalLeadGivesNewKeysSoTheNewReminderRings() {
+        val before = pending(listOf(sub()), d(2026, 11, 9), leadDays = 1).single()
+        // El aviso con otra antelación es otro aviso: aunque el anterior ya se entregó, el nuevo toca
+        val after = pending(listOf(sub()), d(2026, 11, 9), delivered = setOf(before.key), leadDays = 5)
+        assertEquals(1, after.size)
+        assertEquals(false, after.single().key == before.key)
     }
 
     @Test fun dueListsEveryValidReminderEvenIfAlreadyDelivered() {
-        val s = sub(daysBefore = 3)
-        val now = LocalDateTime.of(2026, 11, 7, 10, 0)
-        assertEquals(1, ReminderPlanner.due(listOf(s), now, nineAm).size)
+        val s = sub()
+        val now = LocalDateTime.of(2026, 11, 9, 10, 0)
+        assertEquals(1, ReminderPlanner.due(listOf(s), now, nineAm, 1).size)
         // Con la hora elegida aún por llegar (18:00) deja de ser vigente: se retira y volverá a tocar a las 18:00
-        assertEquals(0, ReminderPlanner.due(listOf(s), now, 18 * 60).size)
+        assertEquals(0, ReminderPlanner.due(listOf(s), now, 18 * 60, 1).size)
         // Pagado por adelantado: no es vigente
-        assertEquals(0, ReminderPlanner.due(listOf(s.copy(paidThrough = d(2026, 11, 10))), now, nineAm).size)
+        assertEquals(0, ReminderPlanner.due(listOf(s.copy(paidThrough = d(2026, 11, 10))), now, nineAm, 1).size)
     }
 }

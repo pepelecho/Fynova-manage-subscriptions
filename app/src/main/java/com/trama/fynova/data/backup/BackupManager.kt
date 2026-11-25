@@ -69,7 +69,7 @@ class BackupManager(
             setCurrency(s.currencyCode)
             setFirstDayOfWeek(s.firstDayOfWeek)
             setRemindersEnabled(s.remindersEnabled)
-            setDefaultReminderDays(s.defaultReminderDaysBefore)
+            setReminderDaysBefore(s.reminderDaysBefore)
             setUpcomingDays(s.upcomingDays)
             setReminderMinutes(s.reminderMinutes)
         }

@@ -27,7 +27,7 @@
     <string name="form_notes">Notes (facultatif)</string>
     <string name="form_notes_hint">Ajoutez une note…</string>
     <string name="form_reminder">Rappel</string>
-    <string name="form_reminder_subtitle">Recevoir une notification avant le prélèvement</string>
+    <string name="form_reminder_subtitle">Prévenir avant le prélèvement. Le délai et l’heure se règlent dans Réglages.</string>
     <string name="form_save">Enregistrer l\'abonnement</string>
     <string name="form_error_name">Saisissez un nom</string>
     <string name="form_error_price">Saisissez un prix supérieur à 0</string>
@@ -229,8 +229,6 @@
     <string name="reminder_blocked_title">Notifications désactivées</string>
     <string name="reminder_blocked_body">Android ne permet pas à Fynova de vous alerter. Activez les notifications pour recevoir les rappels.</string>
     <string name="reminder_blocked_button">Activer</string>
-<string name="reminder_exact_title">Heure exacte des rappels</string>
-<string name="reminder_exact_body">Autorisez « Alarmes et rappels » pour que les notifications arrivent à l’heure exacte choisie, même app fermée.</string>
 
     <!-- Réglages -->
     <string name="settings_section_personalization">Personnalisation</string>
@@ -339,7 +337,7 @@
     <string name="answer_no">Non</string>
     <string-array name="csv_headers">
         <item>Nom</item><item>Entreprise</item><item>Prix</item><item>Périodicité</item><item>Début</item><item>Fin</item><item>État</item>
-        <item>Catégorie</item><item>Moyen de paiement</item><item>Notes</item><item>Rappel</item><item>Jours de rappel</item><item>Code de catégorie</item>
+        <item>Catégorie</item><item>Moyen de paiement</item><item>Notes</item><item>Rappel</item><item>Code de catégorie</item>
     </string-array>
 
     <!-- Erreurs de lecture d\'une sauvegarde -->

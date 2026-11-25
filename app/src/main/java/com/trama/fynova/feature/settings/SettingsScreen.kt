@@ -84,7 +84,7 @@ fun SettingsRoute(onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpen
         onCurrency = vm::setCurrency,
         onFirstDay = vm::setFirstDay,
         onReminders = vm::setRemindersEnabled,
-        onDefaultDays = vm::setDefaultReminderDays,
+        onDefaultDays = vm::setReminderDaysBefore,
         onUpcomingDays = vm::setUpcomingDays,
         onReminderMinutes = vm::setReminderMinutes,
         onOpenAppearance = onOpenAppearance,
@@ -127,9 +127,6 @@ fun SettingsScreen(
     var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notificationsBlocked = !notifier.canNotify() }
     val notificationSettingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { notificationsBlocked = !notifier.canNotify() }
-    val alarms = remember { (context.applicationContext as com.trama.fynova.FynovaApp).container.reminderAlarms }
-    var exactBlocked by remember { mutableStateOf(!alarms.canScheduleExact()) }
-    val exactLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { exactBlocked = !alarms.canScheduleExact() }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -214,7 +211,7 @@ fun SettingsScreen(
                         RowDivider()
                         FormRow(FynovaIcons.Calendar, stringResource(R.string.reminder_lead_label), Modifier.testTag("setting_reminder_days")) {
                             PillDropdown(
-                                selectedLabel = ReminderDaysOptions.firstOrNull { it.first == settings.defaultReminderDaysBefore }
+                                selectedLabel = ReminderDaysOptions.firstOrNull { it.first == settings.reminderDaysBefore }
                                     ?.let { stringResource(it.second) } ?: stringResource(R.string.reminder_days_1),
                                 options = ReminderDaysOptions.map { stringResource(it.second) to it.first },
                                 onSelect = onDefaultDays,
@@ -236,22 +233,6 @@ fun SettingsScreen(
                                     Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                         .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
                                 )
-                            }) { Text(stringResource(R.string.reminder_blocked_button)) }
-                        }
-                    }
-                }
-
-                if (settings.remindersEnabled && !notificationsBlocked && exactBlocked) {
-                    FynovaCard(Modifier.testTag("exact_alarm_blocked")) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(stringResource(R.string.reminder_exact_title), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(R.string.reminder_exact_body), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
-                            TextButton(onClick = {
-                                runCatching {
-                                    exactLauncher.launch(
-                                        Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${context.packageName}")),
-                                    )
-                                }
                             }) { Text(stringResource(R.string.reminder_blocked_button)) }
                         }
                     }

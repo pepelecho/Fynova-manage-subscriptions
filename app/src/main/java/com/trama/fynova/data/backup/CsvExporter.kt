@@ -53,7 +53,6 @@ object CsvExporter {
                 methods.firstOrNull { it.id == s.paymentMethodId }?.let(labels::method).orEmpty(),
                 s.notes,
                 if (s.reminderEnabled) labels.yes else labels.no,
-                s.reminderDaysBefore.toString(),
                 categories.firstOrNull { it.id == s.categoryId }?.key.orEmpty(),
             ).joinToString(";") { escape(it) }
         }

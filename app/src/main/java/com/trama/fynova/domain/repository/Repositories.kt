@@ -52,7 +52,7 @@ interface SettingsRepository {
     suspend fun setCurrency(code: String)
     suspend fun setFirstDayOfWeek(day: DayOfWeek)
     suspend fun setRemindersEnabled(enabled: Boolean)
-    suspend fun setDefaultReminderDays(days: Int)
+    suspend fun setReminderDaysBefore(days: Int)
     suspend fun setLanguageTag(tag: String?)
     suspend fun setUpcomingDays(days: Int)
     suspend fun setReminderMinutes(minutes: Int)

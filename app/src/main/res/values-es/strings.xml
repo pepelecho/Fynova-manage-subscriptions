@@ -28,7 +28,7 @@
     <string name="form_notes">Notas (opcional)</string>
     <string name="form_notes_hint">Añade una nota…</string>
     <string name="form_reminder">Recordatorio</string>
-    <string name="form_reminder_subtitle">Recibir una notificación antes del cobro</string>
+    <string name="form_reminder_subtitle">Avisar antes del cobro. La antelación y la hora se cambian en Configuración.</string>
     <string name="form_save">Guardar suscripción</string>
     <string name="form_error_name">Escribe un nombre</string>
     <string name="form_error_price">Introduce un precio mayor que 0</string>
@@ -230,8 +230,6 @@
     <string name="reminder_blocked_title">Notificaciones desactivadas</string>
     <string name="reminder_blocked_body">Android no deja que Fynova te avise. Actívalas para recibir los recordatorios.</string>
     <string name="reminder_blocked_button">Activar</string>
-<string name="reminder_exact_title">Hora exacta de los avisos</string>
-<string name="reminder_exact_body">Permite «Alarmas y recordatorios» para que las notificaciones lleguen a la hora exacta que elegiste, incluso con la app cerrada.</string>
 
     <!-- Configuración -->
     <string name="settings_section_personalization">Personalización</string>
@@ -341,7 +339,7 @@
     <string name="answer_no">No</string>
     <string-array name="csv_headers">
         <item>Nombre</item><item>Empresa</item><item>Precio</item><item>Periodicidad</item><item>Inicio</item><item>Fin</item><item>Estado</item>
-        <item>Categoría</item><item>Método de pago</item><item>Notas</item><item>Recordatorio</item><item>Días de aviso</item><item>Código de categoría</item>
+        <item>Categoría</item><item>Método de pago</item><item>Notas</item><item>Recordatorio</item><item>Código de categoría</item>
     </string-array>
 
     <!-- Errores al leer una copia de seguridad -->

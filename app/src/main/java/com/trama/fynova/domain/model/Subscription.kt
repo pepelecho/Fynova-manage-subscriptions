@@ -28,7 +28,6 @@ data class Subscription(
     val paymentMethodId: Long? = null,
     val notes: String = "",
     val reminderEnabled: Boolean = true,
-    val reminderDaysBefore: Int = 1,
     /** Último día en que puede haber un cobro; null = sin límite (por defecto). Pasada esta fecha cuenta como cancelada. */
     val endDate: LocalDate? = null,
     /** Último cobro que el usuario ya ha pagado por adelantado; null = ninguno. Los cobros hasta esa fecha cuentan como pagados. */

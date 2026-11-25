@@ -42,7 +42,7 @@ object BackupJson {
                     .put("currency", settings.currencyCode)
                     .put("firstDayOfWeek", settings.firstDayOfWeek.name)
                     .put("remindersEnabled", settings.remindersEnabled)
-                    .put("defaultReminderDays", settings.defaultReminderDaysBefore)
+                    .put("defaultReminderDays", settings.reminderDaysBefore)
                     .put("upcomingDays", settings.upcomingDays)
                     .put("reminderMinutes", settings.reminderMinutes),
             )
@@ -66,7 +66,6 @@ object BackupJson {
             .put("paymentMethodId", s.paymentMethodId ?: JSONObject.NULL)
             .put("notes", s.notes)
             .put("reminderEnabled", s.reminderEnabled)
-            .put("reminderDaysBefore", s.reminderDaysBefore)
             .put("endDate", s.endDate?.toString() ?: JSONObject.NULL)
             .put("paidThrough", s.paidThrough?.toString() ?: JSONObject.NULL)
             .put("prices", JSONArray(s.priceHistory.map { JSONObject().put("from", it.effectiveFrom.toString()).put("priceMinor", it.priceMinor) }))
@@ -118,7 +117,7 @@ object BackupJson {
             currencyCode = currency,
             firstDayOfWeek = DayOfWeek.valueOf(o.getString("firstDayOfWeek")),
             remindersEnabled = o.getBoolean("remindersEnabled"),
-            defaultReminderDaysBefore = o.getInt("defaultReminderDays"),
+            reminderDaysBefore = o.getInt("defaultReminderDays"),
             // Copias de versiones anteriores no traen estos dos ajustes: se usan los valores por defecto.
             upcomingDays = o.optInt("upcomingDays", 15).takeIf { it in 1..365 } ?: 15,
             reminderMinutes = o.optInt("reminderMinutes", 540).takeIf { it in 0..1439 } ?: 540,
@@ -144,7 +143,6 @@ object BackupJson {
             paymentMethodId = methodId?.takeIf { it in methodIds },
             notes = o.optString("notes", ""),
             reminderEnabled = o.optBoolean("reminderEnabled", true),
-            reminderDaysBefore = o.optInt("reminderDaysBefore", 1),
             // Opcional: las copias anteriores no la traen (sin límite)
             endDate = if (o.isNull("endDate")) null else LocalDate.parse(o.getString("endDate")),
             paidThrough = if (o.isNull("paidThrough")) null else LocalDate.parse(o.getString("paidThrough")),

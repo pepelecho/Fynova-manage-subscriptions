@@ -46,7 +46,7 @@ class ReminderChecker(
         val now = LocalDateTime.now(clock)
         val subs = subscriptions.observeAll().first()
         val delivered = settings.deliveredReminders()
-        val due = ReminderPlanner.due(subs, now, current.reminderMinutes)
+        val due = ReminderPlanner.due(subs, now, current.reminderMinutes, current.reminderDaysBefore)
         val dueKeys = due.map { it.key }.toSet()
         val pending = due.filter { it.key !in delivered }
         // Con los recordatorios desactivados no suena nada, pero se anotan como entregados (ver arriba)

@@ -41,7 +41,6 @@ data class FormState(
     val categoryId: Long? = null,
     val notes: String = "",
     val reminderEnabled: Boolean = true,
-    val reminderDaysBefore: Int = 1,
     val showErrors: Boolean = false,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -108,7 +107,6 @@ class AddEditViewModel(
                     categoryId = existing.categoryId,
                     notes = existing.notes,
                     reminderEnabled = existing.reminderEnabled,
-                    reminderDaysBefore = existing.reminderDaysBefore,
                     endDate = existing.endDate,
                 )
             } else {
@@ -120,7 +118,6 @@ class AddEditViewModel(
                     it.copy(
                         loaded = true,
                         reminderEnabled = settings.remindersEnabled,
-                        reminderDaysBefore = settings.defaultReminderDaysBefore,
                         paymentMethodId = defaultMethodId,
                     )
                 }
@@ -161,7 +158,6 @@ class AddEditViewModel(
     }
     fun onNotesChange(value: String) = form.update { it.copy(notes = value.take(MAX_NOTES)) }
     fun onReminderChange(value: Boolean) = form.update { it.copy(reminderEnabled = value) }
-    fun onReminderDaysChange(value: Int) = form.update { it.copy(reminderDaysBefore = value) }
 
     fun onLogoPicked(uri: Uri) {
         viewModelScope.launch {
@@ -205,7 +201,6 @@ class AddEditViewModel(
                 categoryId = f.categoryId,
                 notes = f.notes,
                 reminderEnabled = f.reminderEnabled,
-                reminderDaysBefore = f.reminderDaysBefore,
                 endDate = f.endDate,
             )
             val subscription = original?.let { SubscriptionBuilder.update(it, draft, today, scope ?: PriceScope.UPCOMING) } ?: SubscriptionBuilder.create(draft)

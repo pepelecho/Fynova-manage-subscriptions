@@ -13,7 +13,7 @@ data class AppSettings(
     val currencyCode: String = "EUR",
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val remindersEnabled: Boolean = true,
-    val defaultReminderDaysBefore: Int = 1,
+    val reminderDaysBefore: Int = 1,
     /** Idioma elegido en la app ("es", "pt-PT"…); null = el del sistema. Copia para código sin pantalla (avisos). */
     val languageTag: String? = null,
     /** Los próximos cobros que muestran Inicio y Calendario son los de los próximos N días. */

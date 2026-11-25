@@ -82,7 +82,7 @@ class PrepaymentPlannerTest {
         assertEquals(1000L, SpendingCalculator.paidAndPending(listOf(sub()), YearMonth.of(2026, 11), today).second)
 
         val now = LocalDateTime.of(2026, 11, 24, 10, 0)
-        assertFalse(ReminderPlanner.pending(listOf(sub()), now, 9 * 60, emptySet()).isEmpty())
-        assertTrue(ReminderPlanner.pending(listOf(s), now, 9 * 60, emptySet()).isEmpty())
+        assertFalse(ReminderPlanner.pending(listOf(sub()), now, 9 * 60, 1, emptySet()).isEmpty())
+        assertTrue(ReminderPlanner.pending(listOf(s), now, 9 * 60, 1, emptySet()).isEmpty())
     }
 }

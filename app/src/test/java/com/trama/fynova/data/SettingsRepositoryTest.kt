@@ -30,7 +30,7 @@ class SettingsRepositoryTest {
         first.setCurrency("USD")
         first.setFirstDayOfWeek(DayOfWeek.SUNDAY)
         first.setRemindersEnabled(false)
-        first.setDefaultReminderDays(3)
+        first.setReminderDaysBefore(3)
 
         val expected = AppSettings(ThemeMode.DARK, 0xFF112233, "USD", DayOfWeek.SUNDAY, false, 3)
         assertEquals(expected, first.settings.first())
