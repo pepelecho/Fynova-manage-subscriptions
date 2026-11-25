@@ -19,14 +19,14 @@ import java.time.LocalDateTime
  * sale enseguida, y uno que ya sonó no vuelve a sonar.
  *
  * Reglas:
- *  - Cada aviso tiene una clave (suscripción + fecha de cobro). Solo se marca como entregado cuando Android ha aceptado
+ *  - Cada aviso tiene una clave (suscripción + fecha de cobro + antelación). Solo se marca como entregado cuando Android ha aceptado
  *    mostrarlo: si falla (notificaciones bloqueadas, error…) se reintenta en la siguiente revisión, mientras el cobro no pase.
  *  - Un único hilo a la vez ([Mutex]): la alarma, el trabajo programado y la revisión al abrir la app no avisan de lo mismo a la vez.
  *  - Sin residuos: las claves de «entregado» que ya no corresponden a un aviso vigente se olvidan (así, si cambia la fecha o la
  *    hora, el aviso vuelve a tocar en su nuevo momento y no antes ni dos veces), y las notificaciones de la barra que ya no
  *    son vigentes (suscripción borrada, fecha cambiada, pausada, pagada…) se retiran.
- *  - La primera revisión tras instalar o tras restaurar/importar una copia solo marca lo atrasado sin avisar: no interesa un
- *    aluvión de avisos antiguos.
+ *  - Las suscripciones que llegan de una copia de seguridad (restaurar o importar) avisan igual que las nuevas: si su aviso ya
+ *    toca y el cobro aún no ha pasado, sale en la primera revisión.
  *  - Con los recordatorios desactivados también se marcan como entregados, para no acumular avisos que saldrían todos juntos
  *    al volver a activarlos.
  */
@@ -49,7 +49,8 @@ class ReminderChecker(
         val due = ReminderPlanner.due(subs, now, current.reminderMinutes)
         val dueKeys = due.map { it.key }.toSet()
         val pending = due.filter { it.key !in delivered }
-        val silent = !settings.reminderBaselineDone() || !current.remindersEnabled
+        // Con los recordatorios desactivados no suena nada, pero se anotan como entregados (ver arriba)
+        val silent = !current.remindersEnabled
 
         // Lo que ya no es un aviso vigente desaparece de la barra y de la memoria de «entregados»
         cancelStale(if (current.remindersEnabled) dueKeys else emptySet())
@@ -63,6 +64,5 @@ class ReminderChecker(
             val updated = stillValid + posted
             if (updated != delivered) settings.replaceDeliveredReminders(updated)
         }
-        settings.setReminderBaselineDone(true)
     }
 }

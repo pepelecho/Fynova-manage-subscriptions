@@ -61,7 +61,4 @@ interface SettingsRepository {
     suspend fun deliveredReminders(): Set<String>
     suspend fun replaceDeliveredReminders(keys: Set<String>)
 
-    /** Falso hasta que se hace la primera revisión de avisos; esa primera pasada marca lo atrasado sin avisar (ver ReminderChecker). */
-    suspend fun reminderBaselineDone(): Boolean
-    suspend fun setReminderBaselineDone(done: Boolean)
 }

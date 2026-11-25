@@ -29,7 +29,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
         val upcomingDays = intPreferencesKey("upcoming_days")
         val reminderMinutes = intPreferencesKey("reminder_minutes")
         val deliveredReminders = stringSetPreferencesKey("delivered_reminders")
-        val reminderBaselineDone = booleanPreferencesKey("reminder_baseline_done")
     }
 
     override val settings: Flow<AppSettings> = store.data.map { p ->
@@ -69,9 +68,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
 
     override suspend fun replaceDeliveredReminders(keys: Set<String>) { store.edit { it[Keys.deliveredReminders] = keys } }
 
-    override suspend fun reminderBaselineDone(): Boolean = store.data.first()[Keys.reminderBaselineDone] ?: false
-
-    override suspend fun setReminderBaselineDone(done: Boolean) { store.edit { it[Keys.reminderBaselineDone] = done } }
 
     override suspend fun setLanguageTag(tag: String?) {
         store.edit { if (tag == null) it.remove(Keys.languageTag) else it[Keys.languageTag] = tag }

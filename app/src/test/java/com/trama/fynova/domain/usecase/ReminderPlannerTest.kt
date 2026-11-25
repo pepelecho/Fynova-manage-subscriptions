@@ -129,7 +129,7 @@ class ReminderPlannerTest {
 
     @Test fun nextMomentSkipsDeliveredDisabledPausedAndPrepaid() {
         val s = sub(daysBefore = 1)
-        val key = "${s.id}:${d(2026, 11, 10).toEpochDay()}"
+        val key = Reminder.keyOf(s.id, d(2026, 11, 10), 1)
         // Con el del 10/11 ya entregado, el siguiente es el del 10/12 (aviso el 9/12)
         assertEquals(LocalDateTime.of(2026, 12, 9, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, setOf(key)))
         assertEquals(null, ReminderPlanner.nextMoment(listOf(sub(enabled = false)), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, emptySet()))

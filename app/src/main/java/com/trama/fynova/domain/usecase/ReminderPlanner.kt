@@ -15,8 +15,16 @@ data class Reminder(
     val amountMinor: Long,
     val daysBefore: Int,
 ) {
-    /** Identifica el aviso de ESE cobro de ESA suscripción: se avisa una sola vez por clave, aunque se revise muchas veces. */
-    val key: String get() = "$subscriptionId:${chargeDate.toEpochDay()}"
+    /**
+     * Identifica el aviso de ESE cobro de ESA suscripción con ESA antelación: se avisa una sola vez por clave, aunque se revise
+     * muchas veces. La antelación forma parte de la clave: si el usuario la cambia, el aviso nuevo (otro momento) sí suena.
+     */
+    val key: String get() = keyOf(subscriptionId, chargeDate, daysBefore)
+
+    companion object {
+        fun keyOf(subscriptionId: Long, chargeDate: LocalDate, daysBefore: Int): String =
+            "$subscriptionId:${chargeDate.toEpochDay()}:$daysBefore"
+    }
 }
 
 object ReminderPlanner {
@@ -66,9 +74,9 @@ object ReminderPlanner {
                 val lead = sub.reminderDaysBefore.toLong()
                 ChargeScheduler.chargesBetween(sub, today, today.plusDays(lead + HORIZON_DAYS))
                     .filter { !sub.isPrepaid(it.date) }
-                    .map { charge -> Pair(charge, charge.date.minusDays(lead).atTime(time)) }
+                    .map { charge -> Triple(charge, charge.date.minusDays(lead).atTime(time), sub.reminderDaysBefore) }
             }
-            .filter { (charge, moment) -> moment.isAfter(now) && "${charge.subscriptionId}:${charge.date.toEpochDay()}" !in delivered }
+            .filter { (charge, moment, lead) -> moment.isAfter(now) && Reminder.keyOf(charge.subscriptionId, charge.date, lead) !in delivered }
             .minOfOrNull { it.second }
     }
 }

@@ -54,7 +54,6 @@ class ReminderFlowTest {
         container.settings.setDefaultReminderDays(1)
         container.settings.setReminderMinutes(0) // 00:00: el momento del aviso de hoy ya ha llegado a cualquier hora del día
         container.settings.replaceDeliveredReminders(emptySet())
-        container.settings.setReminderBaselineDone(true)
         notifications.cancelAll()
     }
 
@@ -115,14 +114,48 @@ class ReminderFlowTest {
         assertEquals(1, notifications.activeNotifications.size)
     }
 
-    @Test fun firstCheckAfterInstallOnlyMarksOverdueRemindersWithoutRinging() {
-        runBlocking { container.settings.setReminderBaselineDone(false) }
-        seedChargeTomorrow()
-        runBlocking { container.reminderChecker.check() }
+    /** Copia con una suscripción cuyo cobro cae dentro de [days] días y que avisa con [lead] días de antelación (la hora de aviso es 00:00). */
+    private fun backupWithNetflix(days: Long, lead: Int): com.trama.fynova.data.backup.BackupFile {
+        val charge = LocalDate.now().plusDays(days)
+        val sub = Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399)), reminderEnabled = true, reminderDaysBefore = lead)
+        return com.trama.fynova.data.backup.BackupFile(
+            version = com.trama.fynova.data.backup.BackupJson.CURRENT_VERSION,
+            exportedAt = java.time.LocalDateTime.now(),
+            settings = com.trama.fynova.domain.model.AppSettings().copy(remindersEnabled = true, reminderMinutes = 0),
+            categories = emptyList(),
+            paymentMethods = emptyList(),
+            subscriptions = listOf(com.trama.fynova.data.backup.BackupSubscription(sub, null)),
+        )
+    }
+
+    @Test fun aSubscriptionRestoredFromABackupRemindsLikeANewOne() {
+        // El caso real: Netflix cobra dentro de 5 días y avisa 5 días antes; llega de una copia de seguridad
+        runBlocking { container.backup.restore(backupWithNetflix(days = 5, lead = 5)) }
+        runBlocking { container.runReminderCycle() }
+        rule.waitUntil(10_000) { titles().contains("Netflix se cobra en 5 días") }
+        assertEquals(1, titles().count { it == "Netflix se cobra en 5 días" })
+    }
+
+    @Test fun aSubscriptionImportedFromABackupRemindsLikeANewOne() {
+        val file = backupWithNetflix(days = 5, lead = 5)
+        runBlocking { container.backup.mergeImport(file) }
+        runBlocking { container.runReminderCycle() }
+        rule.waitUntil(10_000) { titles().contains("Netflix se cobra en 5 días") }
+    }
+
+    @Test fun changingTheLeadTimeAfterTheOldReminderRangMakesTheNewOneRing() {
+        // Cobra dentro de 5 días con 1 de antelación: aún no toca. Se restaura así y no suena nada.
+        runBlocking { container.backup.restore(backupWithNetflix(days = 5, lead = 1)) }
+        runBlocking { container.runReminderCycle() }
         assertEquals(0, notifications.activeNotifications.size)
-        assertEquals(true, runBlocking { container.settings.reminderBaselineDone() })
-        // Y ya no avisa después de lo que marcó
-        runBlocking { container.reminderChecker.check() }
+        // El usuario la cambia a «5 días antes»: ahora el aviso toca hoy y debe sonar
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        runBlocking { container.subscriptions.save(saved.copy(reminderDaysBefore = 5)) }
+        runBlocking { container.runReminderCycle() }
+        rule.waitUntil(10_000) { titles().contains("Netflix se cobra en 5 días") }
+        // Y si luego vuelve a cambiar la antelación, el aviso antiguo se retira y no queda residual
+        runBlocking { container.subscriptions.save(saved.copy(reminderDaysBefore = 1)) }
+        runBlocking { container.runReminderCycle() }
         assertEquals(0, notifications.activeNotifications.size)
     }
 

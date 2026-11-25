@@ -148,12 +148,11 @@ class BackupManager(
     }
 
     /**
-     * Tras restaurar, importar o borrar suscripciones, la próxima revisión de avisos solo marca lo atrasado sin avisar
-     * (ver ReminderChecker): los identificadores de las suscripciones pueden haber cambiado y no interesa un aluvión de avisos.
+     * Tras restaurar o borrar suscripciones los identificadores cambian: se olvidan los avisos entregados. Las suscripciones
+     * restauradas o importadas avisan igual que las nuevas (ver ReminderChecker).
      */
     private suspend fun resetReminderState(clearDelivered: Boolean) {
         if (clearDelivered) settings.replaceDeliveredReminders(emptySet())
-        settings.setReminderBaselineDone(false)
     }
 
     private suspend fun write(uri: Uri, text: String) = withContext(Dispatchers.IO) {
