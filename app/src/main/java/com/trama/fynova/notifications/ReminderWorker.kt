@@ -26,7 +26,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val settings = container.settings.settings.first()
         if (!settings.remindersEnabled) return Result.success()
         // Todas las reglas (momento, repeticiones, atrasados) viven en ReminderChecker.
-        container.reminderChecker.check()
+        container.runReminderCycle()
         // La siguiente revisión se encadena a esta: no la cancela ni la duplica.
         container.reminderScheduler.scheduleNext(settings.reminderMinutes, ExistingWorkPolicy.APPEND_OR_REPLACE)
         return Result.success()

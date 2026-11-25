@@ -243,6 +243,8 @@
     <string name="reminder_blocked_title">Notifications turned off</string>
     <string name="reminder_blocked_body">Android doesn\'t let Fynova notify you. Turn them on to receive reminders.</string>
     <string name="reminder_blocked_button">Turn on</string>
+<string name="reminder_exact_title">Exact reminder time</string>
+<string name="reminder_exact_body">Allow “Alarms &amp; reminders” so notifications arrive at the exact time you chose, even with the app closed.</string>
 
     <!-- Settings -->
     <string name="settings_section_personalization">Personalization</string>

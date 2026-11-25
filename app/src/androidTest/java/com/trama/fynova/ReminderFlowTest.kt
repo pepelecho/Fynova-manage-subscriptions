@@ -41,6 +41,10 @@ class ReminderFlowTest {
 
     // La app puede estar aún arrancando justo tras instalar: se espera a que exista la interfaz antes de empezar.
     @Before fun appIsUp() {
+        // Tras una prueba larga la pantalla puede haberse apagado: se enciende y se quita el bloqueo para que haya interfaz
+        val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.executeShellCommand("input keyevent KEYCODE_WAKEUP").close()
+        automation.executeShellCommand("wm dismiss-keyguard").close()
         rule.waitUntil(10_000) { runCatching { rule.onAllNodesWithTag("home_list").fetchSemanticsNodes(); true }.getOrDefault(false) }
     }
 
@@ -166,5 +170,123 @@ class ReminderFlowTest {
         rule.onNodeWithText("1 día antes").performClick()
         rule.onNodeWithText("2 días antes").performClick()
         rule.waitUntil(5_000) { runBlocking { container.settings.settings.first() }.defaultReminderDaysBefore == 2 }
+    }
+
+    // --- Sin residuos, reintentos y alarma exacta ---
+
+    private fun cycle() = runBlocking { container.runReminderCycle() }
+
+    @Test fun deletingTheSubscriptionRemovesItsNotificationFromTheTray() {
+        seedChargeTomorrow()
+        cycle()
+        assertEquals(1, titles().count { it == "Netflix se cobra mañana" })
+        runBlocking { container.subscriptions.deleteAll() }
+        cycle()
+        assertEquals(0, notifications.activeNotifications.size)
+    }
+
+    @Test fun pausingOrMarkingAsPaidRemovesTheNotification() {
+        seedChargeTomorrow()
+        cycle()
+        assertEquals(1, notifications.activeNotifications.size)
+        val sub = runBlocking { container.subscriptions.observeAll().first() }.single()
+        runBlocking { container.subscriptions.save(sub.copy(paidThrough = LocalDate.now().plusDays(1))) }
+        cycle()
+        assertEquals(0, notifications.activeNotifications.size)
+    }
+
+    @Test fun movingTheTimeLaterRetiresTheNotificationAndItRingsAgainAtTheNewTime() {
+        // Solo tiene sentido si queda margen hasta las 23:59
+        if (java.time.LocalTime.now().isAfter(java.time.LocalTime.of(23, 55))) return
+        seedChargeTomorrow()
+        runBlocking { container.settings.setDefaultReminderDays(1) }
+        val saved = runBlocking { container.subscriptions.observeAll().first() }.single()
+        // Antelación 0 y cobro hoy: el aviso toca hoy a la hora elegida
+        val today = LocalDate.now()
+        runBlocking { container.subscriptions.save(saved.copy(startDate = today, priceHistory = listOf(PricePoint(today, 1399)), reminderDaysBefore = 0)) }
+        cycle()
+        assertEquals(1, notifications.activeNotifications.size)
+        // El usuario retrasa la hora a las 23:59: el aviso de las 00:00 ya no corresponde y se retira
+        runBlocking { container.settings.setReminderMinutes(23 * 60 + 59) }
+        cycle()
+        assertEquals(0, notifications.activeNotifications.size)
+        // Si vuelve a una hora ya pasada, suena de nuevo (el aviso nuevo es el de la hora nueva)
+        runBlocking { container.settings.setReminderMinutes(0) }
+        cycle()
+        assertEquals(1, notifications.activeNotifications.size)
+    }
+
+    @Test fun aFailedDeliveryIsRetriedAndNotMarkedAsDelivered() {
+        seedChargeTomorrow()
+        // La propia app revisa tras guardar (a los ~0,8 s): se espera a que termine y se deja todo como al principio
+        Thread.sleep(2_500)
+        notifications.cancelAll()
+        runBlocking { container.settings.replaceDeliveredReminders(emptySet()) }
+        var attempts = 0
+        val failing = com.trama.fynova.notifications.ReminderChecker(container.settings, container.subscriptions, container.clock, cancelStale = {}) { _, _, _ ->
+            attempts++
+            emptySet() // Android no aceptó mostrarlo
+        }
+        runBlocking { failing.check() }
+        runBlocking { failing.check() }
+        assertEquals(2, attempts) // se reintenta en cada revisión
+        assertEquals(emptySet<String>(), runBlocking { container.settings.deliveredReminders() })
+        // Y cuando ya funciona, se muestra una sola vez
+        cycle()
+        assertEquals(1, titles().count { it == "Netflix se cobra mañana" })
+    }
+
+    private fun alarmPendingIntent() = android.app.PendingIntent.getBroadcast(
+        context, 4711,
+        android.content.Intent(context, com.trama.fynova.notifications.ReminderReceiver::class.java).setAction(com.trama.fynova.notifications.ReminderReceiver.ACTION_ALARM),
+        android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    @Test fun anAlarmIsScheduledForTheNextPendingReminderAndRemovedWhenThereIsNone() {
+        // Cobro dentro de 10 días con 1 de antelación: queda un aviso futuro
+        runBlocking {
+            val later = LocalDate.now().plusDays(10)
+            container.subscriptions.save(Subscription(0, "Netflix", null, later, BillingPeriod.MONTHLY, listOf(PricePoint(later, 1399)), reminderDaysBefore = 1))
+        }
+        runBlocking { container.reminderAlarms.reschedule() }
+        assertTrue("debería haber una alarma programada", alarmPendingIntent() != null)
+        // Sin suscripciones no hay nada que avisar: la alarma se cancela
+        runBlocking { container.subscriptions.deleteAll() }
+        runBlocking { container.reminderAlarms.reschedule() }
+        assertEquals(null, alarmPendingIntent())
+        // Recordatorios desactivados: tampoco
+        runBlocking {
+            val later = LocalDate.now().plusDays(10)
+            container.subscriptions.save(Subscription(0, "Netflix", null, later, BillingPeriod.MONTHLY, listOf(PricePoint(later, 1399)), reminderDaysBefore = 1))
+            container.settings.setRemindersEnabled(false)
+            container.reminderAlarms.reschedule()
+        }
+        assertEquals(null, alarmPendingIntent())
+    }
+
+    @Test fun theReceiverRunsTheCycleAndShowsWhatIsDue() {
+        seedChargeTomorrow()
+        context.sendBroadcast(
+            android.content.Intent(context, com.trama.fynova.notifications.ReminderReceiver::class.java)
+                .setAction(com.trama.fynova.notifications.ReminderReceiver.ACTION_ALARM).setPackage(context.packageName),
+        )
+        rule.waitUntil(10_000) { titles().contains("Netflix se cobra mañana") }
+    }
+
+    @Test fun theAlarmRingsAtTheChosenMinuteWithTheAppInTheBackground() {
+        // Hora elegida: el minuto siguiente (si estamos a punto de cambiar de día, no se prueba)
+        val target = java.time.LocalTime.now().plusMinutes(1)
+        if (target.isBefore(java.time.LocalTime.of(0, 1)) || target.isAfter(java.time.LocalTime.of(23, 58))) return
+        runBlocking {
+            // Cobro dentro de 3 días con 3 de antelación: el aviso toca hoy, al minuto elegido
+            val charge = LocalDate.now().plusDays(3)
+            container.subscriptions.save(Subscription(0, "Netflix", null, charge, BillingPeriod.MONTHLY, listOf(PricePoint(charge, 1399)), reminderDaysBefore = 3))
+            container.settings.setReminderMinutes(target.hour * 60 + target.minute)
+        }
+        rule.runOnUiThread { rule.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        cycle() // programa la alarma del minuto elegido; aún no toca
+        assertEquals(0, notifications.activeNotifications.size)
+        // Se deja que la alarma exacta haga sonar el aviso sin ninguna otra revisión
+        rule.waitUntil(100_000) { titles().contains("Netflix se cobra en 3 días") }
     }
 }

@@ -116,4 +116,44 @@ class ReminderPlannerTest {
         assertEquals(Duration.ofHours(24), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 21, 30), 21 * 60 + 30))
         assertEquals(Duration.ofMinutes(23 * 60 + 59), ReminderTiming.delayUntilNext(LocalDateTime.of(2026, 11, 18, 0, 1), 0))
     }
+
+    // --- Alarma exacta y avisos vigentes ---
+
+    @Test fun nextMomentIsTheChargeDateMinusLeadAtTheChosenTime() {
+        // Cobro el 10/11 con 3 días de antelación a las 9:00: el aviso toca el 7/11 a las 9:00
+        val s = sub(daysBefore = 3)
+        assertEquals(LocalDateTime.of(2026, 11, 7, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 1, 12, 0), nineAm, emptySet()))
+        // Una vez pasado ese momento, el siguiente es el del cobro del mes siguiente
+        assertEquals(LocalDateTime.of(2026, 12, 7, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 7, 9, 1), nineAm, emptySet()))
+    }
+
+    @Test fun nextMomentSkipsDeliveredDisabledPausedAndPrepaid() {
+        val s = sub(daysBefore = 1)
+        val key = "${s.id}:${d(2026, 11, 10).toEpochDay()}"
+        // Con el del 10/11 ya entregado, el siguiente es el del 10/12 (aviso el 9/12)
+        assertEquals(LocalDateTime.of(2026, 12, 9, 9, 0), ReminderPlanner.nextMoment(listOf(s), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, setOf(key)))
+        assertEquals(null, ReminderPlanner.nextMoment(listOf(sub(enabled = false)), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, emptySet()))
+        val paused = sub(statuses = listOf(StatusChange(d(2026, 11, 1), SubscriptionStatus.PAUSED)))
+        assertEquals(null, ReminderPlanner.nextMoment(listOf(paused), LocalDateTime.of(2026, 11, 2, 8, 0), nineAm, emptySet()))
+        // Pagado por adelantado hasta el 10/12: el primer aviso es el del 10/01 (el 9/01)
+        val prepaid = s.copy(paidThrough = d(2026, 12, 10))
+        assertEquals(LocalDateTime.of(2027, 1, 9, 9, 0), ReminderPlanner.nextMoment(listOf(prepaid), LocalDateTime.of(2026, 11, 1, 8, 0), nineAm, emptySet()))
+    }
+
+    @Test fun nextMomentFollowsTheTimeChosenAndTheFirstOfSeveralSubscriptions() {
+        val early = sub("Primero", daysBefore = 1).copy(id = 1)
+        val late = sub("Segundo", daysBefore = 5).copy(id = 2)
+        // A las 21:30 el aviso de «Segundo» (5 días antes del 10/11 = 5/11) llega antes que el de «Primero» (9/11)
+        assertEquals(LocalDateTime.of(2026, 11, 5, 21, 30), ReminderPlanner.nextMoment(listOf(early, late), LocalDateTime.of(2026, 11, 1, 8, 0), 21 * 60 + 30, emptySet()))
+    }
+
+    @Test fun dueListsEveryValidReminderEvenIfAlreadyDelivered() {
+        val s = sub(daysBefore = 3)
+        val now = LocalDateTime.of(2026, 11, 7, 10, 0)
+        assertEquals(1, ReminderPlanner.due(listOf(s), now, nineAm).size)
+        // Con la hora elegida aún por llegar (18:00) deja de ser vigente: se retira y volverá a tocar a las 18:00
+        assertEquals(0, ReminderPlanner.due(listOf(s), now, 18 * 60).size)
+        // Pagado por adelantado: no es vigente
+        assertEquals(0, ReminderPlanner.due(listOf(s.copy(paidThrough = d(2026, 11, 10))), now, nineAm).size)
+    }
 }

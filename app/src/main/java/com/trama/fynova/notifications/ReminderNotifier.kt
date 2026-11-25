@@ -22,9 +22,11 @@ class ReminderNotifier(private val context: Context) {
     /** Si Android (o el usuario) tiene las notificaciones de la app desactivadas, no se muestra nada. */
     fun canNotify(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+    /** Muestra los avisos y devuelve las claves de los que Android ha aceptado (los demás se reintentarán en la próxima revisión). */
     @SuppressLint("MissingPermission") // se comprueba con canNotify()
-    fun show(reminders: List<Reminder>, currencyCode: String, today: LocalDate) {
-        if (reminders.isEmpty() || !canNotify()) return
+    fun show(reminders: List<Reminder>, currencyCode: String, today: LocalDate): Set<String> {
+        if (reminders.isEmpty() || !canNotify()) return emptySet()
+        val posted = mutableSetOf<String>()
         val manager = NotificationManagerCompat.from(context)
         val locale = context.resources.configuration.locales[0]
         val openApp = PendingIntent.getActivity(
@@ -62,8 +64,21 @@ class ReminderNotifier(private val context: Context) {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
-            // Mismo id para la misma suscripción y fecha: repetir el aviso lo sustituye, no lo duplica.
-            manager.notify("${reminder.subscriptionId}:${reminder.chargeDate}".hashCode(), notification)
+            // Misma etiqueta e id para la misma suscripción y fecha: repetir el aviso lo sustituye, no lo duplica.
+            // La etiqueta lleva la clave del aviso para poder retirarlo si deja de ser vigente.
+            runCatching { manager.notify(TAG_PREFIX + reminder.key, reminder.key.hashCode(), notification) }.onSuccess { posted += reminder.key }
+        }
+        return posted
+    }
+
+    /** Retira de la barra los avisos que ya no son vigentes (suscripción borrada o cambiada, pagada, pausada…) y los de versiones anteriores sin etiqueta. */
+    fun cancelStale(validKeys: Set<String>) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        runCatching {
+            manager.activeNotifications.forEach { active ->
+                val key = active.tag?.takeIf { it.startsWith(TAG_PREFIX) }?.removePrefix(TAG_PREFIX)
+                if (key == null || key !in validKeys) manager.cancel(active.tag, active.id)
+            }
         }
     }
 
@@ -74,6 +89,7 @@ class ReminderNotifier(private val context: Context) {
          */
         @Volatile var silentForTests: Boolean = false
         const val SILENT_CHANNEL_ID = "reminders_silent_tests"
+        private const val TAG_PREFIX = "reminder:"
 
         /** El sonido de un canal no se puede cambiar una vez creado: al quitar el tono propio se creó un canal nuevo con el sonido por defecto. */
         const val CHANNEL_ID = "reminders_v7"

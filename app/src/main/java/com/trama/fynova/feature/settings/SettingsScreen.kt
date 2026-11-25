@@ -127,6 +127,9 @@ fun SettingsScreen(
     var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notificationsBlocked = !notifier.canNotify() }
     val notificationSettingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { notificationsBlocked = !notifier.canNotify() }
+    val alarms = remember { (context.applicationContext as com.trama.fynova.FynovaApp).container.reminderAlarms }
+    var exactBlocked by remember { mutableStateOf(!alarms.canScheduleExact()) }
+    val exactLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { exactBlocked = !alarms.canScheduleExact() }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -233,6 +236,22 @@ fun SettingsScreen(
                                     Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                         .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
                                 )
+                            }) { Text(stringResource(R.string.reminder_blocked_button)) }
+                        }
+                    }
+                }
+
+                if (settings.remindersEnabled && !notificationsBlocked && exactBlocked) {
+                    FynovaCard(Modifier.testTag("exact_alarm_blocked")) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(stringResource(R.string.reminder_exact_title), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.reminder_exact_body), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+                            TextButton(onClick = {
+                                runCatching {
+                                    exactLauncher.launch(
+                                        Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${context.packageName}")),
+                                    )
+                                }
                             }) { Text(stringResource(R.string.reminder_blocked_button)) }
                         }
                     }

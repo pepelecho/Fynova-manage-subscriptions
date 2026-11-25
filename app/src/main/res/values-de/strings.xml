@@ -229,6 +229,8 @@
     <string name="reminder_blocked_title">Benachrichtigungen deaktiviert</string>
     <string name="reminder_blocked_body">Android erlaubt Fynova nicht, dich zu benachrichtigen. Aktiviere sie, um Erinnerungen zu erhalten.</string>
     <string name="reminder_blocked_button">Aktivieren</string>
+<string name="reminder_exact_title">Genaue Erinnerungszeit</string>
+<string name="reminder_exact_body">Erlauben Sie „Wecker &amp; Erinnerungen“, damit Benachrichtigungen zur gewählten Uhrzeit eintreffen, auch bei geschlossener App.</string>
 
     <!-- Einstellungen -->
     <string name="settings_section_personalization">Personalisierung</string>

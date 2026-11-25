@@ -27,7 +27,15 @@ object ReminderPlanner {
      * por claves de [Reminder.key]) no se repiten: cambiar la fecha de un cobro ya avisado genera un aviso nuevo para la fecha
      * nueva, pero no vuelve a avisar de la que ya sonó. Respeta pausas y cancelaciones, porque parte de los cobros reales.
      */
-    fun pending(subs: List<Subscription>, now: LocalDateTime, reminderMinutes: Int, delivered: Set<String>): List<Reminder> {
+    fun pending(subs: List<Subscription>, now: LocalDateTime, reminderMinutes: Int, delivered: Set<String>): List<Reminder> =
+        due(subs, now, reminderMinutes).filter { it.key !in delivered }
+
+    /**
+     * Avisos que «tocan» ya en [now] (su momento ha llegado y el cobro aún no ha pasado), tanto si ya se entregaron como si no.
+     * Es la lista de avisos válidos: cualquier notificación de la barra que no esté aquí es residual (suscripción borrada,
+     * fecha o hora cambiada, pausada, cancelada, ya pagada…) y se retira.
+     */
+    fun due(subs: List<Subscription>, now: LocalDateTime, reminderMinutes: Int): List<Reminder> {
         val today = now.toLocalDate()
         val timeReached = !now.toLocalTime().isBefore(LocalTime.of(reminderMinutes / 60, reminderMinutes % 60))
         return subs.filter { it.reminderEnabled }
@@ -35,13 +43,33 @@ object ReminderPlanner {
                 val lead = sub.reminderDaysBefore.toLong()
                 ChargeScheduler.chargesBetween(sub, today, today.plusDays(lead)).mapNotNull { charge ->
                     val reminderDay = charge.date.minusDays(lead)
-                    val due = reminderDay.isBefore(today) || (reminderDay == today && timeReached)
+                    val isDue = reminderDay.isBefore(today) || (reminderDay == today && timeReached)
                     // Un cobro que el usuario ya marcó como pagado no necesita aviso
-                    if (due && !sub.isPrepaid(charge.date)) Reminder(sub.id, sub.name, charge.date, charge.amountMinor, sub.reminderDaysBefore) else null
+                    if (isDue && !sub.isPrepaid(charge.date)) Reminder(sub.id, sub.name, charge.date, charge.amountMinor, sub.reminderDaysBefore) else null
                 }
             }
-            .filter { it.key !in delivered }
             .sortedWith(compareBy({ it.chargeDate }, { it.name.lowercase() }))
+    }
+
+    /** Hasta dónde se mira hacia delante para programar la próxima alarma; más allá, la revisión diaria la recoge. */
+    private const val HORIZON_DAYS = 400L
+
+    /**
+     * El próximo instante en que un aviso aún no entregado pasa a tocar (fecha del cobro - antelación, a la hora elegida),
+     * o null si no hay ninguno. Es lo que se programa como alarma exacta.
+     */
+    fun nextMoment(subs: List<Subscription>, now: LocalDateTime, reminderMinutes: Int, delivered: Set<String>): LocalDateTime? {
+        val today = now.toLocalDate()
+        val time = LocalTime.of(reminderMinutes / 60, reminderMinutes % 60)
+        return subs.filter { it.reminderEnabled }
+            .flatMap { sub ->
+                val lead = sub.reminderDaysBefore.toLong()
+                ChargeScheduler.chargesBetween(sub, today, today.plusDays(lead + HORIZON_DAYS))
+                    .filter { !sub.isPrepaid(it.date) }
+                    .map { charge -> Pair(charge, charge.date.minusDays(lead).atTime(time)) }
+            }
+            .filter { (charge, moment) -> moment.isAfter(now) && "${charge.subscriptionId}:${charge.date.toEpochDay()}" !in delivered }
+            .minOfOrNull { it.second }
     }
 }
 

@@ -229,6 +229,8 @@
     <string name="reminder_blocked_title">Notifiche disattivate</string>
     <string name="reminder_blocked_body">Android non permette a Fynova di avvisarti. Attivale per ricevere i promemoria.</string>
     <string name="reminder_blocked_button">Attiva</string>
+<string name="reminder_exact_title">Orario esatto dei promemoria</string>
+<string name="reminder_exact_body">Consenti «Sveglie e promemoria» affinché le notifiche arrivino all’orario scelto, anche con l’app chiusa.</string>
 
     <!-- Impostazioni -->
     <string name="settings_section_personalization">Personalizzazione</string>

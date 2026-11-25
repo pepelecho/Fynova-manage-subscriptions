@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import android.os.Build
 import com.trama.fynova.core.locale.LocalizedContext
+import com.trama.fynova.notifications.ReminderAlarms
 import com.trama.fynova.notifications.ReminderChecker
 import com.trama.fynova.notifications.ReminderNotifier
 import kotlinx.coroutines.flow.combine
@@ -60,10 +61,22 @@ class AppContainer(context: Context) {
         combine(subscriptions.observe(id), todayState) { sub, _ -> sub }
 
     /** Revisa y muestra los avisos de cobro pendientes (a la hora elegida, al abrir la app y al cambiar suscripciones). */
-    val reminderChecker = ReminderChecker(settings, subscriptions, clock) { reminders, s, today ->
+    val reminderChecker = ReminderChecker(
+        settings, subscriptions, clock,
+        cancelStale = { validKeys -> ReminderNotifier(context.applicationContext).cancelStale(validKeys) },
+    ) { reminders, s, today ->
         // Android 13 y superiores aplican el idioma de la app a todo el proceso; en versiones anteriores se usa la copia guardada.
         val localized = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) LocalizedContext.wrap(context.applicationContext, s.languageTag) else context.applicationContext
         ReminderNotifier(localized).show(reminders, s.currencyCode, today)
+    }
+
+    /** Alarma exacta del próximo aviso (ver ReminderAlarms). */
+    val reminderAlarms = ReminderAlarms(context.applicationContext, settings, subscriptions, clock)
+
+    /** Un ciclo completo: muestra lo que toca, retira lo residual y deja programada la alarma del siguiente aviso. */
+    suspend fun runReminderCycle() {
+        runCatching { reminderChecker.check() }
+        runCatching { reminderAlarms.reschedule() }
     }
 
     /** Alcance de tareas que viven tanto como la app (no de una pantalla). */
@@ -87,7 +100,7 @@ class AppContainer(context: Context) {
         appScope.launch {
             combine(subscriptions.observeAll(), settings.settings.map { it.reminderMinutes to it.remindersEnabled }.distinctUntilChanged()) { _, _ -> Unit }
                 .debounce(800)
-                .collect { runCatching { reminderChecker.check() } }
+                .collect { runReminderCycle() }
         }
     }
 

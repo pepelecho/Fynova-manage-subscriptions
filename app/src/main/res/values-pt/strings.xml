@@ -229,6 +229,8 @@
     <string name="reminder_blocked_title">Notificações desativadas</string>
     <string name="reminder_blocked_body">O Android não permite que o Fynova o avise. Ative-as para receber os lembretes.</string>
     <string name="reminder_blocked_button">Ativar</string>
+<string name="reminder_exact_title">Hora exata dos avisos</string>
+<string name="reminder_exact_body">Permita «Alarmes e lembretes» para que as notificações cheguem à hora exata escolhida, mesmo com a app fechada.</string>
 
     <!-- Definições -->
     <string name="settings_section_personalization">Personalização</string>

@@ -229,6 +229,8 @@
     <string name="reminder_blocked_title">Notifications désactivées</string>
     <string name="reminder_blocked_body">Android ne permet pas à Fynova de vous alerter. Activez les notifications pour recevoir les rappels.</string>
     <string name="reminder_blocked_button">Activer</string>
+<string name="reminder_exact_title">Heure exacte des rappels</string>
+<string name="reminder_exact_body">Autorisez « Alarmes et rappels » pour que les notifications arrivent à l’heure exacte choisie, même app fermée.</string>
 
     <!-- Réglages -->
     <string name="settings_section_personalization">Personnalisation</string>
