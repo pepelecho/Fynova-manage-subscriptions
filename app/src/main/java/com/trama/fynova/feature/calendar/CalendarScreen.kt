@@ -462,34 +462,32 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                 // y la variación va justo encima. Así un mes con mucho gasto nunca agranda la tira ni empuja lo de debajo.
                 Box(Modifier.fillMaxWidth().height(BarAreaHeight), contentAlignment = Alignment.BottomCenter) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Variación con dos decimales; si el texto es largo, la letra baja un punto para que quepa en la columna
+                        val delta = deltaText(item.deltaMinor, state.currencyCode)
                         Text(
-                            deltaText(item.deltaMinor, state.currencyCode),
-                    fontSize = 11.sp,
+                            delta,
+                    fontSize = if (delta.length > 8) 9.sp else 11.sp,
                     fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.Normal,
                     color = if (item.isSelected) MaterialTheme.colorScheme.onSurface else FynovaTheme.colors.textSecondary,
                             maxLines = 1,
+                            softWrap = false,
                         )
+                        // Mes seleccionado: azul intenso en el mes actual y un azul más claro al navegar por otros meses
+                        val isCurrentMonth = item.month == YearMonth.now()
+                        val selectedColor = if (isCurrentMonth) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
                         Box(
                             Modifier
                                 .fillMaxWidth()
                                 .height(BarMinHeight + (BarMaxHeight - BarMinHeight) * (item.amountMinor.toFloat() / maxAmount).coerceIn(0f, 1f))
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (item.isSelected || item.pendingMinor > 0) MaterialTheme.colorScheme.primary else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
+                        .background(if (item.isSelected) selectedColor else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
                             contentAlignment = Alignment.BottomCenter,
                         ) {
-                    // Mes actual con algo pendiente: azul = ya pagado, morado (arriba) = lo que falta por pagar (como en la gráfica de Inicio)
-                    if (item.pendingMinor > 0 && item.amountMinor > 0) {
-                        val pendingFraction = (item.pendingMinor.toFloat() / item.amountMinor).coerceIn(0f, 1f)
-                        Column(Modifier.fillMaxSize()) {
-                            Box(Modifier.fillMaxWidth().weight(pendingFraction).background(FynovaTheme.colors.pending))
-                            if (pendingFraction < 1f) Spacer(Modifier.weight(1f - pendingFraction))
-                        }
-                    }
                     Text(
                         stripAmount(item.amountMinor, state.currencyCode),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (item.isSelected || item.pendingMinor > 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (item.isSelected && isCurrentMonth) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 14.dp),
                             )
@@ -517,8 +515,8 @@ private val BarMaxHeight = 132.dp
 private val BarAreaHeight = BarMaxHeight + 6.dp + 16.dp
 
 private fun deltaText(delta: Long, currencyCode: String): String = when {
-    delta > 0 -> "+" + MoneyFormatter.formatWhole(delta, currencyCode)
-    delta < 0 -> "−" + MoneyFormatter.formatWhole(-delta, currencyCode)
+    delta > 0 -> "+" + MoneyFormatter.format(delta, currencyCode)
+    delta < 0 -> "−" + MoneyFormatter.format(-delta, currencyCode)
     else -> ""
 }
 
