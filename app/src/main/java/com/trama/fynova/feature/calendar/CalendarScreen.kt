@@ -473,7 +473,7 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                         val delta = deltaText(item.deltaMinor, state.currencyCode)
                         Text(
                             delta,
-                    fontSize = if (delta.length > 8) 9.sp else 11.sp,
+                    fontSize = stripFontSize(delta),
                     fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.Normal,
                     color = if (item.isSelected) MaterialTheme.colorScheme.onSurface else FynovaTheme.colors.textSecondary,
                             maxLines = 1,
@@ -484,10 +484,15 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                         val isCurrentMonth = item.month == YearMonth.now()
                         val barColor = when {
                             isCurrentMonth -> MaterialTheme.colorScheme.primary
-                            item.isSelected -> lerp(MaterialTheme.colorScheme.primary, Color.White, 0.25f)
+                            item.isSelected -> lerp(MaterialTheme.colorScheme.primary, Color.White, SelectedMonthLighten)
                             else -> FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)
                         }
-                        val whiteText = isCurrentMonth || item.isSelected
+                        // Letras: blancas sobre el azul oscuro del mes actual y azul marino sobre el azul claro (así se leen bien)
+                        val barTextColor = when {
+                            isCurrentMonth -> MaterialTheme.colorScheme.onPrimary
+                            item.isSelected -> SelectedMonthText
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }
                         Box(
                             Modifier
                                 .fillMaxWidth()
@@ -497,10 +502,11 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                             contentAlignment = Alignment.BottomCenter,
                         ) {
                     Text(
+                        // El importe va siempre con céntimos; si es largo (p. ej. 1.235,53 €) baja la letra para caber en la columna
                         stripAmount(item.amountMinor, state.currencyCode),
-                        fontSize = 11.sp,
+                        fontSize = stripFontSize(stripAmount(item.amountMinor, state.currencyCode)),
                         fontWeight = FontWeight.SemiBold,
-                        color = if (whiteText) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = barTextColor,
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 14.dp),
                             )
@@ -521,6 +527,10 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
 }
 
 private val MonthBarWidth = 54.dp
+/** Azul claro del mes seleccionado al navegar: el azul principal mezclado un 56 % con blanco (93A9F5 con el azul de la app) y su texto. */
+private const val SelectedMonthLighten = 0.56f
+private val SelectedMonthText = Color(0xFF0F172A)
+
 private val BarMinHeight = 36.dp
 private val BarMaxHeight = 132.dp
 
