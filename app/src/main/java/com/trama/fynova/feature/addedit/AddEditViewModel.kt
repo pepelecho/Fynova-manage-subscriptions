@@ -245,7 +245,7 @@ class AddEditViewModel(
             form.update { it.copy(askDropPaid = true) }
             return
         }
-        if (scope == null && before != null && f.startDate < todayNow && price != SubscriptionBuilder.referencePrice(before, todayNow)) {
+        if (scope == null && before != null && SubscriptionBuilder.asksPriceScope(before, draft, todayNow)) {
             val info = PriceScopeInfo(
                 oldMinor = SubscriptionBuilder.referencePrice(before, todayNow),
                 newMinor = price,

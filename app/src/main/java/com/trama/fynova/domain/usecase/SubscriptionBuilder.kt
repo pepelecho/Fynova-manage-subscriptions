@@ -89,6 +89,15 @@ object SubscriptionBuilder {
     fun dropsPrepayments(existing: Subscription, draft: SubscriptionDraft, today: LocalDate): Boolean =
         (draft.startDate != existing.startDate || draft.period != existing.period) && (existing.prepayments.isNotEmpty() || existing.paidThrough != null)
 
+    /**
+     * ¿Hay que preguntar a qué pagos se aplica el nuevo precio? Sí si cambia y ya hay algún cobro (la suscripción empezó hoy o antes)
+     * o hay meses pagados por adelantado, que son dinero que ya salió.
+     */
+    fun asksPriceScope(existing: Subscription, draft: SubscriptionDraft, today: LocalDate): Boolean {
+        val price = if (dropsPrepayments(existing, draft, today)) existing.priceOn(today) else referencePrice(existing, today)
+        return draft.priceMinor != price && (draft.startDate <= today || CoverageEditor.coverage(existing, today) != null)
+    }
+
     /** Qué pasaría con los cobros ya marcados como pagados si se elige «Desde ahora y los meses ya pagados». */
     data class PrepaidImpact(val charges: Int, val oldMinor: Long, val newMinor: Long)
 
@@ -132,8 +141,8 @@ object SubscriptionBuilder {
         if (priceChanged) {
             val coverageEnd = if (dropCoverage) null else CoverageEditor.coverage(existing, today)?.last
             prices = when {
-                // Sin cobros pasados no hay nada que distinguir: rige desde el principio
-                draft.startDate >= today -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+                // Aún no hay cobros ni nada pagado por adelantado: no hay nada que distinguir, rige desde el principio
+                draft.startDate > today && coverageEnd == null -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
                 // Lo ya cobrado y lo pagado por adelantado se quedan como estaban: el precio nuevo rige tras la cobertura
                 scope == PriceScope.UPCOMING -> {
                     val from = maxOf(effective, coverageEnd?.plusDays(1) ?: effective)
@@ -161,8 +170,7 @@ object SubscriptionBuilder {
         // Al mover los cobros, los pagos anticipados dejan de corresponder a ellos y se retiran (cada cobro vuelve a contarse en su fecha)
         val base = if (dropCoverage) updated.copy(paidThrough = null, prepayments = emptyList()) else updated
         if (!priceChanged) return base
-        // Sin cobros pasados el precio nuevo rige desde el primer cobro, también para lo ya pagado por adelantado (no hay nada que preguntar)
-        return when (if (draft.startDate >= today) PriceScope.WITH_PREPAID else scope) {
+        return when (scope) {
             PriceScope.UPCOMING -> base
             PriceScope.WITH_PREPAID -> base.copy(prepayments = repricePrepayments(existing, updated, base.prepayments, from = today))
             PriceScope.ALL -> base.copy(prepayments = repricePrepayments(existing, updated, base.prepayments, from = null))

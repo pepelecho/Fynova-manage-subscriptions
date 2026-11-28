@@ -164,4 +164,21 @@ class SubscriptionBuilderTest {
         val real = com.trama.fynova.domain.calc.ChargeScheduler.chargesBetween(edited, d(2026, 1, 1), d(2027, 3, 31)).sumOf { it.amountMinor }
         assertEquals(real, total)
     }
+
+    @Test fun thePriceQuestionAppearsWheneverThereIsAChargeOrPaidMonths() {
+        // Empieza hoy: ya hay un cobro (el de hoy), se pregunta
+        val startsToday = SubscriptionBuilder.create(draft(start = nov5)).copy(id = 5)
+        assertEquals(true, SubscriptionBuilder.asksPriceScope(startsToday, draft(price = 1200, start = nov5), nov5))
+        // Empezó antes: se pregunta
+        assertEquals(true, SubscriptionBuilder.asksPriceScope(withThreeMonthsPaid(), draft(price = 1200), nov5))
+        // Mismo precio: no se pregunta
+        assertEquals(false, SubscriptionBuilder.asksPriceScope(withThreeMonthsPaid(), draft(price = 1000), nov5))
+        // Empieza en el futuro y sin nada pagado: no hay nada que distinguir
+        val future = d(2027, 3, 1)
+        val notStarted = SubscriptionBuilder.create(draft(start = future)).copy(id = 5)
+        assertEquals(false, SubscriptionBuilder.asksPriceScope(notStarted, draft(price = 1200, start = future), nov5))
+        // Empieza en el futuro pero ya se pagó por adelantado: se pregunta
+        val prepaidFuture = CoverageEditor.setCoverage(notStarted, nov5, 2)
+        assertEquals(true, SubscriptionBuilder.asksPriceScope(prepaidFuture, draft(price = 1200, start = future), nov5))
+    }
 }

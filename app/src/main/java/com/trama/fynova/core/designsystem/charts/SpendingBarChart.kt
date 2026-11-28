@@ -182,7 +182,8 @@ private fun DrawScope.drawPlot(
             }
         }
         // Importe encima: siempre con pocas barras; con muchas, solo la destacada.
-        if ((bars.size <= ALWAYS_LABEL_MAX_BARS || highlighted) && bar.amountMinor > 0) {
+        // El ancho de cada barra ya se ajusta a su etiqueta más larga, así que todas las etiquetas caben sin pisarse.
+        if (bar.amountMinor > 0) {
             val text = measurer.measure(MoneyFormatter.format(bar.amountMinor, currencyCode), labelStyle.copy(fontSize = 11.sp))
             val x = (cx - text.size.width / 2f).coerceIn(0f, size.width - text.size.width)
             drawText(text, topLeft = Offset(x, chartHeight - h - text.size.height - 4.dp.toPx()))
