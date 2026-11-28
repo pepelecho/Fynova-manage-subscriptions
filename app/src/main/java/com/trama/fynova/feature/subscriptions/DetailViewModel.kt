@@ -6,6 +6,7 @@ import com.trama.fynova.di.AppContainer
 import com.trama.fynova.domain.calc.ChargeScheduler
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
+import com.trama.fynova.domain.model.Prepayment
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import com.trama.fynova.domain.model.toMinorRounded
@@ -71,13 +72,16 @@ class DetailViewModel(private val container: AppContainer, private val id: Long)
         val s = uiState.value
         val sub = s.subscription ?: return
         val plan = PrepaymentPlanner.plan(sub, s.today, months) ?: return
-        viewModelScope.launch { container.subscriptions.save(sub.copy(paidThrough = plan.paidThrough)) }
+        // Se registra el pago: el importe entero se contabiliza en el mes de hoy y los cobros cubiertos no vuelven a contarse ni a preverse
+        val payment = Prepayment(paidOn = s.today, firstCharge = plan.first, lastCharge = plan.paidThrough, amountMinor = plan.totalMinor)
+        viewModelScope.launch { container.subscriptions.save(SubscriptionBuilder.withPrepayment(sub, payment)) }
     }
 
     /** Quita la marca de pagado por adelantado. */
     fun clearPaid() {
         val sub = uiState.value.subscription ?: return
-        viewModelScope.launch { container.subscriptions.save(sub.copy(paidThrough = null)) }
+        // Se deshace el pago: el dinero vuelve a su mes y los cobros a su calendario (ver SubscriptionBuilder.withoutPrepayments)
+        viewModelScope.launch { container.subscriptions.save(SubscriptionBuilder.withoutPrepayments(sub, uiState.value.today)) }
     }
 
     fun delete() {

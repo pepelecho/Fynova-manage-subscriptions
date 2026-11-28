@@ -3,6 +3,7 @@ package com.trama.fynova.data
 import com.trama.fynova.data.local.SubscriptionWithHistory
 import com.trama.fynova.data.local.toDomain
 import com.trama.fynova.data.local.toEntity
+import com.trama.fynova.data.local.toPrepaymentEntities
 import com.trama.fynova.data.local.toPriceEntities
 import com.trama.fynova.data.local.toStatusEntities
 import com.trama.fynova.domain.model.BillingPeriod
@@ -34,6 +35,7 @@ class MappersTest {
             original.toEntity(),
             original.toPriceEntities(),
             original.toStatusEntities(),
+            original.toPrepaymentEntities(),
         ).toDomain()
         assertEquals(original, restored)
     }

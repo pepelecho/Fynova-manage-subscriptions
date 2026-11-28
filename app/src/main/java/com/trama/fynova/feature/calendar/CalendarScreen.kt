@@ -474,14 +474,22 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                                 .fillMaxWidth()
                                 .height(BarMinHeight + (BarMaxHeight - BarMinHeight) * (item.amountMinor.toFloat() / maxAmount).coerceIn(0f, 1f))
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (item.isSelected) MaterialTheme.colorScheme.primary else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
+                        .background(if (item.isSelected || item.pendingMinor > 0) MaterialTheme.colorScheme.primary else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
                             contentAlignment = Alignment.BottomCenter,
                         ) {
+                    // Mes actual con algo pendiente: azul = ya pagado, morado (arriba) = lo que falta por pagar (como en la gráfica de Inicio)
+                    if (item.pendingMinor > 0 && item.amountMinor > 0) {
+                        val pendingFraction = (item.pendingMinor.toFloat() / item.amountMinor).coerceIn(0f, 1f)
+                        Column(Modifier.fillMaxSize()) {
+                            Box(Modifier.fillMaxWidth().weight(pendingFraction).background(FynovaTheme.colors.pending))
+                            if (pendingFraction < 1f) Spacer(Modifier.weight(1f - pendingFraction))
+                        }
+                    }
                     Text(
                         stripAmount(item.amountMinor, state.currencyCode),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (item.isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (item.isSelected || item.pendingMinor > 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 14.dp),
                             )

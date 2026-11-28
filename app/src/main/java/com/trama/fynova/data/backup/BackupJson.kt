@@ -5,6 +5,7 @@ import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.Category
 import com.trama.fynova.domain.model.PaymentMethod
 import com.trama.fynova.domain.model.PeriodUnit
+import com.trama.fynova.domain.model.Prepayment
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
 import com.trama.fynova.domain.model.Subscription
@@ -68,6 +69,7 @@ object BackupJson {
             .put("reminderEnabled", s.reminderEnabled)
             .put("endDate", s.endDate?.toString() ?: JSONObject.NULL)
             .put("paidThrough", s.paidThrough?.toString() ?: JSONObject.NULL)
+            .put("prepayments", JSONArray(s.prepayments.map { JSONObject().put("paidOn", it.paidOn.toString()).put("first", it.firstCharge.toString()).put("last", it.lastCharge.toString()).put("amountMinor", it.amountMinor) }))
             .put("prices", JSONArray(s.priceHistory.map { JSONObject().put("from", it.effectiveFrom.toString()).put("priceMinor", it.priceMinor) }))
             .put("statuses", JSONArray(s.statusHistory.map { JSONObject().put("from", it.effectiveFrom.toString()).put("status", it.status.name) }))
             .put("logoPng", item.logoPng?.let { Base64.getEncoder().encodeToString(it) } ?: JSONObject.NULL)
@@ -146,6 +148,13 @@ object BackupJson {
             // Opcional: las copias anteriores no la traen (sin límite)
             endDate = if (o.isNull("endDate")) null else LocalDate.parse(o.getString("endDate")),
             paidThrough = if (o.isNull("paidThrough")) null else LocalDate.parse(o.getString("paidThrough")),
+            // Las copias anteriores no traen pagos anticipados registrados: quedan vacíos (no se reconstruyen)
+            prepayments = o.optJSONArray("prepayments")?.let { array ->
+                (0 until array.length()).map { i ->
+                    val p = array.getJSONObject(i)
+                    Prepayment(LocalDate.parse(p.getString("paidOn")), LocalDate.parse(p.getString("first")), LocalDate.parse(p.getString("last")), p.getLong("amountMinor"))
+                }
+            }.orEmpty(),
         )
         val logo = if (o.isNull("logoPng")) null else Base64.getDecoder().decode(o.getString("logoPng"))
         return BackupSubscription(subscription, logo)

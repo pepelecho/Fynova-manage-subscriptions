@@ -1,6 +1,7 @@
 package com.trama.fynova.domain.usecase
 
 import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.Prepayment
 import com.trama.fynova.domain.model.PricePoint
 import com.trama.fynova.domain.model.StatusChange
 import com.trama.fynova.domain.model.Subscription
@@ -42,6 +43,17 @@ object SubscriptionBuilder {
         reminderEnabled = draft.reminderEnabled,
         endDate = draft.endDate,
     )
+
+    /** Registra un pago anticipado: el importe se contabiliza en el mes de [Prepayment.paidOn] y los cobros cubiertos dejan de preverse. */
+    fun withPrepayment(existing: Subscription, payment: Prepayment): Subscription =
+        existing.copy(paidThrough = payment.lastCharge, prepayments = existing.prepayments + payment)
+
+    /**
+     * Quita la marca de pagado: los pagos que aún cubren cobros por venir se retiran enteros (el dinero vuelve a su mes y los cobros
+     * a su calendario); los ya consumidos del todo son historial y se conservan.
+     */
+    fun withoutPrepayments(existing: Subscription, today: LocalDate): Subscription =
+        existing.copy(paidThrough = null, prepayments = existing.prepayments.filter { it.lastCharge < today })
 
     /**
      * Cambia el estado desde [effectiveFrom]. Sin efecto si ya tiene ese estado; un segundo cambio

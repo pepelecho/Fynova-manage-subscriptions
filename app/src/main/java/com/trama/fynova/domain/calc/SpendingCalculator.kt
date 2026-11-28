@@ -9,6 +9,11 @@ import java.time.YearMonth
 data class MonthlyTotal(val month: YearMonth, val amountMinor: Long)
 data class CategoryAmount(val categoryId: Long?, val monthlyMinor: Long)
 
+/** Dinero de un mes dividido en sus tres conceptos, en céntimos. */
+data class MonthFlow(val paidMinor: Long, val pendingMinor: Long, val forecastMinor: Long) {
+    val totalMinor: Long get() = paidMinor + pendingMinor + forecastMinor
+}
+
 /**
  * Cálculos económicos. Distingue entre:
  *  - gasto normalizado: cada suscripción convertida a su equivalente mensual/anual;
@@ -38,13 +43,64 @@ object SpendingCalculator {
     fun cashInMonth(subs: List<Subscription>, month: YearMonth): Long =
         ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).sumOf { it.amountMinor }
 
-    /** Lo ya cobrado (hasta [today] incluido) y lo que queda por cobrar en [month], en céntimos. */
-    fun paidAndPending(subs: List<Subscription>, month: YearMonth, today: LocalDate): Pair<Long, Long> {
+    // --- Movimientos de dinero (única fuente para Inicio, Calendario y Mis suscripciones) ----------------------------------
+    //
+    // Se separan tres conceptos y nunca se mezclan:
+    //  - PAGADO (gasto real): cobros ya vencidos (hasta hoy, que se dan por pagados) y los pagos anticipados, que entran ÍNTEGROS
+    //    en el mes en que se hicieron (no se reparten entre los meses que cubren).
+    //  - PENDIENTE: lo que falta por pagar de lo programado este mes.
+    //  - PREVISIÓN: lo programado para los meses siguientes. Los cobros que cubre un pago anticipado no generan previsión.
+    // Las marcas antiguas (solo «pagado hasta», sin fecha ni importe) se conservan como antes: cuentan como pagadas en el mes de su cobro.
+
+    private enum class FlowKind { PAID, PENDING, FORECAST }
+
+    private data class FlowEntry(val subscriptionId: Long, val amountMinor: Long, val kind: FlowKind)
+
+    private fun flowEntries(subs: List<Subscription>, month: YearMonth, today: LocalDate): List<FlowEntry> {
+        val current = YearMonth.from(today)
         val byId = subs.associateBy { it.id }
-        val charges = ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth())
-        // Pagado: lo ya cobrado (hasta hoy) y lo que el usuario marcó como pagado por adelantado
-        val paid = charges.filter { it.date <= today || byId[it.subscriptionId]?.isPrepaid(it.date) == true }.sumOf { it.amountMinor }
-        return paid to (charges.sumOf { it.amountMinor } - paid)
+        val entries = mutableListOf<FlowEntry>()
+        ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).forEach { charge ->
+            val sub = byId[charge.subscriptionId] ?: return@forEach
+            if (sub.isCoveredByPrepayment(charge.date)) return@forEach // ya se contó, íntegro, en el mes del pago
+            val kind = when {
+                charge.date <= today -> FlowKind.PAID
+                sub.isPrepaid(charge.date) -> FlowKind.PAID // marca antigua: se mantiene su contabilización actual
+                month == current -> FlowKind.PENDING
+                else -> FlowKind.FORECAST
+            }
+            entries += FlowEntry(sub.id, charge.amountMinor, kind)
+        }
+        subs.forEach { sub ->
+            sub.prepayments.filter { YearMonth.from(it.paidOn) == month }.forEach { entries += FlowEntry(sub.id, it.amountMinor, FlowKind.PAID) }
+        }
+        return entries
+    }
+
+    /** Pagado, pendiente y previsión de [month], en céntimos, vistos desde [today]. */
+    fun monthFlow(subs: List<Subscription>, month: YearMonth, today: LocalDate): MonthFlow {
+        val entries = flowEntries(subs, month, today)
+        fun sum(kind: FlowKind) = entries.filter { it.kind == kind }.sumOf { it.amountMinor }
+        return MonthFlow(sum(FlowKind.PAID), sum(FlowKind.PENDING), sum(FlowKind.FORECAST))
+    }
+
+    /** Dinero de todo el [month] (pagado, pendiente y previsión) por categoría, de mayor a menor. */
+    fun categoryFlow(subs: List<Subscription>, month: YearMonth, today: LocalDate): List<CategoryAmount> {
+        val byId = subs.associateBy { it.id }
+        return flowEntries(subs, month, today)
+            .groupBy { byId[it.subscriptionId]?.categoryId }
+            .map { (categoryId, group) -> CategoryAmount(categoryId, group.sumOf { it.amountMinor }) }
+            .sortedByDescending { it.monthlyMinor }
+    }
+
+    /** Dinero de los doce meses que empiezan en [from]: pagos hechos (cada pago anticipado íntegro en su mes) y lo previsto. */
+    fun twelveMonthsFlow(subs: List<Subscription>, from: YearMonth, today: LocalDate): Long =
+        (0L..11L).sumOf { monthFlow(subs, from.plusMonths(it), today).totalMinor }
+
+    /** Lo ya pagado y lo que queda por pagar (pendiente + previsión) en [month], en céntimos. */
+    fun paidAndPending(subs: List<Subscription>, month: YearMonth, today: LocalDate): Pair<Long, Long> {
+        val flow = monthFlow(subs, month, today)
+        return flow.paidMinor to (flow.pendingMinor + flow.forecastMinor)
     }
 
     /** Gasto de todo el [month] (cobrado y pendiente) por categoría, de mayor a menor. */

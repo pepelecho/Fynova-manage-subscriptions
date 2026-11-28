@@ -78,8 +78,8 @@ class SubscriptionsViewModel(private val container: AppContainer) : ViewModel() 
             query = q,
             sort = s,
             // Lo ya pagado este mes y el total estimado de los próximos doce meses (igual que en Inicio)
-            monthlyMinor = SpendingCalculator.paidAndPending(subs, YearMonth.from(today), today).first,
-            annualMinor = SpendingCalculator.cashInTwelveMonths(subs, YearMonth.from(today)),
+            monthlyMinor = SpendingCalculator.monthFlow(subs, YearMonth.from(today), today).paidMinor,
+            annualMinor = SpendingCalculator.twelveMonthsFlow(subs, YearMonth.from(today), today),
             activeCount = counts.getValue(StatusFilter.ACTIVE),
             currencyCode = settings.currencyCode,
             hasAny = all.isNotEmpty(),

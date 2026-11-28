@@ -5,6 +5,7 @@ import com.trama.fynova.data.local.PaymentMethodDao
 import com.trama.fynova.data.local.SubscriptionDao
 import com.trama.fynova.data.local.toDomain
 import com.trama.fynova.data.local.toEntity
+import com.trama.fynova.data.local.toPrepaymentEntities
 import com.trama.fynova.data.local.toPriceEntities
 import com.trama.fynova.data.local.toStatusEntities
 import com.trama.fynova.domain.model.Category
@@ -22,7 +23,7 @@ class RoomSubscriptionRepository(private val dao: SubscriptionDao) : Subscriptio
     override fun observe(id: Long): Flow<Subscription?> = dao.observe(id).map { it?.toDomain() }
 
     override suspend fun save(subscription: Subscription): Long =
-        dao.upsert(subscription.toEntity(), subscription.toPriceEntities(), subscription.toStatusEntities())
+        dao.upsert(subscription.toEntity(), subscription.toPriceEntities(), subscription.toStatusEntities(), subscription.toPrepaymentEntities())
 
     override suspend fun delete(id: Long) = dao.delete(id)
 
@@ -32,7 +33,13 @@ class RoomSubscriptionRepository(private val dao: SubscriptionDao) : Subscriptio
         if (fromDigits == toDigits) return
         var factor = 1L
         repeat(kotlin.math.abs(toDigits - fromDigits)) { factor *= 10 }
-        if (toDigits > fromDigits) dao.multiplyPrices(factor) else dao.dividePrices(factor, factor / 2)
+        if (toDigits > fromDigits) {
+            dao.multiplyPrices(factor)
+            dao.multiplyPrepayments(factor)
+        } else {
+            dao.dividePrices(factor, factor / 2)
+            dao.dividePrepayments(factor, factor / 2)
+        }
     }
 }
 

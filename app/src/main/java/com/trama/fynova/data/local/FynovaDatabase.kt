@@ -14,8 +14,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StatusChangeEntity::class,
         CategoryEntity::class,
         PaymentMethodEntity::class,
+        PrepaymentEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class FynovaDatabase : RoomDatabase() {
@@ -29,7 +30,7 @@ abstract class FynovaDatabase : RoomDatabase() {
         fun create(context: Context): FynovaDatabase =
             Room.databaseBuilder(context.applicationContext, FynovaDatabase::class.java, NAME)
                 .addCallback(SeedCallback)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
 
         /**
@@ -62,6 +63,22 @@ abstract class FynovaDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE subscriptions ADD COLUMN paidThroughEpochDay INTEGER")
             }
         }
+
+        /**
+         * Versión 5: pagos anticipados con fecha de pago, cobros cubiertos e importe. Las marcas antiguas (solo «pagado hasta») no se
+         * reconstruyen: no hay fecha ni importe guardados y no se inventan.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_4_5_SQL.forEach(db::execSQL)
+            }
+        }
+
+        /** Sentencias de la migración 4→5, idénticas a las del esquema exportado (una prueba lo comprueba). */
+        val MIGRATION_4_5_SQL = listOf(
+            "CREATE TABLE IF NOT EXISTS `prepayments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `subscriptionId` INTEGER NOT NULL, `paidOnEpochDay` INTEGER NOT NULL, `firstChargeEpochDay` INTEGER NOT NULL, `lastChargeEpochDay` INTEGER NOT NULL, `amountMinor` INTEGER NOT NULL, FOREIGN KEY(`subscriptionId`) REFERENCES `subscriptions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            "CREATE INDEX IF NOT EXISTS `index_prepayments_subscriptionId` ON `prepayments` (`subscriptionId`)",
+        )
 
         /**
          * Métodos de pago iniciales (no son datos de ejemplo). Las categorías ya no se siembran: el catálogo de 70

@@ -36,7 +36,14 @@ data class ChargeRow(
 )
 
 /** Un mes de la tira inferior, con su variación respecto al mes anterior ([isSelected] = el que muestra el calendario). */
-data class StripMonth(val month: YearMonth, val amountMinor: Long, val deltaMinor: Long, val isSelected: Boolean)
+data class StripMonth(
+    val month: YearMonth,
+    val amountMinor: Long,
+    val deltaMinor: Long,
+    val isSelected: Boolean,
+    /** Solo el mes actual: la parte del total que aún falta por pagar (se dibuja en morado sobre el azul de lo pagado). */
+    val pendingMinor: Long = 0,
+)
 
 data class CalendarUiState(
     val loaded: Boolean = false,
@@ -81,8 +88,12 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
         }
         // La tira de barras cubre 2 años a cada lado de hoy y se desliza por su cuenta: no depende del mes que se vea en el calendario.
         val strip = (-24L..24L).map { YearMonth.from(now).plusMonths(it) }.map { m ->
-            val amount = SpendingCalculator.cashInMonth(subs, m)
-            StripMonth(m, amount, amount - SpendingCalculator.cashInMonth(subs, m.minusMonths(1)), m == shownMonth)
+            // Dinero real de cada mes (cada pago anticipado, íntegro en el mes en que se hizo) más lo previsto; ver SpendingCalculator.monthFlow
+            val flow = SpendingCalculator.monthFlow(subs, m, now)
+            StripMonth(
+                m, flow.totalMinor, flow.totalMinor - SpendingCalculator.monthFlow(subs, m.minusMonths(1), now).totalMinor, m == shownMonth,
+                pendingMinor = if (m == YearMonth.from(now)) flow.pendingMinor else 0L,
+            )
         }
         val validSelected = selectedDate?.takeIf { YearMonth.from(it) == shownMonth }
 

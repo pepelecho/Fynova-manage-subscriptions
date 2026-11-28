@@ -28,6 +28,12 @@ abstract class SubscriptionDao {
     protected abstract suspend fun insertPrices(prices: List<PriceChangeEntity>)
 
     @Insert
+    protected abstract suspend fun insertPrepayments(prepayments: List<PrepaymentEntity>)
+
+    @Query("DELETE FROM prepayments WHERE subscriptionId = :id")
+    protected abstract suspend fun deletePrepayments(id: Long)
+
+    @Insert
     protected abstract suspend fun insertStatuses(statuses: List<StatusChangeEntity>)
 
     /** Reescala todos los importes al cambiar de divisa: multiplica por [factor] (10, 100…). */
@@ -37,6 +43,13 @@ abstract class SubscriptionDao {
     /** Divide por [divisor] redondeando al más cercano ([half] = divisor / 2); un importe positivo nunca llega a 0. */
     @Query("UPDATE price_changes SET priceMinor = MAX(1, (priceMinor + :half) / :divisor)")
     abstract suspend fun dividePrices(divisor: Long, half: Long)
+
+    /** Los importes de los pagos anticipados se reescalan igual que los precios al cambiar de divisa. */
+    @Query("UPDATE prepayments SET amountMinor = amountMinor * :factor")
+    abstract suspend fun multiplyPrepayments(factor: Long)
+
+    @Query("UPDATE prepayments SET amountMinor = MAX(1, (amountMinor + :half) / :divisor)")
+    abstract suspend fun dividePrepayments(divisor: Long, half: Long)
 
     @Query("DELETE FROM price_changes WHERE subscriptionId = :id")
     protected abstract suspend fun deletePrices(id: Long)
@@ -53,6 +66,7 @@ abstract class SubscriptionDao {
         entity: SubscriptionEntity,
         prices: List<PriceChangeEntity>,
         statuses: List<StatusChangeEntity>,
+        prepayments: List<PrepaymentEntity> = emptyList(),
     ): Long {
         val id = if (entity.id == 0L) {
             insert(entity)
@@ -60,10 +74,12 @@ abstract class SubscriptionDao {
             update(entity)
             deletePrices(entity.id)
             deleteStatuses(entity.id)
+            deletePrepayments(entity.id)
             entity.id
         }
         insertPrices(prices.map { it.copy(id = 0, subscriptionId = id) })
         insertStatuses(statuses.map { it.copy(id = 0, subscriptionId = id) })
+        insertPrepayments(prepayments.map { it.copy(id = 0, subscriptionId = id) })
         return id
     }
 

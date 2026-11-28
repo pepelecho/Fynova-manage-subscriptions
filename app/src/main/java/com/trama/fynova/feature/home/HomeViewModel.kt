@@ -74,9 +74,9 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         val monthly = paid + pending
 
         val months = ChartWindow.months(current, selectedRange, subs.minOfOrNull { YearMonth.from(it.startDate) })
-        val bars = months.map { MonthBar(it, SpendingCalculator.cashInMonth(subs, it), it == current, if (it == current) pending else 0L) }
+        val bars = months.map { MonthBar(it, SpendingCalculator.monthFlow(subs, it, today).totalMinor, it == current, if (it == current) pending else 0L) }
 
-        val breakdown = SpendingCalculator.categoryCash(subs, current)
+        val breakdown = SpendingCalculator.categoryFlow(subs, current, today)
         val raw = breakdown.map { entry ->
             val category = categories.firstOrNull { it.id == entry.categoryId }
             CategorySlice(
@@ -108,7 +108,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             monthlyMinor = monthly,
             paidMinor = paid,
             pendingMinor = pending,
-            annualMinor = SpendingCalculator.cashInTwelveMonths(subs, current),
+            annualMinor = SpendingCalculator.twelveMonthsFlow(subs, current, today),
             activeCount = subs.count { it.statusOn(today) == SubscriptionStatus.ACTIVE },
             pausedCount = subs.count { it.statusOn(today) == SubscriptionStatus.PAUSED },
             range = selectedRange,

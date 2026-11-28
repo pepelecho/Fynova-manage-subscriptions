@@ -110,7 +110,11 @@ class BackupManager(
         val fromDigits = file.settings.currencyCode.let { if (CurrencyCatalog.isSupported(it)) CurrencyCatalog.digits(it) else null }
         val toDigits = settings.settings.first().currencyCode.let { if (CurrencyCatalog.isSupported(it)) CurrencyCatalog.digits(it) else null }
         fun scaled(s: Subscription) = if (fromDigits == null || toDigits == null || fromDigits == toDigits) s else
-            s.copy(priceHistory = s.priceHistory.map { it.copy(priceMinor = MoneyScale.rescale(it.priceMinor, fromDigits, toDigits)) })
+            s.copy(
+                priceHistory = s.priceHistory.map { it.copy(priceMinor = MoneyScale.rescale(it.priceMinor, fromDigits, toDigits)) },
+                // Los pagos anticipados guardan su importe: se reescala igual que los precios
+                prepayments = s.prepayments.map { it.copy(amountMinor = MoneyScale.rescale(it.amountMinor, fromDigits, toDigits)) },
+            )
 
         plan.toAdd.forEach { item ->
             val s = scaled(item.subscription)

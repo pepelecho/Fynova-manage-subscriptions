@@ -79,9 +79,24 @@ data class StatusChangeEntity(
     val status: String,
 )
 
+@Entity(
+    tableName = "prepayments",
+    foreignKeys = [ForeignKey(SubscriptionEntity::class, ["id"], ["subscriptionId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("subscriptionId")],
+)
+data class PrepaymentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val subscriptionId: Long,
+    val paidOnEpochDay: Long,
+    val firstChargeEpochDay: Long,
+    val lastChargeEpochDay: Long,
+    val amountMinor: Long,
+)
+
 /** Suscripción con su historial, leída en una sola consulta. */
 data class SubscriptionWithHistory(
     @Embedded val subscription: SubscriptionEntity,
     @Relation(parentColumn = "id", entityColumn = "subscriptionId") val prices: List<PriceChangeEntity>,
     @Relation(parentColumn = "id", entityColumn = "subscriptionId") val statuses: List<StatusChangeEntity>,
+    @Relation(parentColumn = "id", entityColumn = "subscriptionId") val prepayments: List<PrepaymentEntity>,
 )
