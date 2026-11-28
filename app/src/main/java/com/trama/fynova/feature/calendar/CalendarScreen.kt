@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -478,22 +479,28 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                             maxLines = 1,
                             softWrap = false,
                         )
-                        // Mes seleccionado: azul intenso en el mes actual y un azul más claro al navegar por otros meses
+                        // El mes actual va SIEMPRE en azul oscuro. Al navegar, el mes seleccionado se marca con un azul más claro (el mismo
+                        // azul aclarado, con letras blancas para que se lean); el resto, como siempre.
                         val isCurrentMonth = item.month == YearMonth.now()
-                        val selectedColor = if (isCurrentMonth) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                        val barColor = when {
+                            isCurrentMonth -> MaterialTheme.colorScheme.primary
+                            item.isSelected -> lerp(MaterialTheme.colorScheme.primary, Color.White, 0.25f)
+                            else -> FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)
+                        }
+                        val whiteText = isCurrentMonth || item.isSelected
                         Box(
                             Modifier
                                 .fillMaxWidth()
                                 .height(BarMinHeight + (BarMaxHeight - BarMinHeight) * (item.amountMinor.toFloat() / maxAmount).coerceIn(0f, 1f))
                         .clip(RoundedCornerShape(14.dp))
-                        .background(if (item.isSelected) selectedColor else FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)),
+                        .background(barColor),
                             contentAlignment = Alignment.BottomCenter,
                         ) {
                     Text(
                         stripAmount(item.amountMinor, state.currencyCode),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (item.isSelected && isCurrentMonth) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (whiteText) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         modifier = Modifier.padding(bottom = 14.dp),
                             )
@@ -519,18 +526,6 @@ private val BarMaxHeight = 132.dp
 
 /** Alto fijo del área de una barra: barra más alta + hueco + línea de variación. */
 private val BarAreaHeight = BarMaxHeight + 6.dp + 16.dp
-
-private fun deltaText(delta: Long, currencyCode: String): String = when {
-    delta > 0 -> "+" + MoneyFormatter.format(delta, currencyCode)
-    delta < 0 -> "−" + MoneyFormatter.format(-delta, currencyCode)
-    else -> ""
-}
-
-/** Importe corto para que quepa en la columna: sin decimales a partir de 100. */
-private fun stripAmount(minor: Long, currencyCode: String): String {
-    val unit = MoneyFormatter.minorUnit(currencyCode)
-    return if (minor >= 100 * unit) MoneyFormatter.formatWhole(minor, currencyCode) else MoneyFormatter.format(minor, currencyCode)
-}
 
 // --- Próximos cobros y vista de lista ---------------------------------------------------------
 

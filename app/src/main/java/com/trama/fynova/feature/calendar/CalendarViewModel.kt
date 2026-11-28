@@ -46,8 +46,12 @@ data class ChargeRow(
  */
 internal fun buildMonthRows(subs: List<com.trama.fynova.domain.model.Subscription>, month: YearMonth): List<ChargeRow> {
     val byId = subs.associateBy { it.id }
+    // En el mes en que se hizo un pago anticipado solo sale el propio pago («Pago anticipado · N cobros»); los cobros que cubre
+    // y caen en ese mismo mes no se listan aparte. En los meses siguientes sí se ven (atenuados, como «Pagado»), sin sumar.
+    fun coveredByPaymentMadeThisMonth(sub: com.trama.fynova.domain.model.Subscription, date: LocalDate) =
+        sub.prepayments.any { date >= it.firstCharge && date <= it.lastCharge && YearMonth.from(it.paidOn) == month }
     val scheduled = ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).mapNotNull { charge ->
-        byId[charge.subscriptionId]?.let {
+        byId[charge.subscriptionId]?.takeUnless { coveredByPaymentMadeThisMonth(it, charge.date) }?.let {
             ChargeRow(
                 charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor,
                 prepaid = it.isPrepaid(charge.date), countsInTotal = !it.isCoveredByPrepayment(charge.date),

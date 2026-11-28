@@ -30,16 +30,22 @@ class MonthRowsTest {
 
     private fun counted(month: YearMonth) = buildMonthRows(listOf(netflix), month).filter { it.countsInTotal }.sumOf { it.amountMinor }
 
-    @Test fun thePaymentAppearsOnTheDayItWasMadeAndTheCoveredChargeIsShownButDoesNotCount() {
+    @Test fun inThePaymentMonthOnlyThePaymentAppearsNotAlsoTheChargesItCovers() {
         val november = buildMonthRows(listOf(netflix), ym(2026, 11))
-        val onPaymentDay = november.single { it.date == today }
-        assertTrue(onPaymentDay.isPrepayment)
-        assertEquals(4497L, onPaymentDay.amountMinor)
-        assertEquals(3, onPaymentDay.coveredCharges)
-        val covered = november.single { it.date == d(2026, 11, 30) }
-        assertEquals(false, covered.countsInTotal)
-        assertEquals(true, covered.prepaid)
+        // Un solo apunte: el pago, el día en que se hizo, con cuántos cobros cubre
+        val row = november.single()
+        assertTrue(row.isPrepayment)
+        assertEquals(today, row.date)
+        assertEquals(4497L, row.amountMinor)
+        assertEquals(3, row.coveredCharges)
         assertEquals(4497L, counted(ym(2026, 11)))
+    }
+
+    @Test fun laterMonthsStillShowTheCoveredChargeDimmedAndMarkedAsPaid() {
+        val december = buildMonthRows(listOf(netflix), ym(2026, 12)).single()
+        assertEquals(false, december.countsInTotal)
+        assertEquals(true, december.prepaid)
+        assertEquals(false, december.isPrepayment)
     }
 
     @Test fun coveredMonthsShowTheirChargeButAddNothing() {
