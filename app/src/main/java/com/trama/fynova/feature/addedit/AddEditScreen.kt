@@ -169,7 +169,7 @@ fun AddEditScreen(
     onDismissPriceScope: () -> Unit = {},
 ) {
     val form = state.form
-    if (form.askPriceScope) PriceScopeDialog(onPriceScope, onDismissPriceScope)
+    form.priceScopeInfo?.takeIf { form.askPriceScope }?.let { PriceScopeDialog(it, state.currencyCode, onPriceScope, onDismissPriceScope) }
     val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onLogoPicked) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showEndDatePicker by remember { mutableStateOf(false) }

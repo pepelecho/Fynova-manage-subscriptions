@@ -66,6 +66,7 @@ import com.trama.fynova.core.designsystem.components.UpcomingChargeRow
 import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.designsystem.categoryNameRes
 import com.trama.fynova.core.designsystem.label
+import com.trama.fynova.core.designsystem.components.FitText
 import com.trama.fynova.core.util.MoneyFormatter
 import com.trama.fynova.domain.calc.ChartRange
 import com.trama.fynova.notifications.NOTIFICATION_PERMISSION
@@ -155,7 +156,7 @@ private fun SummaryCard(state: HomeUiState) {
     FynovaCard {
         TwoColumn(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), secondWeight = 0.9f, first = { m -> Column(m, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.home_month_spend), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
-                Text(MoneyFormatter.format(state.monthlyMinor, state.currencyCode), style = MaterialTheme.typography.displaySmall, modifier = Modifier.testTag("monthly_total"))
+                FitText(MoneyFormatter.format(state.monthlyMinor, state.currencyCode), MaterialTheme.typography.displaySmall, Modifier.testTag("monthly_total"))
                 // Lo ya cobrado (verde) y lo que falta por cobrar este mes (ámbar)
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -172,7 +173,7 @@ private fun SummaryCard(state: HomeUiState) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(FynovaIcons.Calendar, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Column {
-                        Text(MoneyFormatter.format(state.annualMinor, state.currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        FitText(MoneyFormatter.format(state.annualMinor, state.currencyCode), MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Text(stringResource(R.string.home_annual_estimated), style = MaterialTheme.typography.labelMedium, color = FynovaTheme.colors.textSecondary)
                     }
                 }

@@ -140,12 +140,19 @@
 </plurals>
 <string name="price_scope_title">À quels paiements appliquer le nouveau prix ?</string>
 <string name="price_scope_body">Cet abonnement a déjà des paiements passés.</string>
-<string name="price_scope_upcoming">Paiements à venir</string>
-<string name="price_scope_upcoming_hint">À partir d’aujourd’hui ; les paiements passés gardent leur prix</string>
-<string name="price_scope_past">Paiements passés uniquement</string>
-<string name="price_scope_past_hint">Les paiements à venir gardent l’ancien prix</string>
-<string name="price_scope_all">Tous les paiements</string>
-<string name="price_scope_all_hint">Passés et à venir</string>
+<string name="price_scope_upcoming">Seulement à partir de maintenant</string>
+<string name="price_scope_upcoming_hint">Ce qui a déjà été prélevé ou payé reste à %1$s.</string>
+<string name="price_scope_with_prepaid">À partir de maintenant et les mois déjà payés</string>
+<plurals name="price_scope_with_prepaid_months">
+    <item quantity="one">%1$d mois marqué comme payé passe de %2$s à %3$s. L’historique antérieur ne change pas.</item>
+    <item quantity="other">Les %1$d mois marqués comme payés passent de %2$s à %3$s. L’historique antérieur ne change pas.</item>
+</plurals>
+<plurals name="price_scope_with_prepaid_charges">
+    <item quantity="one">%1$d prélèvement marqué comme payé passe de %2$s à %3$s. L’historique antérieur ne change pas.</item>
+    <item quantity="other">Les %1$d prélèvements marqués comme payés passent de %2$s à %3$s. L’historique antérieur ne change pas.</item>
+</plurals>
+<string name="price_scope_all">Tous les paiements, y compris les précédents</string>
+<string name="price_scope_all_hint">Tout passe à %1$s, comme si cela avait toujours coûté ce prix.</string>
 <string name="home_month_spend">Dépenses mensuelles totales</string>
     <string name="home_paid_amount">Payé : %1$s</string>
     <string name="home_pending_amount">En attente : %1$s</string>

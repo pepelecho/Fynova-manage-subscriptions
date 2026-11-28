@@ -1,5 +1,6 @@
 package com.trama.fynova.domain.usecase
 
+import com.trama.fynova.domain.calc.ChargeScheduler
 import com.trama.fynova.domain.model.BillingPeriod
 import com.trama.fynova.domain.model.Prepayment
 import com.trama.fynova.domain.model.PricePoint
@@ -25,7 +26,7 @@ data class SubscriptionDraft(
 
 /** Reglas de alta y edición de suscripciones (historial de precios incluido). */
 /** A qué cobros afecta un cambio de precio al editar. */
-enum class PriceScope { UPCOMING, PAST, ALL }
+enum class PriceScope { UPCOMING, WITH_PREPAID, ALL }
 
 object SubscriptionBuilder {
 
@@ -76,8 +77,41 @@ object SubscriptionBuilder {
     }
 
     /**
+     * Precio con el que se compara un cambio al editar: el del próximo cobro que no está pagado por adelantado. Lo ya pagado
+     * conserva su precio, así que mientras dure la cobertura el precio de referencia es el de justo después.
+     */
+    fun referencePrice(existing: Subscription, today: LocalDate): Long {
+        val coverageEnd = CoverageEditor.coverage(existing, today)?.last
+        return existing.priceOn(coverageEnd?.plusDays(1) ?: today)
+    }
+
+    /** Qué pasaría con los cobros ya marcados como pagados si se elige «Desde ahora y los meses ya pagados». */
+    data class PrepaidImpact(val charges: Int, val oldMinor: Long, val newMinor: Long)
+
+    fun prepaidImpact(existing: Subscription, draft: SubscriptionDraft, today: LocalDate): PrepaidImpact? {
+        val coverage = CoverageEditor.coverage(existing, today) ?: return null
+        val after = update(existing, draft, today, PriceScope.WITH_PREPAID)
+        val from = maxOf(coverage.first, today)
+        if (from > coverage.last) return null
+        val before = ChargeScheduler.chargesBetween(existing, from, coverage.last)
+        val now = ChargeScheduler.chargesBetween(after, from, coverage.last)
+        return PrepaidImpact(before.size, before.sumOf { it.amountMinor }, now.sumOf { it.amountMinor })
+    }
+
+    /** Recalcula el importe de los pagos anticipados tras un cambio de precio, solo para los cobros desde [from] (null = todos). */
+    private fun repricePrepayments(old: Subscription, new: Subscription, from: LocalDate?): List<Prepayment> = old.prepayments.map { p ->
+        val lo = if (from == null) p.firstCharge else maxOf(p.firstCharge, from)
+        if (lo > p.lastCharge) p else {
+            val delta = ChargeScheduler.chargesBetween(new, lo, p.lastCharge).sumOf { it.amountMinor } -
+                ChargeScheduler.chargesBetween(old, lo, p.lastCharge).sumOf { it.amountMinor }
+            p.copy(amountMinor = (p.amountMinor + delta).coerceAtLeast(0))
+        }
+    }
+
+    /**
      * Aplica la edición conservando el historial:
-     *  - un precio distinto rige desde hoy (o desde el inicio, si la suscripción empieza en el futuro);
+     *  - un precio distinto rige desde hoy (o desde el inicio, si la suscripción empieza en el futuro); lo ya pagado por
+     *    adelantado conserva su precio salvo que se elija [PriceScope.WITH_PREPAID] o [PriceScope.ALL];
      *  - si cambia la fecha de inicio, el primer precio se mueve con ella;
      *  - el historial de estados no se toca aquí.
      */
@@ -85,21 +119,27 @@ object SubscriptionBuilder {
         var prices = existing.priceHistory.map {
             if (it.effectiveFrom == existing.startDate) it.copy(effectiveFrom = draft.startDate) else it
         }
-        // Precio vigente hoy; si la suscripción aún no ha empezado, el inicial.
-        val currentPrice = if (today >= draft.startDate) existing.priceOn(today) else prices.minBy { it.effectiveFrom }.priceMinor
-        if (draft.priceMinor != currentPrice) {
-            val effective = maxOf(today, draft.startDate)
+        // Precio vigente para el próximo cobro no pagado; si la suscripción aún no ha empezado, el inicial.
+        val currentPrice = if (today >= draft.startDate) referencePrice(existing, today) else prices.minBy { it.effectiveFrom }.priceMinor
+        val priceChanged = draft.priceMinor != currentPrice
+        val effective = maxOf(today, draft.startDate)
+        if (priceChanged) {
+            val coverageEnd = CoverageEditor.coverage(existing, today)?.last
             prices = when {
                 // Sin cobros pasados no hay nada que distinguir: rige desde el principio
                 draft.startDate >= today -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
-                scope == PriceScope.UPCOMING -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
+                // Lo ya cobrado y lo pagado por adelantado se quedan como estaban: el precio nuevo rige tras la cobertura
+                scope == PriceScope.UPCOMING -> {
+                    val from = maxOf(effective, coverageEnd?.plusDays(1) ?: effective)
+                    prices.filterNot { it.effectiveFrom >= from } + PricePoint(from, draft.priceMinor)
+                }
+                // Rige desde hoy, también para los cobros ya pagados por adelantado (su importe se recalcula)
+                scope == PriceScope.WITH_PREPAID -> prices.filterNot { it.effectiveFrom >= effective } + PricePoint(effective, draft.priceMinor)
                 // Todos los cobros (pasados y futuros) al precio nuevo; se descarta el historial de precios
-                scope == PriceScope.ALL -> listOf(PricePoint(draft.startDate, draft.priceMinor))
-                // Solo los cobros ya pasados cambian; los próximos siguen al precio que tenía
-                else -> listOf(PricePoint(draft.startDate, draft.priceMinor), PricePoint(today, currentPrice))
+                else -> listOf(PricePoint(draft.startDate, draft.priceMinor))
             }
         }
-        return existing.copy(
+        val updated = existing.copy(
             name = draft.name.trim(),
             categoryId = draft.categoryId,
             startDate = draft.startDate,
@@ -112,5 +152,11 @@ object SubscriptionBuilder {
             reminderEnabled = draft.reminderEnabled,
             endDate = draft.endDate,
         )
+        if (!priceChanged || draft.startDate >= today) return updated
+        return when (scope) {
+            PriceScope.UPCOMING -> updated
+            PriceScope.WITH_PREPAID -> updated.copy(prepayments = repricePrepayments(existing, updated, from = today))
+            PriceScope.ALL -> updated.copy(prepayments = repricePrepayments(existing, updated, from = null))
+        }
     }
 }

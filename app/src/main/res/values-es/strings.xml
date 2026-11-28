@@ -141,12 +141,19 @@
 </plurals>
 <string name="price_scope_title">¿A qué pagos se aplica el nuevo precio?</string>
 <string name="price_scope_body">Esta suscripción ya tiene pagos pasados.</string>
-<string name="price_scope_upcoming">Pagos siguientes</string>
-<string name="price_scope_upcoming_hint">Desde hoy; los pagos pasados conservan su precio</string>
-<string name="price_scope_past">Solo pagos pasados</string>
-<string name="price_scope_past_hint">Los pagos siguientes mantienen el precio anterior</string>
-<string name="price_scope_all">Todos los pagos</string>
-<string name="price_scope_all_hint">Pasados y siguientes</string>
+<string name="price_scope_upcoming">Solo desde ahora</string>
+<string name="price_scope_upcoming_hint">Lo que ya cobraron o pagaste se queda a %1$s.</string>
+<string name="price_scope_with_prepaid">Desde ahora y los meses ya pagados</string>
+<plurals name="price_scope_with_prepaid_months">
+    <item quantity="one">%1$d mes marcado como pagado pasa de %2$s a %3$s. El historial anterior no cambia.</item>
+    <item quantity="other">Los %1$d meses marcados como pagados pasan de %2$s a %3$s. El historial anterior no cambia.</item>
+</plurals>
+<plurals name="price_scope_with_prepaid_charges">
+    <item quantity="one">%1$d cobro marcado como pagado pasa de %2$s a %3$s. El historial anterior no cambia.</item>
+    <item quantity="other">Los %1$d cobros marcados como pagados pasan de %2$s a %3$s. El historial anterior no cambia.</item>
+</plurals>
+<string name="price_scope_all">Todos los pagos, también los anteriores</string>
+<string name="price_scope_all_hint">Todo pasa a %1$s, como si siempre hubiera costado eso.</string>
 <string name="home_month_spend">Gasto mensual total</string>
     <string name="home_paid_amount">Pagado: %1$s</string>
     <string name="home_pending_amount">Pendiente: %1$s</string>

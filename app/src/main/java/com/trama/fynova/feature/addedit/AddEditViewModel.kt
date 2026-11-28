@@ -27,6 +27,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Lo que el usuario ha escrito en el formulario. */
+/** Lo que el diálogo de alcance del precio necesita mostrar. */
+data class PriceScopeInfo(val oldMinor: Long, val newMinor: Long, val impact: SubscriptionBuilder.PrepaidImpact?, val monthly: Boolean)
+
 data class FormState(
     val loaded: Boolean = false,
     val name: String = "",
@@ -48,6 +51,8 @@ data class FormState(
     val savedId: Long? = null,
     /** Se está preguntando a qué cobros afecta el nuevo precio. */
     val askPriceScope: Boolean = false,
+    /** Datos del diálogo de alcance del precio (precio anterior, nuevo y efecto sobre lo ya pagado por adelantado). */
+    val priceScopeInfo: PriceScopeInfo? = null,
 )
 
 data class AddEditUiState(
@@ -126,7 +131,7 @@ class AddEditViewModel(
                     name = existing.name,
                     provider = existing.provider.orEmpty(),
                     logoPath = existing.logoUri,
-                    priceText = MoneyParser.toInputText(existing.priceOn(LocalDate.now(container.clock)), settings.currencyCode),
+                    priceText = MoneyParser.toInputText(SubscriptionBuilder.referencePrice(existing, LocalDate.now(container.clock)), settings.currencyCode),
                     period = existing.period,
                     startDate = existing.startDate,
                     paymentMethodId = existing.paymentMethodId,
@@ -194,7 +199,7 @@ class AddEditViewModel(
         }
     }
 
-    fun onDismissPriceScope() = form.update { it.copy(askPriceScope = false) }
+    fun onDismissPriceScope() = form.update { it.copy(askPriceScope = false, priceScopeInfo = null) }
 
     /** [scope] es la elección del usuario cuando se cambia el precio de una suscripción que ya tiene cobros pasados. */
     fun onSave(scope: PriceScope? = null) {
@@ -208,27 +213,32 @@ class AddEditViewModel(
         }
         val todayNow = LocalDate.now(container.clock)
         val before = original
-        if (scope == null && before != null && f.startDate < todayNow && price != before.priceOn(todayNow)) {
-            form.update { it.copy(askPriceScope = true) }
+        val draft = SubscriptionDraft(
+            name = f.name,
+            provider = f.provider,
+            logoUri = f.logoPath,
+            priceMinor = price,
+            period = f.period,
+            startDate = f.startDate,
+            paymentMethodId = f.paymentMethodId,
+            categoryId = f.categoryId,
+            notes = f.notes,
+            reminderEnabled = f.reminderEnabled,
+            endDate = f.endDate,
+        )
+        if (scope == null && before != null && f.startDate < todayNow && price != SubscriptionBuilder.referencePrice(before, todayNow)) {
+            val info = PriceScopeInfo(
+                oldMinor = SubscriptionBuilder.referencePrice(before, todayNow),
+                newMinor = price,
+                impact = SubscriptionBuilder.prepaidImpact(before, draft, todayNow),
+                monthly = f.period == BillingPeriod.MONTHLY,
+            )
+            form.update { it.copy(askPriceScope = true, priceScopeInfo = info) }
             return
         }
-        form.update { it.copy(saving = true, askPriceScope = false) }
+        form.update { it.copy(saving = true, askPriceScope = false, priceScopeInfo = null) }
         viewModelScope.launch {
-            val settings = container.settings.settings.first()
             val today = todayNow
-            val draft = SubscriptionDraft(
-                name = f.name,
-                provider = f.provider,
-                logoUri = f.logoPath,
-                priceMinor = price,
-                period = f.period,
-                startDate = f.startDate,
-                paymentMethodId = f.paymentMethodId,
-                categoryId = f.categoryId,
-                notes = f.notes,
-                reminderEnabled = f.reminderEnabled,
-                endDate = f.endDate,
-            )
             val subscription = original?.let { SubscriptionBuilder.update(it, draft, today, scope ?: PriceScope.UPCOMING) } ?: SubscriptionBuilder.create(draft)
             val savedId = container.subscriptions.save(subscription)
             if (originalLogoPath != null && originalLogoPath != f.logoPath) container.logos.delete(originalLogoPath)

@@ -154,12 +154,19 @@
 </plurals>
 <string name="price_scope_title">Which charges get the new price?</string>
 <string name="price_scope_body">This subscription already has past charges.</string>
-<string name="price_scope_upcoming">Upcoming charges</string>
-<string name="price_scope_upcoming_hint">From today on; past charges keep their price</string>
-<string name="price_scope_past">Past charges only</string>
-<string name="price_scope_past_hint">Upcoming charges keep the old price</string>
-<string name="price_scope_all">All charges</string>
-<string name="price_scope_all_hint">Past and upcoming charges</string>
+<string name="price_scope_upcoming">Only from now on</string>
+<string name="price_scope_upcoming_hint">What was already charged or paid stays at %1$s.</string>
+<string name="price_scope_with_prepaid">From now on and the months already paid</string>
+<plurals name="price_scope_with_prepaid_months">
+    <item quantity="one">%1$d month marked as paid goes from %2$s to %3$s. Earlier history doesn\'t change.</item>
+    <item quantity="other">The %1$d months marked as paid go from %2$s to %3$s. Earlier history doesn\'t change.</item>
+</plurals>
+<plurals name="price_scope_with_prepaid_charges">
+    <item quantity="one">%1$d charge marked as paid goes from %2$s to %3$s. Earlier history doesn\'t change.</item>
+    <item quantity="other">The %1$d charges marked as paid go from %2$s to %3$s. Earlier history doesn\'t change.</item>
+</plurals>
+<string name="price_scope_all">All charges, including earlier ones</string>
+<string name="price_scope_all_hint">Everything becomes %1$s, as if it had always cost that.</string>
 <string name="home_month_spend">Total monthly spending</string>
     <string name="home_paid_amount">Paid: %1$s</string>
     <string name="home_pending_amount">Pending: %1$s</string>

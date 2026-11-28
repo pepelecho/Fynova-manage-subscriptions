@@ -77,10 +77,16 @@ fun SpendingBarChart(
 
     BoxWithConstraints(modifier.fillMaxWidth().semantics { contentDescription = summary }) {
         val plotAvailable = maxWidth - AxisWidth
-        val plotWidth = maxOf(plotAvailable, MinBarSlot * bars.size)
+        val density = LocalDensity.current
+        // Cada barra es tan ancha como su etiqueta de importe más larga (p. ej. 12.000,58 €), para que las etiquetas no se pisen;
+        // si no caben en pantalla, el gráfico se desplaza.
+        val slotWidth = remember(bars, currencyCode, density) {
+            val widest = bars.maxOfOrNull { measurer.measure(MoneyFormatter.format(it.amountMinor, currencyCode), labelStyle.copy(fontSize = 11.sp)).size.width } ?: 0
+            maxOf(MinBarSlot, with(density) { widest.toDp() } + 8.dp)
+        }
+        val plotWidth = maxOf(plotAvailable, slotWidth * bars.size)
         val scroll = rememberScrollState()
         // Con scroll, deja visible el mes actual (o el seleccionado) al abrir.
-        val density = LocalDensity.current
         LaunchedEffect(bars.size, plotWidth) {
             if (plotWidth > plotAvailable && bars.isNotEmpty()) {
                 snapshotFlow { scroll.maxValue }.filter { it > 0 }.first() // espera a que haya medida
