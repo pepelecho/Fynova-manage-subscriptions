@@ -154,6 +154,9 @@
 </plurals>
 <string name="price_scope_all">Todos los pagos, también los anteriores</string>
 <string name="price_scope_all_hint">Todo pasa a %1$s, como si siempre hubiera costado eso.</string>
+<string name="drop_paid_title">¿Quitar los meses marcados como pagados?</string>
+<string name="drop_paid_body">Al cambiar la fecha de inicio o la periodicidad, los cobros se mueven y ya no coinciden con lo que marcaste como pagado. Se quitará esa marca y cada cobro volverá a contarse en su fecha.</string>
+<string name="drop_paid_confirm">Quitar y guardar</string>
 <string name="home_month_spend">Gasto mensual total</string>
     <string name="home_paid_amount">Pagado: %1$s</string>
     <string name="home_pending_amount">Pendiente: %1$s</string>

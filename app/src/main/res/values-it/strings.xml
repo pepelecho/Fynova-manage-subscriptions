@@ -153,6 +153,9 @@
 </plurals>
 <string name="price_scope_all">Tutti i pagamenti, anche quelli precedenti</string>
 <string name="price_scope_all_hint">Tutto passa a %1$s, come se fosse sempre costato così.</string>
+<string name="drop_paid_title">Rimuovere i mesi segnati come pagati?</string>
+<string name="drop_paid_body">Cambiando la data di inizio o la periodicità, gli addebiti si spostano e non coincidono più con ciò che avevi segnato come pagato. Quel segno verrà rimosso e ogni addebito tornerà a contare nella sua data.</string>
+<string name="drop_paid_confirm">Rimuovi e salva</string>
 <string name="home_month_spend">Spesa mensile totale</string>
     <string name="home_paid_amount">Pagato: %1$s</string>
     <string name="home_pending_amount">In sospeso: %1$s</string>

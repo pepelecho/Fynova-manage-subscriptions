@@ -43,6 +43,18 @@ class CoverageEditorTest {
         assertNull(CoverageEditor.coverage(netflix(), nov10))
     }
 
+    @Test fun onceSomeCoveredChargesHavePassedTheMonthsCountOnlyWhatIsLeft() {
+        val sub = CoverageEditor.setCoverage(netflix(), nov10, 3) // 30/11, 30/12 y 30/1
+        val coverage = CoverageEditor.coverage(sub, dec5)!!
+        assertEquals(Coverage(d(2026, 12, 30), d(2027, 1, 30)), coverage)
+        assertEquals(2, CoverageEditor.monthsFor(sub, coverage))
+        // Dejarlo en 1 mes quita solo el último cobro cubierto; el del 30/11 ya pasó y se queda como estaba
+        val shortened = CoverageEditor.setCoverage(sub, dec5, 1)
+        assertEquals(d(2026, 12, 30), shortened.paidThrough)
+        assertEquals(2000L, shortened.prepayments.single().amountMinor)
+        assertEquals(1, CoverageEditor.preview(sub, dec5, 1).charges)
+    }
+
     @Test fun extendingTheSameDayMergesIntoOnePayment() {
         val sub = CoverageEditor.setCoverage(CoverageEditor.setCoverage(netflix(), nov10, 2), nov10, 4)
         val payment = sub.prepayments.single()
@@ -54,7 +66,7 @@ class CoverageEditorTest {
 
     @Test fun extendingOnALaterDayAddsOnlyTheDifferenceAndItCountsInThatMonth() {
         val first = CoverageEditor.setCoverage(netflix(), nov10, 2)
-        val extended = CoverageEditor.setCoverage(first, dec5, 4)
+        val extended = CoverageEditor.setCoverage(first, dec5, 3) // los meses se cuentan desde el primer cobro que queda por cubrir (30/12)
         assertEquals(2, extended.prepayments.size)
         val extra = extended.prepayments.single { it.paidOn == dec5 }
         assertEquals(d(2027, 1, 30), extra.firstCharge)
@@ -69,8 +81,8 @@ class CoverageEditorTest {
     }
 
     @Test fun shorteningRemovesWhatWasAddedLastAndLeavesTheEarlierPaymentUntouched() {
-        val extended = CoverageEditor.setCoverage(CoverageEditor.setCoverage(netflix(), nov10, 2), dec5, 4)
-        val shortened = CoverageEditor.setCoverage(extended, dec5, 2)
+        val extended = CoverageEditor.setCoverage(CoverageEditor.setCoverage(netflix(), nov10, 2), dec5, 3)
+        val shortened = CoverageEditor.setCoverage(extended, dec5, 1)
         assertEquals(listOf(Prepayment(nov10, d(2026, 11, 30), d(2026, 12, 30), 2000)), shortened.prepayments)
         assertEquals(d(2026, 12, 30), shortened.paidThrough)
         assertEquals(0L, money(shortened, ym(2026, 12), dec5))   // los 20 € de la ampliación desaparecen de diciembre
@@ -112,11 +124,12 @@ class CoverageEditorTest {
 
     @Test fun previewShowsWhatWillBePaidOrRemoved() {
         val sub = CoverageEditor.setCoverage(netflix(), nov10, 2)
-        assertEquals(2000L, CoverageEditor.preview(sub, dec5, 4).changeMinor)
-        assertEquals(4, CoverageEditor.preview(sub, dec5, 4).charges)
-        assertEquals(d(2027, 2, 28), CoverageEditor.preview(sub, dec5, 4).last)
-        assertEquals(-1000L, CoverageEditor.preview(sub, dec5, 1).changeMinor)
-        assertEquals(0L, CoverageEditor.preview(sub, dec5, 2).changeMinor)
+        // El 5/12 solo queda por cubrir el cobro del 30/12: los meses se cuentan desde ahí
+        assertEquals(2000L, CoverageEditor.preview(sub, dec5, 3).changeMinor)
+        assertEquals(3, CoverageEditor.preview(sub, dec5, 3).charges)
+        assertEquals(d(2027, 2, 28), CoverageEditor.preview(sub, dec5, 3).last)
+        assertEquals(1000L, CoverageEditor.preview(sub, dec5, 2).changeMinor)
+        assertEquals(0L, CoverageEditor.preview(sub, dec5, 1).changeMinor)
         val none = CoverageEditor.preview(sub, dec5, 0)
         assertEquals(true, none.removesAll)
         assertEquals(0, none.charges)

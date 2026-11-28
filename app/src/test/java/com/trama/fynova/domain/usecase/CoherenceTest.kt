@@ -25,6 +25,13 @@ import kotlin.random.Random
  *  - el dinero se conserva: sumando todos los meses sale lo mismo que los cobros reales.
  */
 class CoherenceTest {
+    private companion object {
+        val ALL_PERIODS = listOf(
+            BillingPeriod.WEEKLY, BillingPeriod.MONTHLY, BillingPeriod.QUARTERLY, BillingPeriod.SEMIANNUAL, BillingPeriod.YEARLY,
+            BillingPeriod(PeriodUnit.DAY, 10), BillingPeriod(PeriodUnit.MONTH, 2),
+        )
+    }
+
     private val periods = listOf(
         BillingPeriod.WEEKLY, BillingPeriod.MONTHLY, BillingPeriod.QUARTERLY, BillingPeriod.SEMIANNUAL, BillingPeriod.YEARLY,
         BillingPeriod(PeriodUnit.DAY, 10), BillingPeriod(PeriodUnit.MONTH, 2),
@@ -42,11 +49,7 @@ class CoherenceTest {
         val pauses = withPauses
 
         init {
-            val all = listOf(
-                BillingPeriod.WEEKLY, BillingPeriod.MONTHLY, BillingPeriod.QUARTERLY, BillingPeriod.SEMIANNUAL, BillingPeriod.YEARLY,
-                BillingPeriod(PeriodUnit.DAY, 10), BillingPeriod(PeriodUnit.MONTH, 2),
-            )
-            period = all[rnd.nextInt(all.size)]
+            period = ALL_PERIODS[rnd.nextInt(ALL_PERIODS.size)]
             val start = LocalDate.of(2025, 1, 1).plusDays(rnd.nextLong(0, 540))
             today = start.plusDays(rnd.nextLong(0, 200))
             sub = Subscription(1, "S$seed", null, start, period, listOf(PricePoint(start, rnd.nextLong(300, 3000))))
@@ -54,7 +57,7 @@ class CoherenceTest {
         }
 
         fun step() {
-            when (rnd.nextInt(if (pauses) 6 else 5)) {
+            when (rnd.nextInt(if (pauses) 7 else 6)) {
                 0 -> { val days = rnd.nextLong(1, 45); today = today.plusDays(days); log.append("avanzar $days -> $today\n") }
                 1, 2 -> { val m = rnd.nextInt(0, 8); log.append("cobertura $m en $today\n"); sub = CoverageEditor.setCoverage(sub, today, m) }
                 3 -> {
@@ -67,6 +70,15 @@ class CoherenceTest {
                     ), today, scope)
                 }
                 4 -> { log.append("quitar marca en $today\n"); sub = SubscriptionBuilder.withoutPrepayments(sub, today) }
+                5 -> {
+                    // Editar fecha de inicio y/o periodicidad (mueve todos los cobros)
+                    val newStart = sub.startDate.plusDays(rnd.nextLong(-20, 20)).let { if (it >= today) today.minusDays(1) else it }
+                    val newPeriod = if (rnd.nextBoolean()) sub.period else ALL_PERIODS[rnd.nextInt(ALL_PERIODS.size)]
+                    log.append("inicio $newStart periodo $newPeriod en $today\n")
+                    sub = SubscriptionBuilder.update(sub, SubscriptionDraft(
+                        sub.name, sub.provider, sub.logoUri, SubscriptionBuilder.referencePrice(sub, today), newPeriod, newStart, sub.paymentMethodId, sub.categoryId, sub.notes, sub.reminderEnabled, sub.endDate,
+                    ), today)
+                }
                 else -> {
                     val next = if (sub.statusOn(today) == SubscriptionStatus.ACTIVE) SubscriptionStatus.PAUSED else SubscriptionStatus.ACTIVE
                     log.append("estado $next en $today\n"); sub = SubscriptionBuilder.withStatus(sub, next, today)
@@ -137,9 +149,6 @@ class CoherenceTest {
             repeat(10) {
                 s.step()
                 val m = s.rnd.nextInt(1, 8)
-                // Hallazgo conocido (ver informe): si parte de lo cubierto ya pasó, los «meses» se cuentan desde un cobro pasado y acortar
-                // puede dejar la cobertura entera en el pasado; ahí la edición no es idempotente. Se prueba solo con coberturas intactas.
-                if (CoverageEditor.coverage(s.sub, s.today)?.let { it.first < s.today } == true) return@repeat
                 val once = CoverageEditor.setCoverage(s.sub, s.today, m)
                 assertEquals("setCoverage no es idempotente (m=$m)\n${s.log}", once, CoverageEditor.setCoverage(once, s.today, m))
                 val preview = CoverageEditor.preview(s.sub, s.today, m)

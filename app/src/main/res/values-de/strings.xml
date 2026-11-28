@@ -153,6 +153,9 @@
 </plurals>
 <string name="price_scope_all">Alle Zahlungen, auch die früheren</string>
 <string name="price_scope_all_hint">Alles wird zu %1$s, als hätte es schon immer so viel gekostet.</string>
+<string name="drop_paid_title">Als bezahlt markierte Monate entfernen?</string>
+<string name="drop_paid_body">Wenn du das Startdatum oder den Zahlungsrhythmus änderst, verschieben sich die Abbuchungen und passen nicht mehr zu dem, was du als bezahlt markiert hast. Diese Markierung wird entfernt und jede Abbuchung zählt wieder an ihrem Datum.</string>
+<string name="drop_paid_confirm">Entfernen und speichern</string>
 <string name="home_month_spend">Monatliche Gesamtausgaben</string>
     <string name="home_paid_amount">Bezahlt: %1$s</string>
     <string name="home_pending_amount">Offen: %1$s</string>

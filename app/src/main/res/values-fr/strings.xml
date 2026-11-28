@@ -153,6 +153,9 @@
 </plurals>
 <string name="price_scope_all">Tous les paiements, y compris les précédents</string>
 <string name="price_scope_all_hint">Tout passe à %1$s, comme si cela avait toujours coûté ce prix.</string>
+<string name="drop_paid_title">Retirer les mois marqués comme payés ?</string>
+<string name="drop_paid_body">Modifier la date de début ou la périodicité déplace les prélèvements, qui ne correspondent plus à ce que vous aviez marqué comme payé. Ce marquage sera retiré et chaque prélèvement sera de nouveau compté à sa date.</string>
+<string name="drop_paid_confirm">Retirer et enregistrer</string>
 <string name="home_month_spend">Dépenses mensuelles totales</string>
     <string name="home_paid_amount">Payé : %1$s</string>
     <string name="home_pending_amount">En attente : %1$s</string>

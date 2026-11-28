@@ -150,4 +150,18 @@ class SubscriptionBuilderTest {
         val b = SubscriptionBuilder.update(original, draft(price = 1200), today = d(2026, 11, 18), scope = PriceScope.UPCOMING)
         assertEquals(a, b)
     }
+
+    @Test fun changingStartDateOrPeriodDropsThePrepaymentsSoTheMoneyStillAddsUp() {
+        val paid = withThreeMonthsPaid()
+        val moved = draft(start = d(2026, 1, 15))
+        assertEquals(true, SubscriptionBuilder.dropsPrepayments(paid, moved, nov5))
+        assertEquals(false, SubscriptionBuilder.dropsPrepayments(paid, draft(price = 1200), nov5)) // el precio solo no quita nada
+        val edited = SubscriptionBuilder.update(paid, moved, nov5)
+        assertEquals(emptyList<com.trama.fynova.domain.model.Prepayment>(), edited.prepayments)
+        assertEquals(null, edited.paidThrough)
+        val months = (0L..14L).map { java.time.YearMonth.of(2026, 1).plusMonths(it) }
+        val total = months.sumOf { com.trama.fynova.domain.calc.SpendingCalculator.monthFlow(listOf(edited), it, nov5).totalMinor }
+        val real = com.trama.fynova.domain.calc.ChargeScheduler.chargesBetween(edited, d(2026, 1, 1), d(2027, 3, 31)).sumOf { it.amountMinor }
+        assertEquals(real, total)
+    }
 }

@@ -135,6 +135,8 @@ fun AddEditRoute(
         onSave = { vm.onSave() },
         onPriceScope = { vm.onSave(it) },
         onDismissPriceScope = vm::onDismissPriceScope,
+        onConfirmDropPaid = vm::onConfirmDropPaid,
+        onDismissDropPaid = vm::onDismissDropPaid,
     )
 }
 
@@ -166,9 +168,12 @@ fun AddEditScreen(
     onLogoPicked: (android.net.Uri) -> Unit,
     onSave: () -> Unit,
     onPriceScope: (com.trama.fynova.domain.usecase.PriceScope) -> Unit = {},
+    onConfirmDropPaid: () -> Unit = {},
+    onDismissDropPaid: () -> Unit = {},
     onDismissPriceScope: () -> Unit = {},
 ) {
     val form = state.form
+    if (form.askDropPaid) DropPaidDialog(onConfirmDropPaid, onDismissDropPaid)
     form.priceScopeInfo?.takeIf { form.askPriceScope }?.let { PriceScopeDialog(it, state.currencyCode, onPriceScope, onDismissPriceScope) }
     val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onLogoPicked) }
     var showDatePicker by remember { mutableStateOf(false) }

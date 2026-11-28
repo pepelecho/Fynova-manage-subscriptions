@@ -27,7 +27,10 @@ object CoverageEditor {
         val active = sub.prepayments.filter { it.lastCharge >= today }
         if (active.isNotEmpty()) {
             val last = maxOf(active.maxOf { it.lastCharge }, sub.paidThrough ?: active.maxOf { it.lastCharge })
-            return Coverage(active.minOf { it.firstCharge }, last)
+            // Solo cuenta lo que aún queda por cubrir: si parte del pago ya pasó, la cobertura empieza en el próximo cobro cubierto
+            val firstPaid = active.minOf { it.firstCharge }
+            val first = if (firstPaid >= today) firstPaid else ChargeScheduler.nextCharge(sub, today)?.date?.takeIf { it <= last } ?: last
+            return Coverage(first, last)
         }
         val through = sub.paidThrough?.takeIf { it >= today } ?: return null
         val first = ChargeScheduler.nextCharge(sub, today)?.date ?: return null

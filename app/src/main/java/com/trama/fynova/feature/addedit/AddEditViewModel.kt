@@ -51,6 +51,8 @@ data class FormState(
     val savedId: Long? = null,
     /** Se está preguntando a qué cobros afecta el nuevo precio. */
     val askPriceScope: Boolean = false,
+    /** Se está avisando de que cambiar inicio o periodicidad quita los meses marcados como pagados. */
+    val askDropPaid: Boolean = false,
     /** Datos del diálogo de alcance del precio (precio anterior, nuevo y efecto sobre lo ya pagado por adelantado). */
     val priceScopeInfo: PriceScopeInfo? = null,
 )
@@ -79,6 +81,8 @@ class AddEditViewModel(
 
     private val form = MutableStateFlow(FormState(startDate = LocalDate.now(container.clock)))
     private var original: Subscription? = null
+    /** El usuario ya aceptó que cambiar inicio o periodicidad quite los meses marcados como pagados. */
+    private var dropConfirmed = false
     private var originalLogoPath: String? = null
 
     /** Imagen copiada para el duplicado: si el formulario se cierra sin guardar, se borra para no dejar archivos sueltos. */
@@ -199,7 +203,18 @@ class AddEditViewModel(
         }
     }
 
-    fun onDismissPriceScope() = form.update { it.copy(askPriceScope = false, priceScopeInfo = null) }
+    fun onDismissPriceScope() {
+        dropConfirmed = false
+        form.update { it.copy(askPriceScope = false, priceScopeInfo = null) }
+    }
+
+    fun onDismissDropPaid() = form.update { it.copy(askDropPaid = false) }
+
+    fun onConfirmDropPaid() {
+        dropConfirmed = true
+        form.update { it.copy(askDropPaid = false) }
+        onSave()
+    }
 
     /** [scope] es la elección del usuario cuando se cambia el precio de una suscripción que ya tiene cobros pasados. */
     fun onSave(scope: PriceScope? = null) {
@@ -226,6 +241,10 @@ class AddEditViewModel(
             reminderEnabled = f.reminderEnabled,
             endDate = f.endDate,
         )
+        if (before != null && !dropConfirmed && SubscriptionBuilder.dropsPrepayments(before, draft, todayNow)) {
+            form.update { it.copy(askDropPaid = true) }
+            return
+        }
         if (scope == null && before != null && f.startDate < todayNow && price != SubscriptionBuilder.referencePrice(before, todayNow)) {
             val info = PriceScopeInfo(
                 oldMinor = SubscriptionBuilder.referencePrice(before, todayNow),
