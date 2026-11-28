@@ -84,4 +84,69 @@ class MonthRowsTest {
         assertEquals(true, november.single().countsInTotal)
         assertEquals(1499L, november.filter { it.countsInTotal }.sumOf { it.amountMinor })
     }
+
+    // --- Marcar de nuevo como pagado una suscripción que ya lo estaba (ampliar el pago) ---
+
+    private fun plain() = Subscription(1, "Netflix", null, d(2026, 8, 30), BillingPeriod.MONTHLY, listOf(PricePoint(d(2026, 8, 30), 1499)))
+
+    private fun markMonths(sub: Subscription, months: Int): Subscription {
+        val plan = com.trama.fynova.domain.usecase.PrepaymentPlanner.plan(sub, today, months)!!
+        val payment = Prepayment(today, plan.first, plan.paidThrough, plan.totalMinor)
+        return com.trama.fynova.domain.usecase.SubscriptionBuilder.withPrepayment(sub, payment)
+    }
+
+    @Test fun markingAnAlreadyPaidSubscriptionAgainExtendsTheSamePaymentInsteadOfDuplicatingIt() {
+        val twice = markMonths(markMonths(plain(), 2), 2)
+        // Un único pago del día: 4 cobros (30/11, 30/12, 30/01, 28/02), 59,96 €
+        assertEquals(1, twice.prepayments.size)
+        assertEquals(d(2026, 11, 30), twice.prepayments.single().firstCharge)
+        assertEquals(d(2027, 2, 28), twice.prepayments.single().lastCharge)
+        assertEquals(4 * 1499L, twice.prepayments.single().amountMinor)
+        assertEquals(d(2027, 2, 28), twice.paidThrough)
+        // Misma contabilidad que marcar 4 meses de una vez
+        val once = markMonths(plain(), 4)
+        listOf(ym(2026, 11), ym(2026, 12), ym(2027, 1), ym(2027, 2), ym(2027, 3)).forEach {
+            assertEquals("mes $it", SpendingCalculator.monthFlow(listOf(once), it, today), SpendingCalculator.monthFlow(listOf(twice), it, today))
+        }
+        // Y el calendario muestra un solo apunte en el mes del pago
+        val rows = buildMonthRows(listOf(twice), ym(2026, 11))
+        assertEquals(1, rows.size)
+        assertEquals(4, rows.single().coveredCharges)
+    }
+
+    @Test fun paymentsAlreadyDuplicatedInStoredDataAreShownAsOneAndNeverRepeatAKey() {
+        // Datos ya guardados con dos pagos del mismo día (el fallo que cerraba la app al abrir el día)
+        val first = Prepayment(today, d(2026, 11, 30), d(2026, 12, 30), 2998)
+        val second = Prepayment(today, d(2027, 1, 30), d(2027, 2, 28), 2998)
+        val sub = plain().copy(prepayments = listOf(first, second), paidThrough = second.lastCharge)
+        val rows = buildMonthRows(listOf(sub), ym(2026, 11))
+        assertEquals(1, rows.size)
+        assertEquals(5996L, rows.single().amountMinor)
+        assertEquals(4, rows.single().coveredCharges)
+        // Todas las filas de un mismo día y suscripción tienen una identidad distinta (no hay claves repetidas)
+        val keys = rows.map { Triple(it.subscriptionId, it.date, it.isPrepayment) }
+        assertEquals(keys.size, keys.toSet().size)
+        // El dinero sigue siendo el real
+        assertEquals(5996L, SpendingCalculator.monthFlow(listOf(sub), ym(2026, 11), today).totalMinor)
+    }
+
+    @Test fun historyShowsOneEntryForPaymentsOfTheSameDay() {
+        val first = Prepayment(today, d(2026, 11, 30), d(2026, 12, 30), 2998)
+        val second = Prepayment(today, d(2027, 1, 30), d(2027, 2, 28), 2998)
+        val sub = plain().copy(prepayments = listOf(first, second), paidThrough = second.lastCharge)
+        val events = HistoryBuilder.build(listOf(sub), d(2026, 12, 15)).filter { it.kind == HistoryKind.PREPAYMENT }
+        assertEquals(1, events.size)
+        assertEquals(5996L, events.single().amountMinor)
+    }
+
+    @Test fun paymentsOnDifferentDaysStaySeparateAndRemovingTheMarkRevertsAllOfThem() {
+        val firstDay = Prepayment(d(2026, 11, 10), d(2026, 11, 30), d(2026, 12, 30), 2998)
+        val laterDay = Prepayment(today, d(2027, 1, 30), d(2027, 2, 28), 2998)
+        val sub = com.trama.fynova.domain.usecase.SubscriptionBuilder.withPrepayment(plain().copy(prepayments = listOf(firstDay), paidThrough = firstDay.lastCharge), laterDay)
+        assertEquals(2, sub.prepayments.size)
+        assertEquals(2, buildMonthRows(listOf(sub), ym(2026, 11)).count { it.isPrepayment })
+        val reverted = com.trama.fynova.domain.usecase.SubscriptionBuilder.withoutPrepayments(sub, today)
+        assertEquals(emptyList<Prepayment>(), reverted.prepayments)
+        assertEquals(null, reverted.paidThrough)
+    }
 }

@@ -39,12 +39,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -402,7 +402,8 @@ private fun DayDialog(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
                 LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 6.dp).testTag("day_dialog_list")) {
-                    items(charges, key = { "${it.subscriptionId}:${it.date}" }) { row -> ChargeLine(row, currencyCode) { onOpenSubscription(row.subscriptionId) } }
+                    // Clave Ãºnica por posiciÃ³n: dos apuntes de la misma suscripciÃ³n el mismo dÃ­a nunca pueden repetir clave (eso cerraba la app)
+                    itemsIndexed(charges, key = { index, it -> "$index:${it.subscriptionId}:${it.date}:${it.isPrepayment}" }) { _, row -> ChargeLine(row, currencyCode) { onOpenSubscription(row.subscriptionId) } }
                 }
                 TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 8.dp).testTag("day_dialog_close")) {
                     Text(stringResource(R.string.calendar_pick_close))
@@ -484,7 +485,7 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
                         val isCurrentMonth = item.month == YearMonth.now()
                         val barColor = when {
                             isCurrentMonth -> MaterialTheme.colorScheme.primary
-                            item.isSelected -> lerp(MaterialTheme.colorScheme.primary, Color.White, SelectedMonthLighten)
+                            item.isSelected -> SelectedMonthBar
                             else -> FynovaTheme.colors.accentContainer.copy(alpha = 0.7f)
                         }
                         // Letras: blancas sobre el azul oscuro del mes actual y azul marino sobre el azul claro (así se leen bien)
@@ -527,8 +528,8 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
 }
 
 private val MonthBarWidth = 54.dp
-/** Azul claro del mes seleccionado al navegar: el azul principal mezclado un 56 % con blanco (93A9F5 con el azul de la app) y su texto. */
-private const val SelectedMonthLighten = 0.56f
+/** Color del mes seleccionado al navegar por otros meses (aqua 95E3F0, elegido por el usuario) y su texto azul marino. */
+private val SelectedMonthBar = Color(0xFF95E3F0)
 private val SelectedMonthText = Color(0xFF0F172A)
 
 private val BarMinHeight = 36.dp

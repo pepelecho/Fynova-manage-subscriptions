@@ -28,8 +28,9 @@ object HistoryBuilder {
                 .forEach {
                 events += HistoryEvent(it.date, s.id, s.name, s.logoUri, HistoryKind.CHARGE, it.amountMinor)
             }
-            s.prepayments.filter { it.paidOn <= today }.forEach {
-                events += HistoryEvent(it.paidOn, s.id, s.name, s.logoUri, HistoryKind.PREPAYMENT, it.amountMinor)
+            // Un solo apunte por dÃ­a y suscripciÃ³n aunque se hayan registrado varios pagos ese dÃ­a
+            s.prepayments.filter { it.paidOn <= today }.groupBy { it.paidOn }.forEach { (paidOn, sameDay) ->
+                events += HistoryEvent(paidOn, s.id, s.name, s.logoUri, HistoryKind.PREPAYMENT, sameDay.sumOf { it.amountMinor })
             }
             s.priceHistory.filter { it.effectiveFrom > s.startDate && it.effectiveFrom <= today }.forEach {
                 events += HistoryEvent(it.effectiveFrom, s.id, s.name, s.logoUri, HistoryKind.PRICE_CHANGE, it.priceMinor)

@@ -45,8 +45,18 @@ object SubscriptionBuilder {
     )
 
     /** Registra un pago anticipado: el importe se contabiliza en el mes de [Prepayment.paidOn] y los cobros cubiertos dejan de preverse. */
-    fun withPrepayment(existing: Subscription, payment: Prepayment): Subscription =
-        existing.copy(paidThrough = payment.lastCharge, prepayments = existing.prepayments + payment)
+    fun withPrepayment(existing: Subscription, payment: Prepayment): Subscription {
+        // Ampliar un pago hecho hoy (marcar de nuevo una suscripciÃ³n ya pagada) lo une al del mismo dÃ­a en vez de duplicarlo
+        val sameDay = existing.prepayments.firstOrNull { it.paidOn == payment.paidOn }
+        val merged = if (sameDay == null) payment else Prepayment(
+            paidOn = payment.paidOn,
+            firstCharge = minOf(sameDay.firstCharge, payment.firstCharge),
+            lastCharge = maxOf(sameDay.lastCharge, payment.lastCharge),
+            amountMinor = sameDay.amountMinor + payment.amountMinor,
+        )
+        val others = existing.prepayments.filter { it !== sameDay }
+        return existing.copy(paidThrough = maxOf(payment.lastCharge, existing.paidThrough ?: payment.lastCharge), prepayments = others + merged)
+    }
 
     /**
      * Quita la marca de pagado: los pagos que aún cubren cobros por venir se retiran enteros (el dinero vuelve a su mes y los cobros

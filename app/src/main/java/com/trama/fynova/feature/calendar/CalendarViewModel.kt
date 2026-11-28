@@ -58,11 +58,12 @@ internal fun buildMonthRows(subs: List<com.trama.fynova.domain.model.Subscriptio
             )
         }
     }
+    // Los pagos de la misma suscripción hechos el mismo día se muestran como un solo apunte (importes y cobros cubiertos sumados)
     val payments = subs.flatMap { sub ->
-        sub.prepayments.filter { YearMonth.from(it.paidOn) == month }.map { p ->
+        sub.prepayments.filter { YearMonth.from(it.paidOn) == month }.groupBy { it.paidOn }.map { (paidOn, sameDay) ->
             ChargeRow(
-                p.paidOn, sub.id, sub.name, sub.logoUri, sub.period, p.amountMinor, prepaid = true, isPrepayment = true,
-                coveredCharges = ChargeScheduler.chargesBetween(sub, p.firstCharge, p.lastCharge).size,
+                paidOn, sub.id, sub.name, sub.logoUri, sub.period, sameDay.sumOf { it.amountMinor }, prepaid = true, isPrepayment = true,
+                coveredCharges = sameDay.sumOf { ChargeScheduler.chargesBetween(sub, it.firstCharge, it.lastCharge).size },
             )
         }
     }
