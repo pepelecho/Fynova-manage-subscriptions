@@ -14,7 +14,11 @@ object MoneyFormatter {
 
     fun format(minor: Long, currencyCode: String, locale: Locale = Locale.getDefault()): String {
         val currency = Currency.getInstance(currencyCode)
-        val formatter = NumberFormat.getCurrencyInstance(locale).apply { this.currency = currency }
+        val formatter = NumberFormat.getCurrencyInstance(locale).apply { this.currency = currency 
+            // Los decimales son los de la moneda (el yen no lleva), con independencia de la moneda por defecto del idioma
+            minimumFractionDigits = currency.defaultFractionDigits
+            maximumFractionDigits = currency.defaultFractionDigits
+        }
         return formatter.format(BigDecimal(minor).movePointLeft(currency.defaultFractionDigits))
     }
 
