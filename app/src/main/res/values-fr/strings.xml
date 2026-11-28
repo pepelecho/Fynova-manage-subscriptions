@@ -110,6 +110,8 @@
 
     <!-- Accueil -->
     <string name="home_annual_estimated">Dépense annuelle estimée</string>
+<string name="cd_duplicate">Dupliquer</string>
+<string name="duplicate_suffix">(copie)</string>
 <string name="tag_paid">Payé</string>
 <string name="detail_mark_paid">Marquer comme payé</string>
 <string name="prepay_title">Marquer comme payé</string>

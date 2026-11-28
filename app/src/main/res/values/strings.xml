@@ -124,6 +124,8 @@
 
     <!-- Home -->
     <string name="home_annual_estimated">Estimated yearly spending</string>
+<string name="cd_duplicate">Duplicate</string>
+<string name="duplicate_suffix">(copy)</string>
 <string name="tag_paid">Paid</string>
 <string name="detail_mark_paid">Mark as paid</string>
 <string name="prepay_title">Mark as paid</string>

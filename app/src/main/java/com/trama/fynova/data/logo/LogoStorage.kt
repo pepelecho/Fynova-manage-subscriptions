@@ -51,6 +51,15 @@ class LogoStorage(context: Context) {
         file.absolutePath
     }
 
+    /** Copia un logotipo propio a un archivo nuevo (para duplicar una suscripción sin compartir la imagen); null si no existe. */
+    suspend fun copy(path: String): String? = withContext(Dispatchers.IO) {
+        val source = File(path).takeIf { it.isFile && it.parentFile?.canonicalPath == dir.canonicalPath } ?: return@withContext null
+        dir.mkdirs()
+        val target = File(dir, "${UUID.randomUUID()}.png")
+        source.copyTo(target)
+        target.absolutePath
+    }
+
     /** Contenido de un logotipo propio, o null si el archivo ya no existe. */
     suspend fun readBytes(path: String): ByteArray? = withContext(Dispatchers.IO) {
         File(path).takeIf { it.isFile && it.parentFile?.canonicalPath == dir.canonicalPath }?.readBytes()

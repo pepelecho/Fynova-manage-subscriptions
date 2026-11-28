@@ -86,13 +86,25 @@ import java.util.Locale
 
 /** Punto de entrada: crea el ViewModel y lo conecta con la pantalla. `subscriptionId == null` = alta. */
 @Composable
-fun AddEditRoute(subscriptionId: Long?, onBack: () -> Unit) {
+fun AddEditRoute(
+    subscriptionId: Long?,
+    onBack: () -> Unit,
+    /** Duplicar: id de la suscripción de la que se parte; al guardar se llama a [onDuplicated] con el id de la copia. */
+    duplicateOf: Long? = null,
+    onDuplicated: ((Long) -> Unit)? = null,
+) {
+    val copySuffix = stringResource(R.string.duplicate_suffix)
     val container = (LocalContext.current.applicationContext as FynovaApp).container
     val vm: AddEditViewModel = composeViewModel(factory = viewModelFactory {
-        initializer { AddEditViewModel(container, subscriptionId) }
+        initializer { AddEditViewModel(container, subscriptionId, duplicateOf, copySuffix) }
     })
     val state by vm.uiState.collectAsState()
-    LaunchedEffect(state.form.saved) { if (state.form.saved) onBack() }
+    LaunchedEffect(state.form.saved) {
+        if (state.form.saved) {
+            val newId = state.form.savedId
+            if (duplicateOf != null && onDuplicated != null && newId != null) onDuplicated(newId) else onBack()
+        }
+    }
 
     // Los avisos necesitan el permiso de notificaciones: se pide al empezar una suscripción nueva.
     val context = LocalContext.current

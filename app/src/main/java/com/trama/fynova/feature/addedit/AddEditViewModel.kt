@@ -44,6 +44,8 @@ data class FormState(
     val showErrors: Boolean = false,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    /** Id de la suscripción recién guardada (para abrir su detalle tras duplicar). */
+    val savedId: Long? = null,
     /** Se está preguntando a qué cobros afecta el nuevo precio. */
     val askPriceScope: Boolean = false,
 )
@@ -64,11 +66,18 @@ data class AddEditUiState(
 class AddEditViewModel(
     private val container: AppContainer,
     private val subscriptionId: Long?,
+    /** Si no es null (y no se edita), el formulario se abre con los datos de esa suscripción para crear una copia nueva. */
+    private val duplicateOf: Long? = null,
+    /** Sufijo del nombre de la copia, ya traducido (p. ej. «(copia)»). */
+    private val copySuffix: String = "",
 ) : ViewModel() {
 
     private val form = MutableStateFlow(FormState(startDate = LocalDate.now(container.clock)))
     private var original: Subscription? = null
     private var originalLogoPath: String? = null
+
+    /** Imagen copiada para el duplicado: si el formulario se cierra sin guardar, se borra para no dejar archivos sueltos. */
+    private var duplicatedLogoPath: String? = null
 
     val uiState: StateFlow<AddEditUiState> = combine(
         form,
@@ -91,8 +100,25 @@ class AddEditViewModel(
     init {
         viewModelScope.launch {
             val settings = container.settings.settings.first()
-            val existing = subscriptionId?.let { container.subscriptions.observe(it).first() }
-            if (existing != null) {
+            val existing = (subscriptionId ?: duplicateOf)?.let { container.subscriptions.observe(it).first() }
+            if (existing != null && subscriptionId == null) {
+                // Duplicar: mismos datos, sin fecha de fin y empezando donde acaba la original (o hoy); el precio es el vigente hoy
+                val today = LocalDate.now(container.clock)
+                duplicatedLogoPath = existing.logoUri?.let { container.logos.copy(it) }
+                form.value = FormState(
+                    loaded = true,
+                    name = "${existing.name} $copySuffix".trim().take(MAX_NAME),
+                    provider = existing.provider.orEmpty(),
+                    logoPath = duplicatedLogoPath,
+                    priceText = MoneyParser.toInputText(existing.priceOn(today), settings.currencyCode),
+                    period = existing.period,
+                    startDate = existing.endDate?.plusDays(1) ?: today,
+                    paymentMethodId = existing.paymentMethodId,
+                    categoryId = existing.categoryId,
+                    notes = existing.notes,
+                    reminderEnabled = existing.reminderEnabled,
+                )
+            } else if (existing != null) {
                 original = existing
                 originalLogoPath = existing.logoUri
                 form.value = FormState(
@@ -204,10 +230,15 @@ class AddEditViewModel(
                 endDate = f.endDate,
             )
             val subscription = original?.let { SubscriptionBuilder.update(it, draft, today, scope ?: PriceScope.UPCOMING) } ?: SubscriptionBuilder.create(draft)
-            container.subscriptions.save(subscription)
+            val savedId = container.subscriptions.save(subscription)
             if (originalLogoPath != null && originalLogoPath != f.logoPath) container.logos.delete(originalLogoPath)
-            form.update { it.copy(saving = false, saved = true) }
+            form.update { it.copy(saving = false, saved = true, savedId = savedId) }
         }
+    }
+
+    override fun onCleared() {
+        val unsaved = duplicatedLogoPath?.takeIf { !form.value.saved && form.value.logoPath == it }
+        if (unsaved != null) kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { container.logos.delete(unsaved) }
     }
 
     private companion object {

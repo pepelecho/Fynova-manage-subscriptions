@@ -110,6 +110,8 @@
 
     <!-- Home -->
     <string name="home_annual_estimated">Spesa annuale stimata</string>
+<string name="cd_duplicate">Duplica</string>
+<string name="duplicate_suffix">(copia)</string>
 <string name="tag_paid">Pagato</string>
 <string name="detail_mark_paid">Segna come pagato</string>
 <string name="prepay_title">Segna come pagato</string>

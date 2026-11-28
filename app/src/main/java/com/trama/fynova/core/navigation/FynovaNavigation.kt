@@ -63,6 +63,8 @@ object Routes {
     const val EditPattern = "edit/{id}"
     fun edit(id: Long) = "edit/$id"
     const val DetailPattern = "subscription/{id}"
+    const val DuplicatePattern = "duplicate/{id}"
+    fun duplicate(id: Long) = "duplicate/$id"
     fun detail(id: Long) = "subscription/$id"
 }
 
@@ -149,6 +151,7 @@ fun FynovaRoot() {
                     id = entry.arguments?.getLong("id") ?: return@screen,
                     onBack = { navController.popBackStack() },
                     onEdit = { navController.navigate(Routes.edit(it)) },
+                    onDuplicate = { navController.navigate(Routes.duplicate(it)) },
                 )
             }
             screen(MainTab.Calendar.route) { CalendarRoute(onOpenSubscription = { navController.navigate(Routes.detail(it)) }) }
@@ -165,6 +168,15 @@ fun FynovaRoot() {
             screen(Routes.Licenses) { LicensesRoute(onBack = { navController.popBackStack() }) }
             screen(Routes.Appearance) { AppearanceRoute(onBack = { navController.popBackStack() }) }
             screen(Routes.Add) { AddEditRoute(subscriptionId = null, onBack = { navController.popBackStack() }) }
+            screen(Routes.DuplicatePattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                AddEditRoute(
+                    subscriptionId = null,
+                    onBack = { navController.popBackStack() },
+                    duplicateOf = entry.arguments?.getLong("id"),
+                    // Tras guardar la copia se abre su detalle; el detalle de la original y el formulario salen de la pila
+                    onDuplicated = { newId -> navController.navigate(Routes.detail(newId)) { popUpTo(Routes.DetailPattern) { inclusive = true } } },
+                )
+            }
             screen(Routes.EditPattern, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 AddEditRoute(subscriptionId = entry.arguments?.getLong("id"), onBack = { navController.popBackStack() })
             }

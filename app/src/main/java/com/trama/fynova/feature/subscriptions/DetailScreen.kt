@@ -56,13 +56,13 @@ import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 
 @Composable
-fun DetailRoute(id: Long, onBack: () -> Unit, onEdit: (Long) -> Unit) {
+fun DetailRoute(id: Long, onBack: () -> Unit, onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit = {}) {
     val container = (LocalContext.current.applicationContext as FynovaApp).container
     val vm: DetailViewModel = viewModel(key = "detail-$id", factory = viewModelFactory { initializer { DetailViewModel(container, id) } })
     val state by vm.uiState.collectAsState()
     // Si la suscripción desaparece (se acaba de borrar) volvemos a la lista.
     LaunchedEffect(state.loaded, state.subscription == null) { if (state.loaded && state.subscription == null) onBack() }
-    DetailScreen(state, onBack, { onEdit(id) }, vm::setStatus, vm::delete, vm::markPaid, vm::clearPaid)
+    DetailScreen(state, onBack, { onEdit(id) }, vm::setStatus, vm::delete, vm::markPaid, vm::clearPaid, { onDuplicate(id) })
 }
 
 @Composable
@@ -74,6 +74,7 @@ fun DetailScreen(
     onDelete: () -> Unit,
     onMarkPaid: (Int) -> Unit = {},
     onClearPaid: () -> Unit = {},
+    onDuplicate: () -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     var showPrepay by remember { mutableStateOf(false) }
@@ -85,6 +86,7 @@ fun DetailScreen(
             leading = { HeaderIconButton(FynovaIcons.Back, stringResource(R.string.cd_back), onClick = onBack) },
             actions = {
                 HeaderIconButton(FynovaIcons.Edit, stringResource(R.string.cd_edit), Modifier.testTag("edit_button"), onClick = onEdit)
+                HeaderIconButton(FynovaIcons.Copy, stringResource(R.string.cd_duplicate), Modifier.testTag("duplicate_button"), onClick = onDuplicate)
                 HeaderIconButton(FynovaIcons.Trash, stringResource(R.string.cd_delete), Modifier.testTag("delete_button")) { confirmDelete = true }
             },
         )

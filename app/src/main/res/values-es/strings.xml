@@ -111,6 +111,8 @@
 
     <!-- Inicio -->
     <string name="home_annual_estimated">Gasto anual estimado</string>
+<string name="cd_duplicate">Duplicar</string>
+<string name="duplicate_suffix">(copia)</string>
 <string name="tag_paid">Pagado</string>
 <string name="detail_mark_paid">Marcar como pagado</string>
 <string name="prepay_title">Marcar como pagado</string>

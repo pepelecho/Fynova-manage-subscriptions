@@ -57,6 +57,11 @@ object FynovaIcons {
         moveTo(5f, 12f); horizontalLineTo(19f)
     }
 
+    val Copy = icon("Copy") {
+        moveTo(9f, 9f); horizontalLineTo(20f); verticalLineTo(20f); horizontalLineTo(9f); close()
+        moveTo(5f, 15f); horizontalLineTo(4f); verticalLineTo(4f); horizontalLineTo(15f); verticalLineTo(5f)
+    }
+
     val Calendar = icon("Calendar") {
         moveTo(5f, 6f); horizontalLineTo(19f); verticalLineTo(20f); horizontalLineTo(5f); close()
         moveTo(5f, 10f); horizontalLineTo(19f)

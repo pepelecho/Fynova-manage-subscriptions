@@ -110,6 +110,8 @@
 
     <!-- Start -->
     <string name="home_annual_estimated">Geschätzte Jahresausgaben</string>
+<string name="cd_duplicate">Duplizieren</string>
+<string name="duplicate_suffix">(Kopie)</string>
 <string name="tag_paid">Bezahlt</string>
 <string name="detail_mark_paid">Als bezahlt markieren</string>
 <string name="prepay_title">Als bezahlt markieren</string>
