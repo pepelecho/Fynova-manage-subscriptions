@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -362,7 +363,7 @@ private fun MiniAvatars(charges: List<ChargeRow>, ringColor: androidx.compose.ui
     val size = 18.dp
     Row(Modifier.height(size), horizontalArrangement = Arrangement.spacedBy((-5).dp), verticalAlignment = Alignment.CenterVertically) {
         charges.take(2).forEach { row ->
-            SubscriptionAvatar(row.name, row.logoPath, Modifier.border(1.5.dp, ringColor, CircleShape), size = size, circular = true)
+            SubscriptionAvatar(row.name, row.logoPath, Modifier.alpha(if (row.countsInTotal) 1f else 0.4f).border(1.5.dp, ringColor, CircleShape), size = size, circular = true)
         }
         if (charges.size > 2) {
             // Gris claro uniforme y sin borde; algo separado del icono anterior para que no se mezclen
@@ -394,7 +395,7 @@ private fun DayDialog(
                     modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
                 )
                 Text(
-                    MoneyFormatter.format(charges.sumOf { it.amountMinor }, currencyCode),
+                    MoneyFormatter.format(charges.filter { it.countsInTotal }.sumOf { it.amountMinor }, currencyCode),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -420,14 +421,19 @@ private fun dayTitle(date: LocalDate): String {
 @Composable
 private fun ChargeLine(row: ChargeRow, currencyCode: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).testTag("charge_line"),
+        // Un cobro cubierto por un pago anticipado se ve atenuado: es informativo y no suma (el dinero ya se contó en el pago)
+        Modifier.fillMaxWidth().alpha(if (row.countsInTotal) 1f else 0.55f).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).testTag("charge_line"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SubscriptionAvatar(row.name, row.logoPath, size = 40.dp)
         Column(Modifier.weight(1f)) {
             Text(row.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(row.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
+            Text(
+                if (row.isPrepayment) pluralStringResource(R.plurals.calendar_prepayment_label, row.coveredCharges, row.coveredCharges) else row.period.label(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = FynovaTheme.colors.textSecondary,
+            )
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(MoneyFormatter.format(row.amountMinor, currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

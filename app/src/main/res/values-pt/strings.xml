@@ -312,6 +312,11 @@
     <string name="title_history">Histórico</string>
     <string name="history_empty">Ainda não há movimentos</string>
     <string name="history_charge">Cobrança</string>
+<string name="history_prepayment">Pagamento antecipado</string>
+<plurals name="calendar_prepayment_label">
+    <item quantity="one">Pagamento antecipado · %1$d débito</item>
+    <item quantity="other">Pagamento antecipado · %1$d débitos</item>
+</plurals>
     <string name="history_price_change">Novo preço</string>
     <string name="history_paused">Em pausa</string>
     <string name="history_canceled">Cancelada</string>

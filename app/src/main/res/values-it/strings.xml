@@ -312,6 +312,11 @@
     <string name="title_history">Cronologia</string>
     <string name="history_empty">Ancora nessuna attività</string>
     <string name="history_charge">Addebito</string>
+<string name="history_prepayment">Pagamento anticipato</string>
+<plurals name="calendar_prepayment_label">
+    <item quantity="one">Pagamento anticipato · %1$d addebito</item>
+    <item quantity="other">Pagamento anticipato · %1$d addebiti</item>
+</plurals>
     <string name="history_price_change">Nuovo prezzo</string>
     <string name="history_paused">In pausa</string>
     <string name="history_canceled">Annullato</string>

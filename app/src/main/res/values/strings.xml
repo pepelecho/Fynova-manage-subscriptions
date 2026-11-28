@@ -328,6 +328,11 @@
     <string name="title_history">History</string>
     <string name="history_empty">No activity yet</string>
     <string name="history_charge">Charge</string>
+<string name="history_prepayment">Prepayment</string>
+<plurals name="calendar_prepayment_label">
+    <item quantity="one">Prepayment · %1$d charge</item>
+    <item quantity="other">Prepayment · %1$d charges</item>
+</plurals>
     <string name="history_price_change">New price</string>
     <string name="history_paused">Paused</string>
     <string name="history_canceled">Canceled</string>

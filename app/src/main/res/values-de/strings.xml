@@ -312,6 +312,11 @@
     <string name="title_history">Verlauf</string>
     <string name="history_empty">Noch keine Aktivitäten</string>
     <string name="history_charge">Abbuchung</string>
+<string name="history_prepayment">Vorauszahlung</string>
+<plurals name="calendar_prepayment_label">
+    <item quantity="one">Vorauszahlung · %1$d Abbuchung</item>
+    <item quantity="other">Vorauszahlung · %1$d Abbuchungen</item>
+</plurals>
     <string name="history_price_change">Neuer Preis</string>
     <string name="history_paused">Pausiert</string>
     <string name="history_canceled">Gekündigt</string>

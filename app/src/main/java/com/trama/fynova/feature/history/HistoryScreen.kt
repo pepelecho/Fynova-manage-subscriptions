@@ -112,6 +112,7 @@ private fun EventRow(event: HistoryEvent, currencyCode: String, onClick: () -> U
             HistoryKind.PAUSED -> R.string.history_paused
             HistoryKind.CANCELED -> R.string.history_canceled
             HistoryKind.RESUMED -> R.string.history_resumed
+            HistoryKind.PREPAYMENT -> R.string.history_prepayment
         }
     )
     FynovaCard(Modifier.clickable(onClick = onClick).testTag("history_row")) {

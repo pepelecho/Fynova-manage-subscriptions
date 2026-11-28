@@ -84,6 +84,10 @@ object SpendingCalculator {
         return MonthFlow(sum(FlowKind.PAID), sum(FlowKind.PENDING), sum(FlowKind.FORECAST))
     }
 
+    /** Cuántas suscripciones mueven dinero en [month]: las que tienen un cobro sin cubrir o un pago anticipado hecho ese mes. */
+    fun monthSubscriptionCount(subs: List<Subscription>, month: YearMonth, today: LocalDate): Int =
+        flowEntries(subs, month, today).map { it.subscriptionId }.distinct().size
+
     /** Dinero de todo el [month] (pagado, pendiente y previsión) por categoría, de mayor a menor. */
     fun categoryFlow(subs: List<Subscription>, month: YearMonth, today: LocalDate): List<CategoryAmount> {
         val byId = subs.associateBy { it.id }

@@ -312,6 +312,11 @@
     <string name="title_history">Historique</string>
     <string name="history_empty">Aucune activité pour l\'instant</string>
     <string name="history_charge">Prélèvement</string>
+<string name="history_prepayment">Paiement anticipé</string>
+<plurals name="calendar_prepayment_label">
+    <item quantity="one">Paiement anticipé · %1$d prélèvement</item>
+    <item quantity="other">Paiement anticipé · %1$d prélèvements</item>
+</plurals>
     <string name="history_price_change">Nouveau prix</string>
     <string name="history_paused">Mis en pause</string>
     <string name="history_canceled">Résilié</string>

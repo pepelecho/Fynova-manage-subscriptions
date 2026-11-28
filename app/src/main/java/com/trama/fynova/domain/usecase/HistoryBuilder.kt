@@ -5,7 +5,7 @@ import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import java.time.LocalDate
 
-enum class HistoryKind { CHARGE, PRICE_CHANGE, PAUSED, CANCELED, RESUMED }
+enum class HistoryKind { CHARGE, PRICE_CHANGE, PAUSED, CANCELED, RESUMED, PREPAYMENT }
 
 data class HistoryEvent(
     val date: LocalDate,
@@ -22,8 +22,14 @@ object HistoryBuilder {
     fun build(subs: List<Subscription>, today: LocalDate): List<HistoryEvent> {
         val events = mutableListOf<HistoryEvent>()
         for (s in subs) {
-            ChargeScheduler.chargesBetween(s, s.startDate, today).forEach {
+            ChargeScheduler.chargesBetween(s, s.startDate, today)
+                // Un cobro cubierto por un pago anticipado ya estÃ¡ representado por el pago (no se lista dos veces)
+                .filter { !s.isCoveredByPrepayment(it.date) }
+                .forEach {
                 events += HistoryEvent(it.date, s.id, s.name, s.logoUri, HistoryKind.CHARGE, it.amountMinor)
+            }
+            s.prepayments.filter { it.paidOn <= today }.forEach {
+                events += HistoryEvent(it.paidOn, s.id, s.name, s.logoUri, HistoryKind.PREPAYMENT, it.amountMinor)
             }
             s.priceHistory.filter { it.effectiveFrom > s.startDate && it.effectiveFrom <= today }.forEach {
                 events += HistoryEvent(it.effectiveFrom, s.id, s.name, s.logoUri, HistoryKind.PRICE_CHANGE, it.priceMinor)

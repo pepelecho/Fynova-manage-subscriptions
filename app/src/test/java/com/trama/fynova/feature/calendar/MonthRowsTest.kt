@@ -1,0 +1,81 @@
+package com.trama.fynova.feature.calendar
+
+import com.trama.fynova.domain.calc.SpendingCalculator
+import com.trama.fynova.domain.model.BillingPeriod
+import com.trama.fynova.domain.model.Prepayment
+import com.trama.fynova.domain.model.PricePoint
+import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.usecase.HistoryBuilder
+import com.trama.fynova.domain.usecase.HistoryKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.YearMonth
+
+/**
+ * El calendario (resumen del mes, días, lista) y el historial cuentan el mismo dinero que la tira y las estadísticas:
+ * un pago anticipado aparece el día en que se hizo y los cobros que cubre se ven, pero no suman.
+ */
+class MonthRowsTest {
+    private fun d(y: Int, m: Int, day: Int) = LocalDate.of(y, m, day)
+    private fun ym(y: Int, m: Int) = YearMonth.of(y, m)
+    private val today = d(2026, 11, 20)
+
+    private val payment = Prepayment(paidOn = today, firstCharge = d(2026, 11, 30), lastCharge = d(2027, 1, 30), amountMinor = 4497)
+    private val netflix = Subscription(
+        1, "Netflix", null, d(2026, 8, 30), BillingPeriod.MONTHLY, listOf(PricePoint(d(2026, 8, 30), 1499)),
+        paidThrough = payment.lastCharge, prepayments = listOf(payment),
+    )
+
+    private fun counted(month: YearMonth) = buildMonthRows(listOf(netflix), month).filter { it.countsInTotal }.sumOf { it.amountMinor }
+
+    @Test fun thePaymentAppearsOnTheDayItWasMadeAndTheCoveredChargeIsShownButDoesNotCount() {
+        val november = buildMonthRows(listOf(netflix), ym(2026, 11))
+        val onPaymentDay = november.single { it.date == today }
+        assertTrue(onPaymentDay.isPrepayment)
+        assertEquals(4497L, onPaymentDay.amountMinor)
+        assertEquals(3, onPaymentDay.coveredCharges)
+        val covered = november.single { it.date == d(2026, 11, 30) }
+        assertEquals(false, covered.countsInTotal)
+        assertEquals(true, covered.prepaid)
+        assertEquals(4497L, counted(ym(2026, 11)))
+    }
+
+    @Test fun coveredMonthsShowTheirChargeButAddNothing() {
+        listOf(ym(2026, 12), ym(2027, 1)).forEach { month ->
+            val rows = buildMonthRows(listOf(netflix), month)
+            assertEquals(1, rows.size)
+            assertEquals(false, rows.single().countsInTotal)
+            assertEquals(0L, counted(month))
+        }
+    }
+
+    @Test fun theSummaryTotalsMatchTheMoneyOfTheStripEveryMonth() {
+        listOf(ym(2026, 8), ym(2026, 10), ym(2026, 11), ym(2026, 12), ym(2027, 1), ym(2027, 2)).forEach {
+            assertEquals("mes $it", SpendingCalculator.monthFlow(listOf(netflix), it, today).totalMinor, counted(it))
+        }
+    }
+
+    @Test fun subscriptionCountFollowsTheMoney() {
+        assertEquals(1, SpendingCalculator.monthSubscriptionCount(listOf(netflix), ym(2026, 11), today)) // el pago
+        assertEquals(0, SpendingCalculator.monthSubscriptionCount(listOf(netflix), ym(2026, 12), today)) // cubierto
+        assertEquals(1, SpendingCalculator.monthSubscriptionCount(listOf(netflix), ym(2027, 2), today))  // vuelve a cobrar
+    }
+
+    @Test fun historyListsThePaymentOnceAndNotTheChargesItCovers() {
+        // El 30/11 ya habrá pasado: el cobro cubierto no se lista aparte, solo el pago anticipado
+        val events = HistoryBuilder.build(listOf(netflix), d(2026, 12, 15))
+        assertEquals(1, events.count { it.kind == HistoryKind.PREPAYMENT })
+        assertEquals(4497L, events.single { it.kind == HistoryKind.PREPAYMENT }.amountMinor)
+        assertEquals(listOf(d(2026, 10, 30), d(2026, 9, 30), d(2026, 8, 30)), events.filter { it.kind == HistoryKind.CHARGE }.map { it.date })
+    }
+
+    @Test fun withoutAPaymentNothingChanges() {
+        val plain = netflix.copy(paidThrough = null, prepayments = emptyList())
+        val november = buildMonthRows(listOf(plain), ym(2026, 11))
+        assertEquals(1, november.size)
+        assertEquals(true, november.single().countsInTotal)
+        assertEquals(1499L, november.filter { it.countsInTotal }.sumOf { it.amountMinor })
+    }
+}
