@@ -23,12 +23,12 @@ object HistoryBuilder {
         val events = mutableListOf<HistoryEvent>()
         for (s in subs) {
             ChargeScheduler.chargesBetween(s, s.startDate, today)
-                // Un cobro cubierto por un pago anticipado ya estÃ¡ representado por el pago (no se lista dos veces)
+                // Un cobro cubierto por un pago anticipado ya está representado por el pago (no se lista dos veces)
                 .filter { !s.isCoveredByPrepayment(it.date) }
                 .forEach {
                 events += HistoryEvent(it.date, s.id, s.name, s.logoUri, HistoryKind.CHARGE, it.amountMinor)
             }
-            // Un solo apunte por dÃ­a y suscripciÃ³n aunque se hayan registrado varios pagos ese dÃ­a
+            // Un solo apunte por día y suscripción aunque se hayan registrado varios pagos ese día
             s.prepayments.filter { it.paidOn <= today }.groupBy { it.paidOn }.forEach { (paidOn, sameDay) ->
                 events += HistoryEvent(paidOn, s.id, s.name, s.logoUri, HistoryKind.PREPAYMENT, sameDay.sumOf { it.amountMinor })
             }

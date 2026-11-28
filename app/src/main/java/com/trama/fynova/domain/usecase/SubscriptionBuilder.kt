@@ -46,7 +46,7 @@ object SubscriptionBuilder {
 
     /** Registra un pago anticipado: el importe se contabiliza en el mes de [Prepayment.paidOn] y los cobros cubiertos dejan de preverse. */
     fun withPrepayment(existing: Subscription, payment: Prepayment): Subscription {
-        // Ampliar un pago hecho hoy (marcar de nuevo una suscripciÃ³n ya pagada) lo une al del mismo dÃ­a en vez de duplicarlo
+        // Ampliar un pago hecho hoy (marcar de nuevo una suscripción ya pagada) lo une al del mismo día en vez de duplicarlo
         val sameDay = existing.prepayments.firstOrNull { it.paidOn == payment.paidOn }
         val merged = if (sameDay == null) payment else Prepayment(
             paidOn = payment.paidOn,

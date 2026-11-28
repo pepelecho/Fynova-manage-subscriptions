@@ -35,39 +35,28 @@ data class ChargeRow(
     val prepaid: Boolean = false,
     /** Si suma en el dinero del mes. Un cobro cubierto por un pago anticipado es informativo: el dinero ya se contó en el pago. */
     val countsInTotal: Boolean = true,
-    /** Es el propio pago anticipado (aparece el día en que se hizo); [coveredCharges] = cuántos cobros cubre. */
-    val isPrepayment: Boolean = false,
-    val coveredCharges: Int = 0,
 )
 
 /**
- * Filas de [month]: los cobros programados (los cubiertos por un pago anticipado se muestran pero no suman) y, el día en que se
- * hicieron, los pagos anticipados. La suma de las filas que cuentan coincide con el dinero del mes de [SpendingCalculator.monthFlow].
+ * Filas de [month]: los cobros programados en su fecha de siempre. Los cubiertos por un pago anticipado se ven atenuados y como
+ * «Pagado», pero no suman: su dinero ya se contó, íntegro, en el mes en que se hizo el pago (ver [prepaymentsMadeIn]).
  */
 internal fun buildMonthRows(subs: List<com.trama.fynova.domain.model.Subscription>, month: YearMonth): List<ChargeRow> {
     val byId = subs.associateBy { it.id }
-    // En el mes en que se hizo un pago anticipado solo sale el propio pago («Pago anticipado · N cobros»); los cobros que cubre
-    // y caen en ese mismo mes no se listan aparte. En los meses siguientes sí se ven (atenuados, como «Pagado»), sin sumar.
-    fun coveredByPaymentMadeThisMonth(sub: com.trama.fynova.domain.model.Subscription, date: LocalDate) =
-        sub.prepayments.any { date >= it.firstCharge && date <= it.lastCharge && YearMonth.from(it.paidOn) == month }
-    val scheduled = ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).mapNotNull { charge ->
-        byId[charge.subscriptionId]?.takeUnless { coveredByPaymentMadeThisMonth(it, charge.date) }?.let {
+    return ChargeScheduler.chargesBetween(subs, month.atDay(1), month.atEndOfMonth()).mapNotNull { charge ->
+        byId[charge.subscriptionId]?.let {
             ChargeRow(
                 charge.date, it.id, it.name, it.logoUri, it.period, charge.amountMinor,
                 prepaid = it.isPrepaid(charge.date), countsInTotal = !it.isCoveredByPrepayment(charge.date),
             )
         }
     }
-    // Los pagos de la misma suscripción hechos el mismo día se muestran como un solo apunte (importes y cobros cubiertos sumados)
-    val payments = subs.flatMap { sub ->
-        sub.prepayments.filter { YearMonth.from(it.paidOn) == month }.groupBy { it.paidOn }.map { (paidOn, sameDay) ->
-            ChargeRow(
-                paidOn, sub.id, sub.name, sub.logoUri, sub.period, sameDay.sumOf { it.amountMinor }, prepaid = true, isPrepayment = true,
-                coveredCharges = sameDay.sumOf { ChargeScheduler.chargesBetween(sub, it.firstCharge, it.lastCharge).size },
-            )
-        }
-    }
-    return (scheduled + payments).sortedWith(compareBy({ it.date }, { it.isPrepayment }, { it.subscriptionId }))
+}
+
+/** Dinero de los pagos anticipados hechos en [month] y cuántos cobros cubren (para la línea «Incluye un pago anticipado…»). */
+internal fun prepaymentsMadeIn(subs: List<com.trama.fynova.domain.model.Subscription>, month: YearMonth): Pair<Long, Int> {
+    val made = subs.flatMap { sub -> sub.prepayments.filter { YearMonth.from(it.paidOn) == month }.map { sub to it } }
+    return made.sumOf { it.second.amountMinor } to made.sumOf { (sub, p) -> ChargeScheduler.chargesBetween(sub, p.firstCharge, p.lastCharge).size }
 }
 
 /** Un mes de la tira inferior, con su variación respecto al mes anterior ([isSelected] = el que muestra el calendario). */
@@ -84,6 +73,9 @@ data class CalendarUiState(
     val weeks: List<List<DayCell?>> = emptyList(),
     val monthTotalMinor: Long = 0,
     val monthSubscriptionCount: Int = 0,
+    /** Pagos anticipados hechos en el mes mostrado: su importe (ya incluido en el total del mes) y cuántos cobros cubren. */
+    val monthPrepaymentMinor: Long = 0,
+    val monthPrepaymentCharges: Int = 0,
     val strip: List<StripMonth> = emptyList(),
     val dayCharges: List<ChargeRow> = emptyList(),
     val monthCharges: List<ChargeRow> = emptyList(),
@@ -135,6 +127,8 @@ class CalendarViewModel(private val container: AppContainer) : ViewModel() {
             // El resumen usa el mismo dinero real que la tira: los pagos anticipados cuentan en su mes y los cobros cubiertos no suman
             monthTotalMinor = monthFlow.totalMinor,
             monthSubscriptionCount = SpendingCalculator.monthSubscriptionCount(subs, shownMonth, now),
+            monthPrepaymentMinor = prepaymentsMadeIn(subs, shownMonth).first,
+            monthPrepaymentCharges = prepaymentsMadeIn(subs, shownMonth).second,
             strip = strip,
             dayCharges = monthCharges.filter { it.date == validSelected },
             monthCharges = monthCharges,

@@ -20,9 +20,14 @@ object PrepaymentPlanner {
     const val MAX_MONTHS = 36
 
     fun plan(sub: Subscription, today: LocalDate, months: Int): Prepayment? {
-        val m = months.coerceIn(1, MAX_MONTHS).toLong()
         val from = sub.paidThrough?.takeIf { it >= today }?.plusDays(1) ?: today
-        val first = ChargeScheduler.nextCharge(sub, from) ?: return null
+        return planFrom(sub, from, months)
+    }
+
+    /** Igual que [plan], pero empezando en el primer cobro a partir de [start] (para recalcular una cobertura ya existente). */
+    fun planFrom(sub: Subscription, start: LocalDate, months: Int): Prepayment? {
+        val m = months.coerceIn(1, MAX_MONTHS).toLong()
+        val first = ChargeScheduler.nextCharge(sub, start) ?: return null
         val charges = ChargeScheduler.chargesBetween(sub, first.date, first.date.plusMonths(m).minusDays(1))
         if (charges.isEmpty()) return null
         return Prepayment(charges, charges.last().date)

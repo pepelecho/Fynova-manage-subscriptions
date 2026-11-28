@@ -10,6 +10,8 @@ import com.trama.fynova.domain.model.Prepayment
 import com.trama.fynova.domain.model.Subscription
 import com.trama.fynova.domain.model.SubscriptionStatus
 import com.trama.fynova.domain.model.toMinorRounded
+import com.trama.fynova.domain.usecase.Coverage
+import com.trama.fynova.domain.usecase.CoverageEditor
 import com.trama.fynova.domain.usecase.PrepaymentPlanner
 import com.trama.fynova.domain.usecase.SubscriptionBuilder
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,6 +34,8 @@ data class DetailUiState(
     val paymentMethod: PaymentMethod? = null,
     val currencyCode: String = "EUR",
     val today: LocalDate = LocalDate.now(),
+    /** Cobros pagados por adelantado que siguen vigentes (null = ninguno): decide si el botón dice «Marcar como pagado» o «Editar pago». */
+    val coverage: Coverage? = null,
 )
 
 class DetailViewModel(private val container: AppContainer, private val id: Long) : ViewModel() {
@@ -57,6 +61,7 @@ class DetailViewModel(private val container: AppContainer, private val id: Long)
             paymentMethod = methods.firstOrNull { it.id == sub.paymentMethodId },
             currencyCode = settings.currencyCode,
             today = today,
+            coverage = CoverageEditor.coverage(sub, today),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
@@ -71,10 +76,9 @@ class DetailViewModel(private val container: AppContainer, private val id: Long)
     fun markPaid(months: Int) {
         val s = uiState.value
         val sub = s.subscription ?: return
-        val plan = PrepaymentPlanner.plan(sub, s.today, months) ?: return
-        // Se registra el pago: el importe entero se contabiliza en el mes de hoy y los cobros cubiertos no vuelven a contarse ni a preverse
-        val payment = Prepayment(paidOn = s.today, firstCharge = plan.first, lastCharge = plan.paidThrough, amountMinor = plan.totalMinor)
-        viewModelScope.launch { container.subscriptions.save(SubscriptionBuilder.withPrepayment(sub, payment)) }
+        // Deja la cobertura en [months] meses: crea el pago, lo amplía (solo se paga la diferencia, que cuenta hoy), lo acorta o lo quita
+        val updated = CoverageEditor.setCoverage(sub, s.today, months)
+        if (updated != sub) viewModelScope.launch { container.subscriptions.save(updated) }
     }
 
     /** Quita la marca de pagado por adelantado. */

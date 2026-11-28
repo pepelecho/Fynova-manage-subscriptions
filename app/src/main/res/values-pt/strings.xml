@@ -123,6 +123,13 @@
 <string name="prepay_confirm">Marcar como pago</string>
 <string name="prepay_paid_through">Pago até</string>
 <string name="prepay_clear">Remover marca de pago</string>
+<string name="detail_edit_payment">Editar pagamento</string>
+<string name="prepay_question_edit">Quantos meses de %1$s já estão pagos?</string>
+<string name="prepay_pay_today">Paga hoje: %1$s</string>
+<string name="prepay_removed_amount">Removido: %1$s</string>
+<string name="prepay_no_change">Sem alteração do valor</string>
+<string name="prepay_remove_all">O pagamento será removido</string>
+<string name="prepay_save">Guardar alterações</string>
 <plurals name="prepay_months">
     <item quantity="one">%1$d mês</item>
     <item quantity="other">%1$d meses</item>
@@ -313,9 +320,9 @@
     <string name="history_empty">Ainda não há movimentos</string>
     <string name="history_charge">Cobrança</string>
 <string name="history_prepayment">Pagamento antecipado</string>
-<plurals name="calendar_prepayment_label">
-    <item quantity="one">Pagamento antecipado · %1$d débito</item>
-    <item quantity="other">Pagamento antecipado · %1$d débitos</item>
+<plurals name="calendar_prepayment_note">
+    <item quantity="one">Inclui um pagamento antecipado de %1$s (%2$d débito)</item>
+    <item quantity="other">Inclui um pagamento antecipado de %1$s (%2$d débitos)</item>
 </plurals>
     <string name="history_price_change">Novo preço</string>
     <string name="history_paused">Em pausa</string>

@@ -243,13 +243,28 @@ private fun MonthSummary(state: CalendarUiState) {
     val label = if (state.isCurrentMonth) stringResource(R.string.calendar_this_month) else monthNames[state.month.monthValue - 1]
     val count = pluralStringResource(R.plurals.subs_count, state.monthSubscriptionCount, state.monthSubscriptionCount)
     val total = MoneyFormatter.format(state.monthTotalMinor, state.currencyCode)
-    Text(
-        stringResource(R.string.calendar_summary, label, count, total),
-        style = MaterialTheme.typography.bodyMedium,
-        color = FynovaTheme.colors.textSecondary,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().testTag("month_summary"),
-    )
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.calendar_summary, label, count, total),
+            style = MaterialTheme.typography.bodyMedium,
+            color = FynovaTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("month_summary"),
+        )
+        // Si en este mes se hizo un pago anticipado, se explica de dónde sale parte del total (los cobros cubiertos se ven atenuados y no suman)
+        if (state.monthPrepaymentMinor > 0) {
+            Text(
+                pluralStringResource(
+                    R.plurals.calendar_prepayment_note, state.monthPrepaymentCharges,
+                    MoneyFormatter.format(state.monthPrepaymentMinor, state.currencyCode), state.monthPrepaymentCharges,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = FynovaTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("month_prepayment_note"),
+            )
+        }
+    }
 }
 
 @Composable
@@ -395,15 +410,19 @@ private fun DayDialog(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
                 )
-                Text(
-                    MoneyFormatter.format(charges.filter { it.countsInTotal }.sumOf { it.amountMinor }, currencyCode),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                )
+                // Total del día: solo lo que suma (los cobros ya pagados por adelantado se ven atenuados y no suman)
+                val counted = charges.filter { it.countsInTotal }
+                if (counted.isNotEmpty()) {
+                    Text(
+                        MoneyFormatter.format(counted.sumOf { it.amountMinor }, currencyCode),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
                 LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 6.dp).testTag("day_dialog_list")) {
-                    // Clave Ãºnica por posiciÃ³n: dos apuntes de la misma suscripciÃ³n el mismo dÃ­a nunca pueden repetir clave (eso cerraba la app)
-                    itemsIndexed(charges, key = { index, it -> "$index:${it.subscriptionId}:${it.date}:${it.isPrepayment}" }) { _, row -> ChargeLine(row, currencyCode) { onOpenSubscription(row.subscriptionId) } }
+                    // Clave única por posición: dos apuntes de la misma suscripción el mismo día nunca pueden repetir clave (eso cerraba la app)
+                    itemsIndexed(charges, key = { index, it -> "$index:${it.subscriptionId}:${it.date}" }) { _, row -> ChargeLine(row, currencyCode) { onOpenSubscription(row.subscriptionId) } }
                 }
                 TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 8.dp).testTag("day_dialog_close")) {
                     Text(stringResource(R.string.calendar_pick_close))
@@ -431,11 +450,7 @@ private fun ChargeLine(row: ChargeRow, currencyCode: String, onClick: () -> Unit
         SubscriptionAvatar(row.name, row.logoPath, size = 40.dp)
         Column(Modifier.weight(1f)) {
             Text(row.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(
-                if (row.isPrepayment) pluralStringResource(R.plurals.calendar_prepayment_label, row.coveredCharges, row.coveredCharges) else row.period.label(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = FynovaTheme.colors.textSecondary,
-            )
+            Text(row.period.label(), style = MaterialTheme.typography.bodyMedium, color = FynovaTheme.colors.textSecondary)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(MoneyFormatter.format(row.amountMinor, currencyCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -528,8 +543,8 @@ private fun MonthStrip(state: CalendarUiState, onMonth: (YearMonth) -> Unit) {
 }
 
 private val MonthBarWidth = 54.dp
-/** Color del mes seleccionado al navegar por otros meses (aqua 95E3F0, elegido por el usuario) y su texto azul marino. */
-private val SelectedMonthBar = Color(0xFF95E3F0)
+/** Color del mes seleccionado al navegar por otros meses (azul claro A6C8FF, elegido por el usuario) y su texto azul marino. */
+private val SelectedMonthBar = Color(0xFFA6C8FF)
 private val SelectedMonthText = Color(0xFF0F172A)
 
 private val BarMinHeight = 36.dp

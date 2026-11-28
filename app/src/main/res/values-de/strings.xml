@@ -123,6 +123,13 @@
 <string name="prepay_confirm">Als bezahlt markieren</string>
 <string name="prepay_paid_through">Bezahlt bis</string>
 <string name="prepay_clear">Markierung entfernen</string>
+<string name="detail_edit_payment">Zahlung bearbeiten</string>
+<string name="prepay_question_edit">Wie viele Monate von %1$s sind schon bezahlt?</string>
+<string name="prepay_pay_today">Sie zahlen heute: %1$s</string>
+<string name="prepay_removed_amount">Entfernt: %1$s</string>
+<string name="prepay_no_change">Keine Betragsänderung</string>
+<string name="prepay_remove_all">Die Zahlung wird entfernt</string>
+<string name="prepay_save">Änderungen speichern</string>
 <plurals name="prepay_months">
     <item quantity="one">%1$d Monat</item>
     <item quantity="other">%1$d Monate</item>
@@ -313,9 +320,9 @@
     <string name="history_empty">Noch keine Aktivitäten</string>
     <string name="history_charge">Abbuchung</string>
 <string name="history_prepayment">Vorauszahlung</string>
-<plurals name="calendar_prepayment_label">
-    <item quantity="one">Vorauszahlung · %1$d Abbuchung</item>
-    <item quantity="other">Vorauszahlung · %1$d Abbuchungen</item>
+<plurals name="calendar_prepayment_note">
+    <item quantity="one">Enthält eine Vorauszahlung von %1$s (%2$d Abbuchung)</item>
+    <item quantity="other">Enthält eine Vorauszahlung von %1$s (%2$d Abbuchungen)</item>
 </plurals>
     <string name="history_price_change">Neuer Preis</string>
     <string name="history_paused">Pausiert</string>

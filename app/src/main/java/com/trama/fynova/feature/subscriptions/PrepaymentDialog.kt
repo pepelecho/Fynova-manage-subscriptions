@@ -44,6 +44,8 @@ import com.trama.fynova.core.designsystem.icons.FynovaIcons
 import com.trama.fynova.core.util.DateFormats
 import com.trama.fynova.core.util.MoneyFormatter
 import com.trama.fynova.domain.model.Subscription
+import com.trama.fynova.domain.usecase.Coverage
+import com.trama.fynova.domain.usecase.CoverageEditor
 import com.trama.fynova.domain.usecase.PrepaymentPlanner
 import java.time.LocalDate
 
@@ -58,11 +60,17 @@ fun PrepaymentDialog(
     sub: Subscription,
     today: LocalDate,
     currencyCode: String,
+    /** Si hay cobros ya pagados por adelantado, el diálogo edita esa cobertura (arranca con sus meses y permite ampliar, acortar o quitar). */
+    coverage: Coverage?,
     onConfirm: (months: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var months by remember { mutableIntStateOf(1) }
-    val plan = remember(sub, today, months) { PrepaymentPlanner.plan(sub, today, months) }
+    val editing = coverage != null
+    val minMonths = if (editing) 0 else 1
+    val currentMonths = remember(sub, coverage) { coverage?.let { CoverageEditor.monthsFor(sub, it) } }
+    var months by remember { mutableIntStateOf(currentMonths ?: 1) }
+    val plan = remember(sub, today, months) { if (editing) null else PrepaymentPlanner.plan(sub, today, months) }
+    val preview = remember(sub, today, months) { if (editing) CoverageEditor.preview(sub, today, months) else null }
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().testTag("prepay_dialog")) {
             Column(
@@ -71,9 +79,9 @@ fun PrepaymentDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 SubscriptionAvatar(sub.name, sub.logoUri, size = 52.dp)
-                Text(stringResource(R.string.prepay_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                Text(stringResource(if (editing) R.string.detail_edit_payment else R.string.prepay_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text(
-                    stringResource(R.string.prepay_question, sub.name),
+                    stringResource(if (editing) R.string.prepay_question_edit else R.string.prepay_question, sub.name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = FynovaTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
@@ -81,7 +89,7 @@ fun PrepaymentDialog(
 
                 // Selector de meses: − [ 3 meses ] +
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    StepButton(FynovaIcons.Minus, stringResource(R.string.prepay_less), enabled = months > 1, tag = "prepay_minus") { months-- }
+                    StepButton(FynovaIcons.Minus, stringResource(R.string.prepay_less), enabled = months > minMonths, tag = "prepay_minus") { months-- }
                     Text(
                         pluralStringResource(R.plurals.prepay_months, months, months),
                         style = MaterialTheme.typography.headlineSmall,
@@ -119,7 +127,32 @@ fun PrepaymentDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (plan == null) {
+                    if (preview != null) {
+                        // Edición: qué queda cubierto y cuánto dinero cambia (se paga hoy o se quita de un pago anterior)
+                        if (preview.removesAll) {
+                            Text(stringResource(R.string.prepay_remove_all), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        } else {
+                            Text(pluralStringResource(R.plurals.prepay_charges, preview.charges, preview.charges), style = MaterialTheme.typography.titleMedium)
+                            if (preview.first != null && preview.last != null) {
+                                Text(
+                                    if (preview.first == preview.last) DateFormats.short(preview.last) else "${DateFormats.short(preview.first)} → ${DateFormats.short(preview.last)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = FynovaTheme.colors.textSecondary,
+                                )
+                            }
+                        }
+                        val change = preview.changeMinor
+                        Text(
+                            when {
+                                change > 0 -> stringResource(R.string.prepay_pay_today, MoneyFormatter.format(change, currencyCode))
+                                change < 0 -> stringResource(R.string.prepay_removed_amount, MoneyFormatter.format(-change, currencyCode))
+                                else -> stringResource(R.string.prepay_no_change)
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                        )
+                    } else if (plan == null) {
                         Text(stringResource(R.string.prepay_none), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                     } else {
                         Text(pluralStringResource(R.plurals.prepay_charges, plan.charges.size, plan.charges.size), style = MaterialTheme.typography.titleMedium)
@@ -138,10 +171,10 @@ fun PrepaymentDialog(
 
                 Button(
                     onClick = { onConfirm(months) },
-                    enabled = plan != null,
+                    enabled = if (editing) months != currentMonths else plan != null,
                     shape = RoundedCornerShape(28.dp),
                     modifier = Modifier.fillMaxWidth().height(52.dp).testTag("prepay_confirm"),
-                ) { Text(stringResource(R.string.prepay_confirm)) }
+                ) { Text(stringResource(if (editing) R.string.prepay_save else R.string.prepay_confirm)) }
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag("prepay_cancel")) { Text(stringResource(R.string.date_picker_cancel)) }
             }
         }

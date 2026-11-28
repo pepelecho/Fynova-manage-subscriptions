@@ -105,7 +105,7 @@ fun DetailScreen(
     }
 
     if (showPrepay && sub != null) {
-        PrepaymentDialog(sub, state.today, state.currencyCode, onConfirm = { showPrepay = false; onMarkPaid(it) }, onDismiss = { showPrepay = false })
+        PrepaymentDialog(sub, state.today, state.currencyCode, state.coverage, onConfirm = { showPrepay = false; onMarkPaid(it) }, onDismiss = { showPrepay = false })
     }
 
     if (confirmDelete && sub != null) {
@@ -178,12 +178,13 @@ private fun InfoRow(label: String, value: String) {
 @Composable
 private fun PrepaymentActions(state: DetailUiState, onClear: () -> Unit, onOpen: () -> Unit) {
     val shape = RoundedCornerShape(28.dp)
-    val active = state.subscription?.paidThrough?.takeIf { it >= state.today } != null
+    val active = state.coverage != null
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Button(onOpen, Modifier.fillMaxWidth().height(52.dp).testTag("mark_paid_button"), shape = shape) {
             Icon(FynovaIcons.Check, null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.detail_mark_paid))
+            // Con meses ya pagados el botón lleva a editarlos (mismo icono)
+            Text(stringResource(if (active) R.string.detail_edit_payment else R.string.detail_mark_paid))
         }
         if (active) TextButton(onClear, Modifier.fillMaxWidth().testTag("clear_paid_button")) { Text(stringResource(R.string.prepay_clear)) }
     }
