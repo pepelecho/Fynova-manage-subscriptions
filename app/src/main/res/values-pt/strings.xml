@@ -274,8 +274,6 @@
     <string name="settings_reset_subtitle">Elimina todas as subscrições</string>
     <string name="settings_about_app">Acerca do Fynova</string>
     <string name="settings_version">Versão %1$s</string>
-    <string name="settings_rate">Avaliar a aplicação</string>
-    <string name="settings_rate_subtitle">Ajude-nos com a sua opinião</string>
     <string name="settings_terms">Termos e condições</string>
     <string name="settings_privacy">Política de privacidade</string>
     <string name="settings_privacy_subtitle">Abre no seu navegador</string>
@@ -285,7 +283,6 @@
     <string name="licenses_intro">O Fynova é construído com o seguinte software livre e de código aberto. Agradecemos aos seus autores.</string>
     <string name="licenses_texts_title">Textos das licenças</string>
     <string name="link_unavailable">Nenhuma aplicação encontrada para abrir a ligação.</string>
-    <string name="settings_rate_unavailable">Não foi possível abrir a loja de aplicações</string>
     <string name="about_body">Controle as suas subscrições e pagamentos recorrentes: quanto gasta, quando é cobrado e como evolui o seu gasto.\n\nOs seus dados ficam guardados apenas neste dispositivo e a aplicação funciona sem ligação à internet.</string>
     <string name="about_close">Fechar</string>
     <string name="lang_system">Sistema</string>

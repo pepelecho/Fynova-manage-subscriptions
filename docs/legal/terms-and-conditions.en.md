@@ -1,6 +1,6 @@
 # Terms and Conditions of Use — Fynova
 
-**Last updated:** [PUBLICATION DATE]
+**Last updated:** 31 Dec 2026
 
 ## 1. Who we are
 
@@ -29,11 +29,15 @@ Fynova does **not** make or manage payments, does **not** connect to your bank o
 - **Backups:** the App lets you export a backup file (JSON) and export to CSV. You store and protect that file; anyone with access to it can read it. Android or your Google account may also make automatic device backups depending on your system settings; that depends on Google and your settings, not on the App.
 - If you uninstall the App, clear its data or reset your device, **you may lose your information**. We recommend exporting backups regularly.
 
-## 5. Licence to use
+## 5. Licence
 
-Trama grants you a **personal, non-exclusive, non-transferable and revocable** licence to install and use the App on your devices for non-commercial purposes and not for resale. You may not copy, sell, rent, decompile or redistribute the App, except as mandatory law allows or as the bundled open-source licences permit (see section 9).
+**The App and its source code.** The source code of Fynova is published under the **Apache License, Version 2.0** (file `LICENSE` in the public repository, http://www.apache.org/licenses/LICENSE-2.0). Under that licence you may use, copy, modify and distribute the code, including for commercial purposes, as long as you comply with its conditions (notice, changes marked, no warranty). Those rights come from the Apache License itself and nothing in these Terms limits them.
 
-The App, its design, name and logo are the property of Trama (Julio Notario). All rights not expressly granted are reserved.
+**The official App.** Trama grants you a personal, free, non-exclusive licence to install and use the official build of the App distributed by Trama on your devices.
+
+**Name and logo.** The Apache License does not grant rights over trademarks. The name "Fynova", the name "Trama" and the App's logo and icon are the property of Trama (Julio Notario) and you may not use them to identify your own versions or to suggest that they are official or endorsed by Trama. If you publish a modified version, give it a different name and icon.
+
+Third-party components keep their own licences (see section 9).
 
 ## 6. Informational nature of the App
 

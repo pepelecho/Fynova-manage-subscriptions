@@ -121,7 +121,6 @@ fun SettingsScreen(
     var aboutDialog by remember { mutableStateOf(false) }
     var resetDialog by remember { mutableStateOf(false) }
     val resetDone = stringResource(R.string.msg_reset_done)
-    val rateUnavailable = stringResource(R.string.settings_rate_unavailable)
     val version = remember { appVersion(context) }
     val notifier = remember { ReminderNotifier(context) }
     var notificationsBlocked by remember { mutableStateOf(!notifier.canNotify()) }
@@ -275,12 +274,6 @@ fun SettingsScreen(
                         Modifier.clickable(onClick = onOpenLicenses).testTag("setting_licenses"),
                         subtitle = stringResource(R.string.licenses_subtitle),
                     ) { Chevron() }
-                    RowDivider()
-                    FormRow(
-                        FynovaIcons.Star, stringResource(R.string.settings_rate),
-                        Modifier.clickable { if (!openStore(context)) scope.launch { snackbar.showSnackbar(rateUnavailable) } }.testTag("setting_rate"),
-                        subtitle = stringResource(R.string.settings_rate_subtitle),
-                    ) { Chevron() }
                 }
             }
         }
@@ -377,7 +370,7 @@ fun ColorGrid(selected: Long?, onSelect: (Long?) -> Unit) {
 private fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 
-/** Abre la ficha de la app en Play Store (o su web si no hay tienda). Devuelve false si no pudo. */
+/** Abre una dirección web. Devuelve false si no hay navegador. */
 private fun openUrl(context: Context, url: String): Boolean = try {
     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     true
@@ -385,13 +378,3 @@ private fun openUrl(context: Context, url: String): Boolean = try {
     false
 }
 
-private fun openStore(context: Context): Boolean {
-    val pkg = context.packageName
-    fun open(uri: String) = try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-    return open("market://details?id=$pkg") || open("https://play.google.com/store/apps/details?id=$pkg")
-}

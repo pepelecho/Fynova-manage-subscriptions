@@ -21,3 +21,6 @@ local.properties
 *.jks
 keystore.properties
 /app/release/
+
+# Datos privados para generar capturas de demostración (nunca se suben)
+/app/src/androidTest/assets/demo.json

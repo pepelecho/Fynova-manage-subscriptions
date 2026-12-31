@@ -288,8 +288,6 @@
     <string name="settings_reset_subtitle">Deletes all subscriptions</string>
     <string name="settings_about_app">About Fynova</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_rate">Rate the app</string>
-    <string name="settings_rate_subtitle">Help us with your feedback</string>
     <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/fynova-subs-app/inicio</string>
     <string name="terms_url" translatable="false">https://sites.google.com/view/fynova-app-terms-and-use/inicio</string>
     <string name="settings_terms">Terms and conditions</string>
@@ -301,7 +299,6 @@
     <string name="licenses_intro">Fynova is built with the following free and open-source software. We are grateful to its authors.</string>
     <string name="licenses_texts_title">License texts</string>
     <string name="link_unavailable">No app found to open the link.</string>
-    <string name="settings_rate_unavailable">The app store could not be opened</string>
     <string name="about_body">Keep track of your subscriptions and recurring payments: how much you spend, when you get charged and how your spending evolves.\n\nYour data is stored only on this device and the app works offline.</string>
     <string name="about_close">Close</string>
     <string name="lang_system">System</string>

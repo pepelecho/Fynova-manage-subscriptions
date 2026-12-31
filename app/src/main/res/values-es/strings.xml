@@ -275,8 +275,6 @@
     <string name="settings_reset_subtitle">Elimina todas las suscripciones</string>
     <string name="settings_about_app">Acerca de Fynova</string>
     <string name="settings_version">Versión %1$s</string>
-    <string name="settings_rate">Valorar la app</string>
-    <string name="settings_rate_subtitle">Ayúdanos con tu opinión</string>
     <string name="settings_terms">Términos y condiciones</string>
     <string name="settings_privacy">Política de privacidad</string>
     <string name="settings_privacy_subtitle">Se abre en tu navegador</string>
@@ -286,7 +284,6 @@
     <string name="licenses_intro">Fynova está hecha con el siguiente software libre y de código abierto. Agradecemos su trabajo a sus autores.</string>
     <string name="licenses_texts_title">Textos de las licencias</string>
     <string name="link_unavailable">No hay ninguna aplicación para abrir el enlace.</string>
-    <string name="settings_rate_unavailable">No se pudo abrir la tienda de aplicaciones</string>
     <string name="about_body">Controla tus suscripciones y pagos recurrentes: cuánto gastas, cuándo cobran y cómo evoluciona tu gasto.\n\nTus datos se guardan solo en este dispositivo y la app funciona sin conexión.</string>
     <string name="about_close">Cerrar</string>
     <string name="lang_system">Sistema</string>

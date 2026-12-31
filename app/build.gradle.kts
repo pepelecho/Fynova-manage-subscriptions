@@ -50,6 +50,8 @@ android {
     }
 
     buildTypes {
+        // Instalación de demostración junto a la real (otro id de aplicación, datos aparte): ./gradlew installDebug -PdemoId
+        if (project.hasProperty("demoId")) debug { applicationIdSuffix = ".demo" }
         if (hasReleaseKey) debug { signingConfig = signingConfigs.getByName("fynova") }
         release {
             if (hasReleaseKey) signingConfig = signingConfigs.getByName("fynova")

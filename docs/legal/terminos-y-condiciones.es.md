@@ -2,7 +2,7 @@
 
 > **BORRADOR v0.1 — no publicado.** Redactado para revisión del titular. No sustituye el asesoramiento de un abogado; conviene una revisión profesional antes de publicar. Los textos entre [CORCHETES] están pendientes de decidir.
 
-**Última actualización:** [FECHA DE PUBLICACIÓN]
+**Última actualización:** 31 dic. 2026
 
 ## 1. Quién es el titular
 
@@ -31,11 +31,15 @@ Fynova **no** realiza ni gestiona pagos, **no** se conecta a tu banco ni a tus c
 - **Copias de seguridad:** la App permite exportar una copia en un archivo (JSON) y exportar a CSV. Ese archivo lo guardas y proteges tú; quien tenga acceso al archivo podrá leerlo. Android o tu cuenta de Google pueden además hacer copias automáticas del dispositivo según tu configuración del sistema; eso depende de Google y de tus ajustes, no de la App.
 - Si desinstalas la App, borras sus datos o restableces el dispositivo, **puedes perder la información**. Te recomendamos exportar copias periódicas.
 
-## 5. Licencia de uso
+## 5. Licencia
 
-Trama te concede una licencia **personal, no exclusiva, intransferible y revocable** para instalar y usar la App en tus dispositivos con fines no comerciales ni de reventa. No puedes copiar, vender, alquilar, descompilar o redistribuir la App, salvo en lo que la ley permita imperativamente o lo que las licencias de código abierto incluidas autoricen (ver sección 9).
+**La App y su código fuente.** El código fuente de Fynova se publica bajo la **Licencia Apache, versión 2.0** (archivo `LICENSE` del repositorio público, http://www.apache.org/licenses/LICENSE-2.0). Con esa licencia puedes usar, copiar, modificar y distribuir el código, también con fines comerciales, siempre que cumplas sus condiciones (mantener los avisos, indicar los cambios, sin garantía). Esos derechos provienen de la propia Licencia Apache y nada de estos Términos los limita.
 
-La App, su diseño, su nombre y su logotipo son propiedad de Trama (Julio Notario). Todos los derechos no concedidos expresamente quedan reservados.
+**La App oficial.** Trama te concede una licencia personal, gratuita y no exclusiva para instalar y usar en tus dispositivos la versión oficial de la App distribuida por Trama.
+
+**Nombre y logotipo.** La Licencia Apache no concede derechos sobre marcas. El nombre «Fynova», el nombre «Trama» y el logotipo e icono de la App son propiedad de Trama (Julio Notario) y no puedes usarlos para identificar tus propias versiones ni para dar a entender que son oficiales o cuentan con el aval de Trama. Si publicas una versión modificada, dale otro nombre y otro icono.
+
+Los componentes de terceros conservan sus propias licencias (ver sección 9).
 
 ## 6. Naturaleza informativa de la App
 

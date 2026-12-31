@@ -2,7 +2,7 @@
 
 > **DRAFT v0.1 — not published.** Not a substitute for professional legal advice. Items in [BRACKETS] are pending.
 
-**Last updated:** [PUBLICATION DATE]
+**Last updated:** 31 Dec 2026
 
 ## 1. Who we are
 
@@ -15,6 +15,7 @@ Contact: **contact.trama.app@gmail.com**
 - Fynova works **offline** and has **no user accounts**. It does not request access to the Internet.
 - **We do not collect, receive, store, sell or share your personal data.** Everything you enter stays on your device.
 - The App has no advertising, no analytics, no tracking and no third-party services that receive your data.
+- The source code of the App is **public** under the Apache License 2.0, so anyone can check how it works and that it behaves as described here.
 
 ## 3. What the App stores on your device
 
@@ -74,7 +75,7 @@ If the App changes in a way that affects your privacy (for example, if advertisi
 
 > **BORRADOR v0.1 — no publicado.** No sustituye el asesoramiento legal profesional. Lo que está entre [CORCHETES] está pendiente.
 
-**Última actualización:** [FECHA DE PUBLICACIÓN]
+**Última actualización:** 31 dic. 2026
 
 ## 1. Quiénes somos
 
@@ -87,6 +88,7 @@ Contacto: **contact.trama.app@gmail.com**
 - Fynova funciona **sin conexión** y **sin cuentas de usuario**. No solicita acceso a Internet.
 - **No recopilamos, recibimos, almacenamos, vendemos ni compartimos tus datos personales.** Todo lo que introduces se queda en tu dispositivo.
 - La App no tiene publicidad, ni analítica, ni seguimiento, ni servicios de terceros que reciban tus datos.
+- El código fuente de la App es **público** bajo la Licencia Apache 2.0, así que cualquiera puede comprobar cómo funciona y que se comporta como se describe aquí.
 
 ## 3. Qué guarda la App en tu dispositivo
 

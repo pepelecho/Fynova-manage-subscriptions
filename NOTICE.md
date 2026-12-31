@@ -1,6 +1,6 @@
 # Notices — Fynova
 
-Fynova © Trama (Julio Notario). Third-party software bundled in the app and its licences are listed in the app
+Fynova © 2026 Trama (Julio Notario), licensed under the Apache License 2.0 (see `LICENSE`). Third-party software bundled in the app and its licences are listed in the app
 (Settings → About → Open-source licenses). All of it is under the Apache License 2.0, except Protocol Buffers (lite),
 under the BSD 3-Clause licence. Full texts: `app/src/main/res/raw/license_apache_2_0.txt` and
 `app/src/main/res/raw/license_bsd_3_protobuf.txt`.
