@@ -36,8 +36,8 @@ The screenshots show demo data.
 Requirements: Android Studio (or JDK 17+ and the Android SDK) and a device or emulator with Android 8.0 (API 26) or newer.
 
 ```bash
-git clone https://github.com/<your-user>/<repository>.git
-cd <repository>
+git clone https://github.com/pepelecho/Fynova-manage-subscriptions.git
+cd Fynova-manage-subscriptions
 ./gradlew assembleDebug        # debug APK in app/build/outputs/apk/debug
 ./gradlew testDebugUnitTest    # unit tests
 ```
