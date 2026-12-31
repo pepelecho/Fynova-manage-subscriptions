@@ -1,5 +1,7 @@
 # Fynova — offline subscription tracker for Android
 
+### Take control of your monthly subscriptions, without paying a cent for it!
+
 **Fynova** is a free, open-source Android app to keep track of your subscriptions and recurring payments: how much you spend each month, when the next charge is coming and which services you could cancel. It works **100% offline**, needs **no account** and has **no ads, analytics or tracking**. Everything you enter stays on your device.
 
 <p align="center">
