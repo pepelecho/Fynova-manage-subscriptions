@@ -22,15 +22,6 @@
 - **Six languages**: English, Spanish, French, German, Italian and Portuguese.
 - **Private by design**: no Internet permission, no accounts, no third-party services.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/history.png" width="30%" alt="Charge history" />
-  <img src="docs/screenshots/settings.png" width="30%" alt="Settings" />
-</p>
-
-The screenshots show demo data.
-
 ## Build from source
 
 Requirements: Android Studio (or JDK 17+ and the Android SDK) and a device or emulator with Android 8.0 (API 26) or newer.
