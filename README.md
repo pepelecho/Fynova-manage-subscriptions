@@ -5,6 +5,10 @@
 **Fynova** is a free, open-source Android app to keep track of your subscriptions and recurring payments: how much you spend each month, when the next charge is coming and which services you could cancel. It works **100% offline**, needs **no account** and has **no ads, analytics or tracking**. Everything you enter stays on your device.
 
 <p align="center">
+  <a href="https://github.com/pepelecho/Fynova-manage-subscriptions/releases/latest"><b>⬇️ Download the latest APK</b></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home.png" width="23%" alt="Home: monthly total and spending over time" />
   <img src="docs/screenshots/subscriptions.png" width="23%" alt="Subscriptions list" />
   <img src="docs/screenshots/calendar.png" width="23%" alt="Charge calendar" />
@@ -23,6 +27,10 @@
 - **Customization**: light, dark or system theme, main colour, currency (any ISO currency), first day of the week.
 - **Six languages**: English, Spanish, French, German, Italian and Portuguese.
 - **Private by design**: no Internet permission, no accounts, no third-party services.
+
+## Install
+
+Download `Fynova-<version>.apk` from the [latest release](https://github.com/pepelecho/Fynova-manage-subscriptions/releases/latest) and open it on your Android 8.0+ device. You may need to allow installs from your browser or file manager. Each release lists the APK's SHA-256 so you can verify it.
 
 ## Build from source
 
